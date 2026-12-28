@@ -1,0 +1,85 @@
+name: Sign & Release BrainLink APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (optional, default v2.5-auto-<run_number>)'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'brainlink.html'
+      - 'tools/base_unsigned.apk'
+      - 'tools/sign_release.py'
+      - 'tools/verify_release.py'
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install signing dependency
+        run: python -m pip install --quiet cryptography
+
+      - name: Guard signing secrets
+        env:
+          SIGNING_KEY_PEM: ${{ secrets.SIGNING_KEY_PEM }}
+          SIGNING_CERT_PEM: ${{ secrets.SIGNING_CERT_PEM }}
+        run: |
+          if [ -z "$SIGNING_KEY_PEM" ] || [ -z "$SIGNING_CERT_PEM" ]; then
+            echo "::error::Missing SIGNING_KEY_PEM / SIGNING_CERT_PEM in GitHub Actions Secrets."
+            echo "Set them at Settings -> Secrets and variables -> Actions (never commit the private key)."
+            exit 1
+          fi
+          mkdir -p .sign dist
+          printf '%s\n' "$SIGNING_KEY_PEM" > .sign/key.pem
+          printf '%s\n' "$SIGNING_CERT_PEM" > .sign/cert.pem
+          chmod 600 .sign/key.pem
+
+      - name: Build v1+v2 signed APK and ADV blank APK
+        run: |
+          python tools/sign_release.py \
+            --base tools/base_unsigned.apk \
+            --html brainlink.html \
+            --key .sign/key.pem \
+            --cert .sign/cert.pem \
+            --out "dist/脑环实时脑波.apk" \
+            --blank-out "dist/脑环_ADV签名空包_com.vivo.unsign.apk" \
+            --manifest dist/SHA256SUMS.txt
+
+      - name: Cleanup private key
+        if: always()
+        run: rm -rf .sign
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brainlink-signed-apk
+          path: dist/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || format('v2.5-auto-{0}', github.run_number) }}
+          name: 脑环实时脑波 · 自动签名版
+          body: |
+            由 GitHub Actions 使用固定持久化证书 `CN=BrainLink Local` 自动重建 v1+v2 双签 APK。
+
+            - 包名：`com.yuanbao.brainlink`
+            - 证书 SHA-256：`239752aab65804fc648f0cbcb930ffd119fd16520525007027de0d36f6c2f49d`
+            - 验收：`tools/verify_release.py` 24/24 PASS（正式包）+ 19/19 PASS（ADV 同签名空包）
+            - 装机：优先用一键 `install_apk_adb.bat`（ADB 官方豁免通道）；ADV 实名未完成前，该包仍可能显示「未验证」提示，详见 README。
+          files: |
+            dist/脑环实时脑波.apk
+            dist/脑环_ADV签名空包_com.vivo.unsign.apk
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true

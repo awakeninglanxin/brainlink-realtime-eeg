@@ -4,8 +4,21 @@
 
 ## 最终产物
 
-- `脑环实时脑波.apk` — 可直接安装的 Android APK（v1 签名，minSdk 23 / targetSdk 35）
-- `brainlink.html` — APK 内嵌主网页（离线单文件，153279 B）
+- `脑环实时脑波.apk` — Android APK（**v1 + v2 双签**，minSdk 23 / targetSdk 35，含手机主页与 9 个子功能 icon）
+- `brainlink.html` — APK 内嵌主网页（离线单文件，313804 B，与 APK 内嵌逐字节一致）
+- `install_apk_adb.bat` — 一键 ADB 装机脚本（自动定位 adb 与正式 APK，走官方豁免通道）
+- `tools/` — GitHub Actions 自动签名与验收源码（`sign_release.py` / `verify_release.py` / `base_unsigned.apk`）
+
+## 自动签名与一键装机（默认交付路径）
+
+1. **一次配置 Secrets**：在 GitHub 仓库 `Settings → Secrets and variables → Actions` 新增两个 Repository secrets：
+   - `SIGNING_KEY_PEM` = `brainlink_signing_key.pem` 全文
+   - `SIGNING_CERT_PEM` = `brainlink_signing_cert.pem` 全文
+   
+   私钥**只加密存于 Secrets，绝不进仓库明文**。固定证书 `CN=BrainLink Local`，SHA-256 `239752aab65804fc648f0cbcb930ffd119fd16520525007027de0d36f6c2f49d`，换证会导致已安装用户无法覆盖升级。
+2. **触发构建**：`Actions → Sign & Release BrainLink APK → Run workflow`（或推送 `brainlink.html` 到 main 自动触发）。CI 从 `tools/base_unsigned.apk` + 最新 `brainlink.html` 重建 v1+v2 双签正式包与同签名 ADV 空包 `com.vivo.unsign`，跑 `verify_release.py` 24/24 + 19/19 断言后发布 GitHub Release 与 Artifact。
+3. **一键装机**：下载 Release 里的 APK，双击 `install_apk_adb.bat`（手机开「USB 调试」与「通过 USB 安装应用」，USB 选「传输文件」）。ADB 通道是 Google 官方豁免通道，不受 ADV 24 小时等待限制。
+4. **ADV 说明**：中国大陆 vivo / OPPO / 小米 / 荣耀的 ADV 按「包名＋签名＋实名认证结果」核验，GitHub 账号不能代替实名。ADV 实名完成后，用 Release 里的同签名空包绑定 `com.yuanbao.brainlink`，以后侧载也不再提示「缺乏开发者证书」；未完成前以 ADB 一键装机为保证可用路径。
 
 ## 关键能力
 

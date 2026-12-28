@@ -225,15 +225,338 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   border-radius:8px;padding:4px 6px;font-size:11px}
 .gd-hint{margin-top:9px;font-size:11px;color:var(--sub);line-height:1.6}
 .gd-hint b{color:var(--txt)}
+/* ===== MindMesh 脑波竞技视觉（科技蓝同心环风格，参照原版 Unity 界面） ===== */
+.mm-art{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);
+  background:#07131b;margin-bottom:10px;box-shadow:inset 0 0 26px rgba(30,120,180,.12)}
+#mmTotemCanvas{max-height:360px}
+/* 前额叶翻转训练 · 青花压手茶盏 */
+.pf-card{border-color:#b9d8ee;background:linear-gradient(180deg,#f8fcff,#ffffff)}
+.pf-badge{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#e8f4fc;color:#16689b;white-space:nowrap}
+.pf-badge.run{background:#dcf7ec;color:#0e7a52}
+.pf-badge.pass{background:#ffe9c2;color:#9a5b00}
+.pf-stages{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
+.pf-stage{border:1px solid #c8dce9;background:#f3f8fc;color:#2b5a78;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.pf-stage:hover{border-color:#4ca2d8}
+.pf-stage.active{background:#146fa6;color:#fff;border-color:#146fa6}
+.pf-stage-tip{font-size:12px;color:#3d6075;margin-bottom:10px;line-height:1.55}
+.pf-stage-wrap{position:relative;width:100%;max-width:600px;margin:0 auto;border-radius:12px;overflow:hidden;background:#03080d;box-shadow:0 8px 26px rgba(8,40,66,.22)}
+#pfCanvas{display:block;width:100%;max-width:600px;height:auto;background:#03080d}
+.pf-overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+.pf-overlay-top,.pf-overlay-bot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pf-timer{font:700 16px/1.2 ui-monospace,Consolas,monospace;color:#8fe3ff;background:rgba(3,14,22,.72);padding:4px 9px;border-radius:6px;border:1px solid rgba(120,210,255,.28)}
+.pf-cue{font-size:11px;color:#cfe8f6;background:rgba(3,14,22,.72);padding:4px 9px;border-radius:6px;border:1px solid rgba(120,210,255,.22)}
+.pf-counter{font-size:13px;font-weight:700;color:#ffd884;background:rgba(3,14,22,.72);padding:4px 9px;border-radius:6px;border:1px solid rgba(255,210,130,.3)}
+.pf-phys{font-size:10px;color:#80a8bd;background:rgba(3,14,22,.65);padding:3px 7px;border-radius:5px}
+.pf-caption{font-size:15px;font-weight:700;color:#0e4a72;background:#eef7fd;border-left:4px solid #2b9bd6;border-radius:6px;padding:10px 12px;margin:12px 0;min-height:42px;line-height:1.5}
+.pf-caption.flash{background:#fff3d6;border-color:#e6a12c;color:#7a4900}
+.pf-caption.ok{background:#e4f8ee;border-color:#1ba672;color:#0c6b47}
+/* 操作浮窗：默认锚定在画布右侧红圈区，可拖动 / 收起 / 双击复位 */
+.pf-actions{position:absolute;right:3%;top:32%;width:166px;z-index:6;display:flex;flex-direction:column;gap:6px;padding:7px;background:rgba(5,18,30,.82);border:1px solid rgba(120,210,255,.34);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+.pf-float-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:grab;font-size:10px;letter-spacing:.04em;color:#9fd8f5;padding:1px 3px 4px;border-bottom:1px solid rgba(120,210,255,.18);touch-action:none}
+.pf-float-hd:active{cursor:grabbing}
+.pf-float-grip{white-space:nowrap}
+.pf-float-fold{border:1px solid rgba(120,210,255,.28);background:rgba(20,111,166,.35);color:#cbeafd;border-radius:4px;font-size:11px;line-height:1;padding:3px 6px;cursor:pointer}
+.pf-float-fold:hover{background:rgba(20,111,166,.65)}
+.pf-float-body{display:flex;flex-direction:column;gap:6px}
+.pf-actions.folded .pf-float-body{display:none}
+.pf-actions.folded{padding:5px 7px}
+.pf-actions .btn{width:100%;margin:0;padding:7px 6px;font-size:12px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pf-actions .btn.primary{background:#146fa6;color:#fff;border-color:#3fa9e0}
+#pfStopBtn{background:#46c7a5;color:#063b31;border-color:#6ee0c1;font-weight:700}
+.pf-dir{background:rgba(232,245,255,.94);color:#1c5f89;border-color:#9dcbe6}
+.pf-flip{background:#fff4dd;color:#965700;border-color:#e9b85c;font-weight:700}
+.pf-actions .btn.pulse{box-shadow:0 0 0 3px rgba(230,161,44,.35);animation:pfPulse 1s ease-in-out infinite alternate}
+@keyframes pfPulse{from{box-shadow:0 0 0 2px rgba(230,161,44,.25)}to{box-shadow:0 0 0 6px rgba(230,161,44,.08)}}
+.pf-eeg{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:#f4f9fc;border:1px dashed #bcd8e9;border-radius:7px;font-size:12px;color:#39647d}
+.pf-eeg-title{font-weight:700;color:#146fa6;white-space:nowrap}
+.pf-controls{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:#426379}
+.pf-ctl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pf-ctl input[type=range]{width:88px;accent-color:#146fa6}
+.pf-ctl select{border:1px solid #c6dce9;border-radius:5px;padding:2px 5px;background:#fff;color:#2a526b;font-size:12px}
+.pf-log{margin-top:10px;max-height:118px;overflow:auto;font-size:11px;color:#4a6a7d;line-height:1.65;border-top:1px solid #e3eef5;padding-top:7px}
+.pf-log div{padding:2px 0;border-bottom:1px dotted #eaf2f7}
+.pf-log b{color:#146fa6}
+.pf-note{font-size:11px;color:#6b8190;line-height:1.6;margin:9px 0 0}
+@media (max-width:640px){.pf-timer{font-size:13px}.pf-phys{display:none}.pf-actions{width:140px;right:2%;top:30%}.pf-actions .btn{padding:6px 4px;font-size:11px}}
+
+/* 脑波自动作画 · 紫色主按钮 */
+.btn-za-auto{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:600px;margin:10px auto 4px;
+  min-height:46px;padding:11px 16px;border:0;border-radius:11px;cursor:pointer;font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff;
+  background:linear-gradient(135deg,#7c3aed 0%,#9333ea 52%,#a855f7 100%);
+  box-shadow:0 6px 20px rgba(124,58,237,.38),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .15s,box-shadow .15s,filter .15s}
+.btn-za-auto:hover{transform:translateY(-1px);filter:brightness(1.07);box-shadow:0 9px 26px rgba(124,58,237,.5)}
+.btn-za-auto:active{transform:translateY(0)}
+.btn-za-auto .za-dot{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22);animation:zaAutoPulse 1.3s ease-in-out infinite}
+@keyframes zaAutoPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+.btn-za-auto small{font-size:11px;font-weight:600;opacity:.88;letter-spacing:0}
+/* 连接卡片 · 协议自检（TGAM1 / v5.5 兼容，深色卡片同色系） */
+.proto-check{margin-top:10px;padding:8px 10px;border:1px solid #254652;border-radius:8px;background:rgba(8,30,38,.72);font-size:11px;color:#8fb6c4}
+.proto-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.proto-hd b{color:#7fd8f7;font-size:11px}
+.proto-v{font-weight:700;padding:2px 7px;border-radius:999px;background:#183c48;color:#8cb9c9}
+.proto-v.ok{background:#164b3c;color:#6ee7b7}
+.proto-v.warn{background:#4a3518;color:#ffd08a}
+.proto-grid{display:flex;gap:6px 16px;flex-wrap:wrap}
+.proto-grid span{white-space:nowrap}
+.proto-grid b,.proto-codes b{font:700 11px/1.2 ui-monospace,Consolas,monospace;color:#bfeaff}
+.proto-codes{margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#caCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.ca-stage{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:12px;overflow:hidden;
+  background:#0d1a20;border:1px solid var(--line);aspect-ratio:420/520}
+#caCanvas{width:100%;height:100%;display:block}
+.ca-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:18px;text-align:center;background:linear-gradient(180deg,rgba(12,22,28,.42),rgba(12,22,28,.78))}
+.ca-hidden{display:none!important}
+.ca-idle-hint{font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 6px #000}
+.ca-idle-mood{font-size:12px;color:#d7e6e2;text-shadow:0 1px 4px #000}
+.ca-idle-mood.ca-warn-text{color:#fecaca;background:rgba(127,29,29,.78);border:1px solid #ef4444;
+  border-radius:8px;padding:8px 10px;font-weight:700;text-shadow:none}
+.ca-start,.ca-save,.ca-again,.ca-yes,.ca-no,.ca-close,.ca-prompt-open,.ca-prompt-go,.ca-prompt-cancel{appearance:none;border:0;border-radius:999px;cursor:pointer;font-weight:700}
+.ca-idle-btns{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:96%}
+.ca-start{background:#2f9bd8;color:#fff;padding:12px 24px;font-size:14px;box-shadow:0 6px 22px rgba(47,155,216,.45)}
+.ca-prompt-open{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:12px 20px;font-size:14px;
+  border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(124,58,237,.5)}
+.ca-prompt-panel{width:94%;max-width:378px;background:rgba(12,22,28,.95);border:1px solid rgba(168,85,247,.55);
+  border-radius:14px;padding:14px;text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.ca-prompt-hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#fff;margin-bottom:10px}
+.ca-prompt-hd button{background:none;border:0;color:#cbd5e1;font-size:15px;cursor:pointer;padding:2px 6px}
+#caPromptInput{width:100%;min-height:74px;resize:vertical;box-sizing:border-box;background:#0b161c;color:#fff;
+  border:1px solid rgba(168,85,247,.45);border-radius:10px;padding:9px 11px;font:12px/1.6 inherit;outline:none}
+#caPromptInput:focus{border-color:#c084fc;box-shadow:0 0 0 2px rgba(168,85,247,.22)}
+.ca-prompt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ca-prompt-chips button{background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.4);color:#e9d5ff;
+  border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer}
+.ca-prompt-note{margin-top:10px;font-size:11px;line-height:1.55;color:#a8c4c9}
+.ca-prompt-note.ca-ready{color:#86efac}
+.ca-prompt-warn{margin-top:9px;background:rgba(127,29,29,.55);border:1px solid #ef4444;border-radius:8px;
+  padding:8px 10px;font-size:11.5px;line-height:1.55;color:#fecaca;font-weight:600}
+.ca-prompt-demo{display:block;margin-top:7px;background:rgba(180,83,9,.28);border:1px solid rgba(251,191,36,.55);
+  color:#fde68a;border-radius:999px;padding:5px 12px;font-size:11px;cursor:pointer;font-weight:600}
+.ca-save-path{margin-top:8px;font-size:10.5px;line-height:1.5;color:#86efac;word-break:break-all;text-align:center}
+.ca-open-dir{display:block;margin:7px auto 0;background:rgba(47,155,216,.16);border:1px solid rgba(76,201,240,.45);
+  color:#bae6fd;border-radius:999px;padding:5px 14px;font-size:11px;cursor:pointer;font-weight:600}
+.ca-prompt-btns{display:flex;gap:8px;margin-top:11px}
+.ca-prompt-go{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:9px 16px;font-size:12px;flex:1}
+.ca-prompt-cancel{background:rgba(255,255,255,.14);color:#e2e8f0;padding:9px 14px;font-size:12px}
+.ca-timer{font-size:15px;color:#cfe9ff;font-variant-numeric:tabular-nums;background:rgba(12,22,28,.62);padding:5px 14px;border-radius:999px}
+.ca-emoji{font-size:84px;line-height:1;filter:drop-shadow(0 8px 18px rgba(255,166,38,.45))}
+.ca-prog-txt{font-size:13px;color:#fff;text-shadow:0 1px 4px #000}
+.ca-bar{width:82%;height:8px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}
+.ca-bar-fill{height:100%;width:0;background:linear-gradient(90deg,#4cc9f0,#a855f7);transition:width .15s}
+.ca-prog-sub{font-size:11px;color:#d7e6e2;text-shadow:0 1px 4px #000}
+#caDone{justify-content:flex-end;gap:8px;padding-bottom:14px;
+  background:linear-gradient(180deg,rgba(12,22,28,0) 34%,rgba(12,22,28,.86) 72%)}
+.ca-done-info{font-size:12px;line-height:1.65;color:#fff;text-shadow:0 1px 4px #000;background:rgba(12,22,28,.72);padding:10px 14px;border-radius:10px;max-width:94%}
+.ca-poem{background:rgba(10,18,24,.78);border:1px solid rgba(127,184,255,.32);border-radius:10px;
+  padding:8px 12px;max-width:94%;text-align:center}
+.ca-poem-hd{font-size:10px;color:var(--accent2);display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ca-poem-hd button{background:none;border:0;color:var(--accent2);font-size:10px;cursor:pointer;text-decoration:underline;padding:0}
+#caPoemTxt{font-size:13px;line-height:1.7;color:#f2f6f4;letter-spacing:1px;white-space:pre-line}
+.ca-done-ask{font-size:13px;color:#fff;font-weight:600}
+.ca-done-btns{display:flex;gap:10px}
+.ca-yes{background:#2f9bd8;color:#fff;padding:8px 18px;font-size:12px}
+.ca-no{background:rgba(255,255,255,.88);color:#15313a;padding:8px 18px;font-size:12px}
+.ca-save{background:#7c3aed;color:#fff;padding:8px 18px;font-size:12px}
+.ca-again{background:rgba(47,155,216,.9);color:#fff;padding:8px 18px;font-size:12px}
+.ca-exhibit{font-size:11px;color:#d7e6e2;display:flex;gap:6px;align-items:center;cursor:pointer}
+.ca-live{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.5}
+.ca-params{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ca-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--sub)}
+.ca-field b{color:var(--accent2);font-variant-numeric:tabular-nums}
+.ca-field input[type=range]{width:100%;accent-color:#a855f7}
+.ca-field .za-sel{background:#0e1c22;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px}
+.ca-between{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:8px;gap:8px}
+.ca-gallery-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:12px 0 8px;color:var(--txt)}
+.ca-gallery-hd span{color:var(--sub);font-size:11px}
+.ca-gallery{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.ca-thumb{width:78px;height:96px;border-radius:8px;border:1px solid var(--line);object-fit:cover;cursor:pointer;flex:none;background:#0d1a20}
+.ca-empty{font-size:11px;color:var(--sub);padding:10px 0}
+.ca-principle{margin-top:10px;padding:10px 12px;border-radius:10px;background:#0e1c22;border:1px solid var(--line);
+  font-size:11px;line-height:1.65;color:var(--sub)}
+.ca-principle b{color:var(--txt)}
+.ca-principle code{color:var(--accent2);font-size:10px}
+.ca-modal{position:fixed;inset:0;z-index:9999;background:rgba(4,10,14,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.ca-modal-inner{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+#caModalImg{max-width:92vw;max-height:74vh;border-radius:10px;border:1px solid var(--line)}
+.ca-modal-cap{font-size:12px;color:#d7e6e2;text-align:center}
+.ca-close{background:#2f9bd8;color:#fff;padding:8px 22px;font-size:12px}
+@media (max-width:640px){.ca-params{grid-template-columns:1fr}}
+/* 脑波织布机 · 设备熵起卦卡片（沿用宇宙脑波画廊深色卡片体系） */
+#wdCard .wd-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#wdCard .wd-tag{font-size:11px;color:var(--accent2)}
+#wdCard .wd-run{width:100%;padding:11px 14px;border:0;border-radius:10px;cursor:pointer;
+  font-size:14px;font-weight:600;color:#fff;background:linear-gradient(135deg,#7c3aed,#a855f7);
+  box-shadow:0 0 14px rgba(168,85,247,.35);letter-spacing:.5px}
+#wdCard .wd-run:hover{filter:brightness(1.1)}
+#wdCard .wd-run:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+#wdCard .wd-params{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:9px 0}
+#wdCard .wd-params select{background:#15262e;color:var(--fg,#e6f1f2);border:1px solid #2a4149;border-radius:7px;
+  padding:6px 8px;font-size:12px;max-width:100%}
+#wdCard .wd-params label{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px;cursor:pointer}
+#wdCard .wd-live{font-size:11px;color:var(--sub);min-height:18px;margin-bottom:8px}
+#wdCard .wd-canvas-wrap{position:relative;border:1px solid #274049;border-radius:10px;overflow:hidden;background:#0b161b}
+#wdCard #wdCanvas{display:block;width:100%;height:auto}
+#wdCard .wd-result{margin-top:10px;padding:10px 12px;border:1px solid #2b444d;border-radius:10px;background:#102128;font-size:12px;line-height:1.7}
+#wdCard .wd-name{font-size:17px;font-weight:700;color:#d8b4fe;letter-spacing:1px}
+#wdCard .wd-sub{color:var(--sub);font-size:11px}
+#wdCard .wd-line b{color:#93c5fd}
+#wdCard .wd-theme{margin-top:6px;padding-top:6px;border-top:1px dashed #2b444d;color:#e8d9ff}
+#wdCard .wd-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+#wdCard .wd-actions button{padding:7px 12px;border-radius:8px;border:1px solid #4c3a8a;background:#241a4a;
+  color:#e9d5ff;font-size:12px;cursor:pointer}
+#wdCard .wd-actions button:hover{background:#332563}
+#wdCard .wd-principle{margin-top:10px;font-size:11px;line-height:1.75;color:var(--sub)}
+#wdCard .wd-principle b{color:var(--fg,#e6f1f2)}
+#wdCard .wd-principle code{color:#c4b5fd}
+
+/* ---------- 手机 APK 启动器：主页 + 子功能 icon ---------- */
+#blHome,#blBar,#blBackFab{display:none}
+.bl-apk body{padding:0 0 calc(env(safe-area-inset-bottom) + 18px);overflow-x:hidden}
+.bl-apk .wrap{max-width:100%;padding:0 12px}
+.bl-apk .wrap > [data-bl-group].bl-hide{display:none!important}
+.bl-apk #blHome{display:none}
+.bl-apk[data-bl-app=""] #blHome{display:block}
+.bl-apk #blBar{display:none}
+.bl-apk[data-bl-app]:not([data-bl-app=""]):not([data-bl-app="all"]) #blBar{display:flex}
+.bl-apk[data-bl-app=""] #escapeBox{display:none!important}
+.bl-apk[data-bl-app]:not([data-bl-app=""]) footer{display:none!important}
+.bl-apk #blBackFab{display:none}
+.bl-apk[data-bl-app="all"] #blBackFab{display:block}
+.bl-apk canvas{max-width:100%;height:auto}
+.bl-apk .bl-home{padding:14px 2px 4px}
+.bl-home-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+.bl-home-hd h1{font-size:21px;margin:0;letter-spacing:.4px;font-weight:700}
+.bl-home-hd .bl-ver{font-size:10.5px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.bl-status{background:linear-gradient(140deg,#152e34,#112027 70%);border:1px solid var(--line);
+  border-radius:18px;padding:13px 14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.bl-status-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bl-status-l{display:flex;align-items:center;gap:8px;min-width:0}
+.bl-status-l .dot{width:10px;height:10px}
+.bl-status-l b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-status-top button{border:0;border-radius:10px;padding:8px 13px;font-size:12px;font-weight:700;
+  background:var(--accent);color:#06231b;cursor:pointer;flex:none}
+.bl-status-top button.bl-disc{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.bl-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.bl-metrics div{background:#0d1b20;border:1px solid #1d343c;border-radius:11px;padding:8px 4px;text-align:center}
+.bl-metrics .k{font-size:10px;color:var(--sub)}
+.bl-metrics .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;color:var(--txt)}
+.bl-sec-t{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px}
+.bl-sec-t b{font-size:12.5px;color:var(--txt);letter-spacing:.5px}
+.bl-sec-t span{font-size:10.5px;color:var(--sub)}
+.bl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bl-app{border:1px solid var(--line);background:linear-gradient(160deg,#162a31,#102027);
+  border-radius:16px;padding:11px 4px 10px;text-align:center;cursor:pointer;color:var(--txt);
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s,border-color .12s;
+  -webkit-tap-highlight-color:transparent}
+.bl-app:active{transform:scale(.96);border-color:var(--accent)}
+.bl-ico{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.24)}
+.bl-ico svg{width:29px;height:29px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bl-app .nm{font-size:12px;font-weight:600;line-height:1.2}
+.bl-app .sb{font-size:9.5px;color:var(--sub);line-height:1.25}
+.bl-app .tag{position:absolute}
+.bl-home-ft{margin:18px 2px 4px;font-size:10.5px;line-height:1.7;color:var(--sub);
+  border-top:1px solid var(--line);padding-top:11px}
+.bl-all-btn{display:block;width:100%;margin-top:10px;padding:9px;border:1px solid var(--line);
+  border-radius:11px;background:transparent;color:var(--sub);font-size:11.5px;cursor:pointer}
+.bl-bar{position:sticky;top:0;z-index:60;background:rgba(11,20,24,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 9px) 2px 9px;
+  margin:0 -2px 12px;display:flex;align-items:center;gap:9px}
+.bl-bar .bl-back{border:1px solid var(--line);background:#162a31;color:var(--txt);border-radius:10px;
+  padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer;flex:none}
+.bl-bar .bl-ico{width:30px;height:30px;border-radius:9px;flex:none}
+.bl-bar .bl-ico svg{width:17px;height:17px;stroke-width:2.1}
+.bl-bar .bl-bt{font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-bar .bl-live{font:10.5px ui-monospace,monospace;color:var(--sub);flex:none}
+.bl-bar .bl-live.on{color:var(--accent)}
+.bl-backfab{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:80;
+  border:0;border-radius:999px;background:var(--accent);color:#06231b;font-size:13px;font-weight:700;
+  padding:11px 17px;box-shadow:0 6px 20px rgba(95,214,180,.35);cursor:pointer}
+@media (max-width:340px){
+  .bl-grid{gap:7px}.bl-ico{width:46px;height:46px}.bl-ico svg{width:25px;height:25px}
+  .bl-app .nm{font-size:11px}
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>脑环 · 实时脑波</h1><span class="ver">BrainLink Pro · 原生 APK</span></header>
+<div class="bl-home" id="blHome">
+  <div class="bl-home-hd">
+    <h1>脑环 · 实时脑波</h1>
+    <span class="bl-ver">TGAM1 · v5.5 · APK</span>
+  </div>
+  <div class="bl-status">
+    <div class="bl-status-top">
+      <div class="bl-status-l"><span class="dot" id="blDot"></span><b id="blStatusText">未连接</b></div>
+      <button type="button" id="blConnectBtn">连接脑环</button>
+    </div>
+    <div class="bl-metrics">
+      <div><div class="k">专注</div><div class="v" id="blAtt">--</div></div>
+      <div><div class="k">放松</div><div class="v" id="blMed">--</div></div>
+      <div><div class="k">信号 POOR</div><div class="v" id="blSig">--</div></div>
+    </div>
+  </div>
+  <div class="bl-sec-t"><b>功能应用</b><span>点击图标进入 · 9 个子功能</span></div>
+  <div class="bl-grid" id="blGrid">
+    <button type="button" class="bl-app" data-bl-app="device">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#1d8fa8,#39c5cf)"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/><circle cx="12" cy="12" r="2"/></svg></span>
+      <span class="nm">设备与协议</span><span class="sb">连接 · TGAM1 自检</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="monitor">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#2f6fd8,#5ed0ff)"><svg viewBox="0 0 24 24"><path d="M2 12h3l2.5-7 4 14 3-9 2 4h5.5"/></svg></span>
+      <span class="nm">实时监测</span><span class="sb">专注 · 频段 · RAW</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="guidance">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#d98c2b,#ffd06b)"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>
+      <span class="nm">用功引导</span><span class="sb">拿起 · 放下 · 松开</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="zenart">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#7c3aed,#e055a8)"><svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 4 9 9s-4 9-9 9-9-4-9-9 4-9 9-9z"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M21 12h-6M12 21v-6M3 12h6"/></svg></span>
+      <span class="nm">脑波作画</span><span class="sb">五算法 · 自动生长</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="cosmic">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#4b2fa8,#b15ce8)"><svg viewBox="0 0 24 24"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8L19 17z"/></svg></span>
+      <span class="nm">宇宙画廊</span><span class="sb">设备熵 · 提示词 · 诗</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="weave">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#a06a25,#e8b45c)"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18M7 3v18M12 3v18M17 3v18"/></svg></span>
+      <span class="nm">脑波织布机</span><span class="sb">设备熵起卦 · 六爻</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="prefrontal">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#1c7e8c,#61c6d1)"><svg viewBox="0 0 24 24"><path d="M3 9h18c0 6-4 10-9 10S3 15 3 9z"/><ellipse cx="12" cy="9" rx="9" ry="3"/><path d="M9 19h6"/></svg></span>
+      <span class="nm">青花盏训练</span><span class="sb">前额叶 · 双稳态</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="training">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#1e9e6b,#69e0a4)"><svg viewBox="0 0 24 24"><path d="M12 2c3 3 5 7 5 11l-5 4-5-4c0-4 2-8 5-11z"/><circle cx="12" cy="10" r="2"/><path d="M9 17l-2 3 5-2 5 2-2-3"/></svg></span>
+      <span class="nm">专注训练</span><span class="sb">六游戏 · 疗程</span>
+    </button>
+    <button type="button" class="bl-app" data-bl-app="mindmesh">
+      <span class="bl-ico" style="background:linear-gradient(135deg,#2062a8,#4fc3ff)"><svg viewBox="0 0 24 24"><path d="M9 3a4 4 0 0 0-4 4 3 3 0 0 0-1 5 3 3 0 0 0 2 5 3 3 0 0 0 5 2V5a3 3 0 0 0-2-2z"/><path d="M15 3a4 4 0 0 1 4 4 3 3 0 0 1 1 5 3 3 0 0 1-2 5 3 3 0 0 1-5 2"/><path d="M9 9h6M9 14h6"/></svg></span>
+      <span class="nm">脑能网</span><span class="sb">检测 · 竞技 · 报告</span>
+    </button>
+  </div>
+  <div class="bl-home-ft">
+    本 APK 为单机离线应用：蓝牙数据经原生 SPP / BLE 桥接，全部计算与存档都在手机本机完成，不上传服务器。<br>
+    同一脑环连接全应用共用；按手机返回键可回到主页。
+    <button type="button" class="bl-all-btn" id="blAllBtn">切换完整长页视图（调试用）</button>
+  </div>
+</div>
 
-<div class="err-box" id="errbox"></div>
+<div class="bl-bar" id="blBar">
+  <button type="button" class="bl-back" id="blBackBtn">← 主页</button>
+  <span class="bl-ico" id="blBarIco"></span>
+  <span class="bl-bt" id="blBarTitle"></span>
+  <span class="bl-live" id="blBarLive">--</span>
+</div>
+<button type="button" class="bl-backfab" id="blBackFab">← 回主页</button>
 
-<div class="escape" id="escapeBox">
+<header data-bl-group="hidden"><h1>脑环 · 实时脑波</h1><span class="ver">BrainLink Pro · 原生 APK</span></header>
+
+<div class="err-box" id="errbox" data-bl-group="keep"></div>
+
+<div class="escape" id="escapeBox" data-bl-group="hidden">
   <b>🚀 一键脱离预览框架</b><br>
   Pro / Lite 只是换设备名和服务 UUID，<b>换不了页面运行环境</b>，所以两个模式必然一起失败。先让本页变成独立标签页，蓝牙才可能被允许。
   <div class="row">
@@ -244,7 +567,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   <div class="hint" style="margin-top:8px">下载后的文件请用 <b>https 托管</b>或 <b>http://localhost</b> 打开；直接以 <code>file://</code> 双击打开仍会被 Chrome 拦下 GATT 连接。</div>
 </div>
 
-<div class="card">
+<div class="card" data-bl-group="device">
   <div class="seg" id="seg">
     <button data-mode="pro" class="on">Pro<small>双模 · Nordic UART</small></button>
     <button data-mode="lite">Lite<small>SPP / ISSC 透传</small></button>
@@ -259,10 +582,19 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
     <button class="btn ghost sm" id="btnDemo" style="flex:1">演示模式（模拟数据）</button>
   </div>
   <p class="hint" id="hint">Pro 走 <b>蓝牙 BLE（Nordic UART 透传）</b>。用 <b>Android Chrome</b> 打开本页（<b>https 或 localhost</b>），开蓝牙与定位权限，点一下上面的按钮即可。</p>
+  <div class="proto-check" id="protoCheck" title="实时核对 TGAM1 帧：AA AA len payload chk，校验 ~sum &amp; 0xFF">
+    <div class="proto-hd"><b>协议自检 · TGAM1（v5.5 兼容）</b><span class="proto-v wait" id="protoVerdict">等待接收</span></div>
+    <div class="proto-grid">
+      <span>有效包/秒 <b id="protoPps">0</b></span>
+      <span>校验失败 <b id="protoBad">0</b></span>
+      <span>同步头 <b>AA AA</b></span>
+    </div>
+    <div class="proto-codes">识别 code <b id="protoCodes">--</b></div>
+  </div>
   <div class="log" id="nativeHint" style="display:none;margin-top:8px"></div>
 </div>
 
-<div class="card gd-card" id="gdCard">
+<div class="card gd-card" id="gdCard" data-bl-group="guidance">
   <div class="between">
     <b style="font-size:13px">🔔 用功引导 · 声音提示</b>
     <button class="btn ghost sm" id="gdToggle">引导：开</button>
@@ -284,7 +616,76 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   <div class="gd-hint"><b>拿起</b>＝需要更专注一些（专注低于阈值或放松占优）；<b>放下</b>＝放轻放松一点（专注过高或紧绷）；<b>松开</b>＝专注与放松到位，松开用力、保持自然。状态需连续稳定后才播报，同指令有冷却防抖。</div>
 </div>
 
-<div class="card guide" id="guide">
+<div class="card pf-card" id="pfCard" data-bl-group="prefrontal">
+  <div class="card-hd">
+    <div>
+      <h2>前额叶翻转训练 · 青花压手茶盏</h2>
+      <p class="sub">双稳态视觉错觉（Structure-from-Motion）· 30 秒三关 · 语音引导 + 脑波协同检测</p>
+    </div>
+    <div class="pf-badge" id="pfBadge">待开始</div>
+  </div>
+
+  <div class="pf-stages" id="pfStages">
+    <button class="pf-stage active" id="pfStageBtn0" data-stage="0">第1关 · 掉头 1 次</button>
+    <button class="pf-stage" id="pfStageBtn1" data-stage="1">第2关 · 倒扣仰视</button>
+    <button class="pf-stage" id="pfStageBtn2" data-stage="2">终极关 · 连切 3 次</button>
+  </div>
+
+  <div class="pf-stage-tip" id="pfStageTip">第1关 · 盯住盏口青花弧线或金色箭头，先让方向掉头 1 次。</div>
+
+  <div class="pf-stage-wrap">
+    <canvas id="pfCanvas" width="600" height="400"></canvas>
+    <div class="pf-overlay">
+      <div class="pf-overlay-top">
+        <span class="pf-timer" id="pfTimer">30.0s</span>
+        <span class="pf-cue" id="pfCue">线索：金色箭头</span>
+      </div>
+      <div class="pf-overlay-bot">
+        <span class="pf-counter" id="pfFlipCount">翻转 0 / 1</span>
+        <span class="pf-phys">物理旋转恒定 · 方向由大脑解释</span>
+      </div>
+    </div>
+    <div class="pf-actions" id="pfActions">
+      <div class="pf-float-hd" id="pfFloatHd" title="拖动移动浮窗 · 双击复位">
+        <span class="pf-float-grip">⋮⋮ 操作浮窗</span>
+        <button class="pf-float-fold" id="pfFoldBtn" title="收起 / 展开">－</button>
+      </div>
+      <div class="pf-float-body" id="pfFloatBody">
+        <button class="btn primary" id="pfStartBtn">开始训练</button>
+        <button class="btn" id="pfStopBtn">停止</button>
+        <button class="btn pf-dir" id="pfDirCW">我看到的：顺时针</button>
+        <button class="btn pf-dir" id="pfDirCCW">我看到的：逆时针</button>
+        <button class="btn pf-flip" id="pfFlipBtn">✓ 成功翻转了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-caption" id="pfStatus">点「开始训练」后，盯住茶盏：同一幅画面，既能看成正放顺时针，也能看成倒扣逆时针。</div>
+
+  <div class="pf-eeg" id="pfEeg">
+    <span class="pf-eeg-title">脑波协同判据</span>
+    <span id="pfEegText">等待训练开始 · 翻转时会对比翻转前 2.5 秒与后 2.5 秒的 Fp1 脑波</span>
+  </div>
+
+  <div class="pf-controls">
+    <label class="pf-ctl"><input type="checkbox" id="pfVoiceOn" checked> 语音播报</label>
+    <label class="pf-ctl"><input type="checkbox" id="pfAutoOn"> 脑波自动提示（实验性）</label>
+    <label class="pf-ctl">线索
+      <select id="pfCueSel">
+        <option value="arrow">金色箭头</option>
+        <option value="arc">盏口弧线</option>
+        <option value="none">无（终极关）</option>
+      </select>
+    </label>
+    <label class="pf-ctl">闪现帧率 <input type="range" id="pfFps" min="6" max="30" value="12"> <span id="pfFpsVal">12</span> fps</label>
+    <label class="pf-ctl">脑波灵敏度 <input type="range" id="pfSens" min="6" max="25" value="12"> <span id="pfSensVal">1.2</span></label>
+  </div>
+
+  <div class="pf-log" id="pfLog"></div>
+  <p class="pf-note">科学边界：双稳态知觉的方向以你的主观报告为金标准；单通道 Fp1 脑波只能检测「翻转前后是否发生协同变化」，<b>不能仅凭脑波读出你看到的是顺时针还是逆时针</b>。实验性自动提示仅在检测到脑波阶跃时提醒你按键确认，不作方向断言。本训练属适度益智活动，不替代医学评估。</p>
+</div>
+
+<div class="card guide" id="guide" data-bl-group="device">
   <div class="between">
     <b style="font-size:13px">📖 第一次用 · 连接三步</b>
     <button class="btn ghost sm" id="btnGuide">收起</button>
@@ -319,7 +720,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </div>
 </div>
 
-<div class="metrics">
+<div class="metrics" data-bl-group="monitor">
   <div class="metric">
     <div class="label">专注度 ATTENTION</div>
     <div class="ring">
@@ -344,7 +745,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </div>
 </div>
 
-<div class="card" style="margin-top:12px">
+<div class="card" style="margin-top:12px" data-bl-group="monitor">
   <div class="between"><b style="font-size:13px">信号质量</b><span id="sigText" style="font-size:12px;color:var(--sub)">等待数据</span></div>
   <div class="bar"><span class="n">POOR_SIGNAL</span><div class="track"><div class="fill" id="sigBar" style="background:var(--warn)"></div></div><span class="v" id="sigVal">--</span></div>
   <div class="kv">
@@ -354,23 +755,23 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </div>
 </div>
 
-<div class="card">
+<div class="card" data-bl-group="monitor">
   <div class="between" style="margin-bottom:6px"><b style="font-size:13px">8 频段能量</b><span style="font-size:11px;color:var(--sub)">ASIC_EEG_POWER · 1Hz</span></div>
   <div id="bands"></div>
 </div>
 
-<div class="card">
+<div class="card" data-bl-group="monitor">
   <div class="between" style="margin-bottom:8px"><b style="font-size:13px">原始脑电 RAW</b><span style="font-size:11px;color:var(--sub)">512 Hz · 最近 1 秒</span></div>
   <canvas id="wave" width="600" height="172"></canvas>
 </div>
 
-<div class="zen" id="zen">
+<div class="zen" id="zen" data-bl-group="monitor">
   <div style="font-size:11px;color:var(--sub);letter-spacing:1px">禅定反馈</div>
   <div class="big" id="zenText">等待脑波数据</div>
   <div style="font-size:12px;color:var(--sub)" id="zenSub">连续入定 0 秒</div>
 </div>
 
-<div class="card" style="margin-top:12px">
+<div class="card" style="margin-top:12px" data-bl-group="monitor">
   <div class="between" style="margin-bottom:8px"><b style="font-size:13px">基础检测 · BasicDetection</b><span style="font-size:11px;color:var(--sub)" id="bdTime">0 秒</span></div>
   <div class="kv">
     <div><div class="k">脑波状态</div><div class="x" id="bdState">--</div></div>
@@ -380,7 +781,134 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </div>
 </div>
 
-<div class="card" id="zaCard">
+<div class="card" id="caCard" data-bl-group="cosmic">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">宇宙脑波画廊 <span class="za-ver">白噪声创作</span></b>
+    <span id="caEntropyTag" style="font-size:11px;color:var(--accent2)">CMB 2.725K · 待采样</span>
+  </div>
+  <div class="ca-stage">
+    <canvas id="caCanvas" width="420" height="520"></canvas>
+    <div class="ca-overlay" id="caIdle">
+      <div class="ca-idle-hint">AI 助手会根据你的大脑状态，生成独一无二的画作</div>
+      <div class="ca-idle-mood" id="caIdleMood">你的大脑可能在放松、平静、专注、心流的状态</div>
+      <div class="ca-idle-btns">
+        <button class="ca-start" id="caStartBtn" type="button">开始创作</button>
+        <button class="ca-prompt-open" id="caPromptOpenBtn" type="button">✎ 提示词创作</button>
+      </div>
+    </div>
+    <div class="ca-overlay ca-hidden" id="caPromptBox">
+      <div class="ca-prompt-panel">
+        <div class="ca-prompt-hd">输入提示词 · 结合当前噪声创作 <button id="caPromptCloseBtn" type="button">✕</button></div>
+        <textarea id="caPromptInput" maxlength="120" placeholder="例如：星河里的青花瓷莲花，静谧而明亮…"></textarea>
+        <div class="ca-prompt-chips">
+          <button type="button" data-prompt="星河与莲花">星河与莲花</button>
+          <button type="button" data-prompt="深海星云流动">深海星云</button>
+          <button type="button" data-prompt="雪山晨光">雪山晨光</button>
+          <button type="button" data-prompt="青花瓷山水">青花山水</button>
+        </div>
+        <div class="ca-prompt-note" id="caPromptNote">种子仍来自脑环设备熵＋当前 CMB 白噪声，提示词只作条件引导（本地码本，不联网）</div>
+        <div class="ca-prompt-warn ca-hidden" id="caPromptWarn"></div>
+        <button class="ca-prompt-demo ca-hidden" id="caPromptDemoBtn" type="button">⚠ 改用本机演示熵体验（非脑环设备）</button>
+        <div class="ca-prompt-btns">
+          <button class="ca-prompt-go" id="caPromptGoBtn" type="button">结合当前噪声创作</button>
+          <button class="ca-prompt-cancel" id="caPromptCancelBtn" type="button">取消</button>
+        </div>
+      </div>
+    </div>
+    <div class="ca-overlay ca-hidden" id="caSense">
+      <div class="ca-timer" id="caTimer">◷ 0 s</div>
+      <div class="ca-idle-mood" id="caSenseMood">情绪感知引擎启动…</div>
+      <div class="ca-emoji" id="caEmoji">😐</div>
+    </div>
+    <div class="ca-overlay ca-hidden" id="caProgress">
+      <div class="ca-prog-txt" id="caProgTxt">根据脑波结合当前白噪声创造中…</div>
+      <div class="ca-bar"><div class="ca-bar-fill" id="caBarFill"></div></div>
+      <div class="ca-prog-sub" id="caProgSub">情绪感知引擎启动…</div>
+    </div>
+    <div class="ca-overlay ca-hidden" id="caDone">
+      <div class="ca-done-info" id="caDoneInfo"></div>
+      <div class="ca-poem" id="caPoemBox"><div class="ca-poem-hd">七言 · 当前心境 <button id="caPoemBtn" type="button">换一首</button></div><div id="caPoemTxt"></div></div>
+      <div class="ca-done-ask">符合我的心情？</div>
+      <div class="ca-done-btns">
+        <button class="ca-yes" id="caFitBtn" type="button">✓ 符合</button>
+        <button class="ca-no" id="caNoFitBtn" type="button">✗ 不符合</button>
+      </div>
+      <div class="ca-done-btns">
+        <button class="ca-save" id="caSaveBtn" type="button">＋ 存入画廊</button>
+        <button class="ca-again" id="caAgainBtn" type="button">再创作一幅</button>
+      </div>
+      <div class="ca-save-path" id="caSavePath"></div>
+      <button class="ca-open-dir" id="caOpenDirBtn" type="button">📂 打开画廊文件夹</button>
+      <label class="ca-exhibit"><input type="checkbox" id="caExhibit" checked> 允许展出</label>
+    </div>
+  </div>
+  <div class="ca-live" id="caLive">当前情绪：待接入脑波 · 熵源：CMB 统计噪声 + 硬件真随机</div>
+  <div class="ca-params">
+    <div class="ca-field"><span>随机种子来源</span><select id="caEntropySel" class="za-sel">
+      <option value="device" selected>脑环设备真随机 (Raw 512Hz)</option>
+      <option value="cmb">脑环设备熵 + CMB 统计场</option>
+      <option value="hw">本机演示熵 (crypto，非设备)</option>
+    </select></div>
+    <div class="ca-field"><span>生成算法 / 码本</span><select id="caAlgoSel" class="za-sel">
+      <option value="diffusion" selected>扩散去噪 · 情绪材质</option>
+      <option value="reaction">反应扩散 PDE (Gray–Scott)</option>
+      <option value="flowfield">流场粒子沉积 (Curl)</option>
+      <option value="interference">8 频段相位干涉波场</option>
+      <option value="fractal">递归分形生长 (L-System)</option>
+      <option value="cellular">细胞自动机 / Voronoi</option>
+    </select></div>
+    <div class="ca-field"><span>风格</span><select id="caStyleSel" class="za-sel">
+      <option value="auto" selected>按情绪自动匹配</option>
+      <option value="embroidery">刺绣织品</option>
+      <option value="encaustic">蜡画 / 荧光涂鸦</option>
+      <option value="marble">水墨大理石</option>
+      <option value="nebula">星云油画</option>
+      <option value="velvet">流体丝绒</option>
+    </select></div>
+    <div class="ca-field"><span>引导强度 <b id="caCfgVal">1.6</b></span><input type="range" id="caCfg" min="0.4" max="3" step="0.1" value="1.6"></div>
+    <div class="ca-field"><span>去噪步数 <b id="caStepsVal">48</b></span><input type="range" id="caSteps" min="16" max="80" step="4" value="48"></div>
+  </div>
+  <div class="ca-between"><span id="caSeedInfo">种子：—</span><span id="caStory"></span></div>
+  <div class="ca-gallery-hd"><b>画廊 · 我的展品</b><span id="caGalleryCount">0 件</span></div>
+  <div class="ca-gallery" id="caGallery"></div>
+  <div class="ca-principle">
+    <b>原理</b>：电视雪花约 1% 来自宇宙微波背景（CMB，黑体 2.725 K）。这里以 CMB 角功率谱统计特征构造初始噪声场 x<sub>T</sub>，<b>随机种子直接取自脑环 BrainLink 设备的真实字节流</b>（含 0x80 Raw 512Hz 原始脑电采样，经 FNV-1a 累积成熵池，非本机伪随机）。脑波（专注 / 放松 / 8 频段）映射为情绪条件向量 c，经所选<b>码本/算法</b>转译为画面：<code>x<sub>t-1</sub> = (1−λ)·x<sub>t</sub> + λ·(噪声 + w·情绪结构)</code>（扩散去噪，w 即引导强度）或反应扩散 PDE / 流场沉积 / 频段干涉 / 分形 / 细胞自动机。<b>提示词创作</b>：输入文字后，提示词被编码为本地条件向量 c<sub>prompt</sub>（关键词意象码本＋文本哈希），<b>叠加在当前设备熵种子与 CMB 噪声场之上</b>引导去噪与意象层，不替换噪声、不联网调用大模型；同一设备噪声＋同一提示词可复现，换提示词即换画面。<b>语义在码本里，不在噪声或脑波里</b>：同一段设备噪声与脑波，换一套码本或提示词就生成另一幅画——这是神经反馈艺术，不是「从雪花或脑波里破译出隐藏图像/念头」。
+  </div>
+</div>
+<div class="ca-modal ca-hidden" id="caModal" data-bl-group="cosmic"><div class="ca-modal-inner"><img id="caModalImg" alt="展品放大"><div class="ca-modal-cap" id="caModalCap"></div><button class="ca-close" id="caModalClose" type="button">关闭</button></div></div>
+<div class="card" id="wdCard" data-bl-group="weave">
+  <div class="wd-hd">
+    <b style="font-size:14px">脑波织布机 <span class="za-ver">设备熵起卦</span></b>
+    <span class="wd-tag" id="wdEntropyTag">脑环设备熵 0 B · 待采样</span>
+  </div>
+  <button class="wd-run" id="wdCastBtn" type="button">⚡ 以脑环设备熵起一卦</button>
+  <div class="wd-params">
+    <select id="wdEntropySel" aria-label="起卦随机源">
+      <option value="device" selected>脑环设备字节流（真随机 · 默认）</option>
+      <option value="cmb">脑环设备熵 + CMB 签名字节</option>
+      <option value="crypto">本机演示熵 crypto（非设备）</option>
+    </select>
+    <label><input type="checkbox" id="wdEnsure"> 保证至少 1 动爻（必有变卦）</label>
+  </div>
+  <div class="wd-live" id="wdLive">等待脑环字节流：合格帧 ≥64 B 后可用设备熵起卦；未就绪不静默回退本机随机。</div>
+  <div class="wd-canvas-wrap"><canvas id="wdCanvas" width="640" height="380"></canvas></div>
+  <div class="wd-result" id="wdResult">
+    <div class="wd-name" id="wdName">—</div>
+    <div class="wd-sub" id="wdSub">尚未起卦 · 六爻待织</div>
+    <div class="wd-line" id="wdLines"></div>
+    <div class="wd-line" id="wdRelations"></div>
+    <div class="wd-theme" id="wdTheme"></div>
+  </div>
+  <div class="wd-actions">
+    <button id="wdSaveBtn" type="button">＋ 织入画廊</button>
+    <button id="wdCopyBtn" type="button">复制本卦记录</button>
+  </div>
+  <div class="wd-principle">
+    <b>与《通缉令》命运织布机、六维卦序的关系</b>：电影里名字不是从白噪声里「读」出来的，而是<b>写进去</b>的——经线在上/在下＝1/0，未织到的线＝标记位，史隆独持码本做二进制→姓名。这里沿用同一条信息论骨架，码本换成《起一卦》的六爻铜钱规则：每爻 3 bit 合成老阴 0 / 少阳 1 / 少阴 2 / 老阳 3（概率 1/8、3/8、3/8、1/8），6 爻共 18 bit，<code>code = 下卦 + 8×上卦</code>（bit0＝初爻），动爻取 0 或 3，再求变卦、错卦（旁通 <code>63−code</code>）、综卦、互卦。熵源默认取自 <b>BrainLink TGAM 真实字节流</b>（含 0x80 Raw 512Hz），与宇宙画廊共用熵池；噪声底纹只是布的底色。脑波专注/放松/8 频段仅作<b>起卦瞬间的心境快照</b>，不参与决定卦象。<b>语义在码本里，不在噪声或脑波里</b>：本功能为自我观察与神经反馈艺术，不预测吉凶、不解码念头。
+  </div>
+</div>
+
+<div class="card" id="zaCard" data-bl-group="zenart">
   <div class="between" style="margin-bottom:8px">
     <b style="font-size:14px">脑波作画 · 禅定花园 <span class="za-ver">v2</span></b>
     <span id="zaLiveTag" style="font-size:11px;color:var(--warn)">○ 演示预览</span>
@@ -393,7 +921,10 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
     <button data-za-mode="mandala">曼陀罗</button>
   </div>
   <div class="between" style="font-size:11px;color:var(--sub);margin:7px 0"><span id="zaAlgorithm"></span><span id="zaModeInfo"></span></div>
-  <canvas id="art" width="600" height="420" style="width:100%;height:auto;border-radius:12px;background:#0d1a20;border:1px solid var(--line)"></canvas>
+  <canvas id="art" width="600" height="420" style="width:100%;max-width:600px;margin:0 auto;display:block;height:auto;border-radius:12px;background:#0d1a20;border:1px solid var(--line)"></canvas>
+  <button class="btn-za-auto" id="btnZaAuto" type="button" title="点击立即生成一幅新的脑波自动画作">
+    <span class="za-dot"></span><span id="btnZaAutoTxt">根据脑波自动作画</span><small id="btnZaAutoSub"></small>
+  </button>
   <div id="zaStats" style="font-size:11px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums"></div>
   <div id="zaBands" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:8px"></div>
   <div class="za-row">
@@ -420,7 +951,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   <div class="hint" style="margin-top:6px"><b>算法</b>：Vogel 叶序(NeuroPhyllotaxis)、L-System 生长、Zazen 流场、Khong Khro 色彩群游(β/θ)、谐波曼陀罗；<b>8 种子 / 昼夜星海</b>参照官方 ZenGarden2。未连接时自动演示预览，连接后切换真实脑波；全部本地离线生成。</div>
 </div>
 
-<div class="card" id="ebCard">
+<div class="card" id="ebCard" data-bl-group="training">
   <div class="between" style="margin-bottom:8px">
     <b style="font-size:14px">专注训练 · Excellent Brain</b><span style="font-size:11px;color:var(--sub)" id="ebDone">0 次</span>
   </div>
@@ -441,6 +972,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
     <div><div class="k">自适应协议</div><div class="x" id="ebLevel" style="font-size:13px">L1 · 阈值 55</div></div>
   </div>
   <div id="ebProgress" style="font-size:11px;color:var(--sub);margin-top:8px"></div>
+  <div class="za-field" style="margin-top:8px"><span>专注阈值 <b id="ebThreshV">59</b>（越低越敏感，运行中自动微调）</span><input id="ebThresh" type="range" min="25" max="85" step="1" value="59"></div>
   <div class="eb-games" id="ebGames">
     <button data-eb-game="drone" class="on">起飞无人机</button>
     <button data-eb-game="balloon">气球升空</button>
@@ -476,7 +1008,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
 
 
 <!-- ===== 脑能网 MindMesh 功能整合（增量，不改原有模块） ===== -->
-<div class="card mm" id="mmCard">
+<div class="card mm" id="mmCard" data-bl-group="mindmesh">
   <div class="between" style="margin-bottom:8px">
     <b style="font-size:14px">脑能网 · MindMesh 检测台</b><span class="tag">功能移植</span>
   </div>
@@ -577,6 +1109,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
       <button data-gm="totem">冥想图腾</button>
     </div>
     <div id="mmGameWrestle" class="mm-gpanel">
+      <canvas id="mmWrestleCanvas" class="mm-art" width="640" height="170"></canvas>
       <div class="mm-subtabs" id="mmWrestleMetric">
         <button data-metric="att" class="on">专注对抗</button>
         <button data-metric="med">放松对抗</button>
@@ -594,12 +1127,14 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
       <div class="mm-note">单人直连时 B 方为可切换的自设基准（50 / 60 / 70 / 历史最佳），不伪装第二台设备。</div>
     </div>
     <div id="mmGameMotor" class="mm-gpanel" style="display:none">
+      <canvas id="mmMotorCanvas" class="mm-art" width="640" height="170"></canvas>
       <div class="between" style="font-size:12px"><b>摩托车竞赛 · MotorGame</b><span id="mmMotorTime" class="tag">60 秒</span></div>
       <div class="mm-prog"><i id="mmMotorBar"></i></div>
       <div class="mm-legend"><span>专注加速 / 放松稳定，目标 100%</span><span id="mmMotorPct">0%</span></div>
       <div class="mm-ctrl"><button class="btn" id="mmMotorStart">开始比赛</button></div>
     </div>
     <div id="mmGameTotem" class="mm-gpanel" style="display:none">
+      <canvas id="mmTotemCanvas" class="mm-art" width="640" height="360"></canvas>
       <div class="mm-subtabs" id="mmMedTypes">
         <button data-mt="0" class="on">呼吸冥想</button>
         <button data-mt="1">声音冥想</button>
@@ -643,7 +1178,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </div>
 </div>
 
-<div class="card" style="margin-top:12px">
+<div class="card" style="margin-top:12px" data-bl-group="device">
   <details>
     <summary>调试 / 协议适配（点开）</summary>
     <p class="hint" style="margin-top:8px">默认自动枚举所有可访问的 BLE 服务并订阅 notify/indicate 特征。若日志出现 <b>Blocked service</b> 或收不到数据，把 128 位 UUID 填进下面再重连。</p>
@@ -656,7 +1191,7 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </details>
 </div>
 
-<footer>个人用途的网页版数据读取原型 · 非官方应用<br>不上传任何数据，全部在本机浏览器内处理</footer>
+<footer data-bl-group="keep">个人用途的网页版数据读取原型 · 非官方应用<br>不上传任何数据，全部在本机浏览器内处理</footer>
 </div>
 
 <script>
@@ -753,6 +1288,8 @@ function render(){
   updateBD();
   if(typeof mmRender==='function') mmRender();
   if(typeof gdOnData==='function') gdOnData();
+  if(typeof caOnData==='function') caOnData();
+  if(typeof pfOnData==='function') pfOnData();
 }
 $('zenSub').dataset.b='0'; let birdCount=0;
 function tickZen(){
@@ -810,6 +1347,1128 @@ function softDing(){
   o.connect(g).connect(c.destination); o.start(t); o.stop(t+.55);
 }
 
+/* ---------- 协议自检（TGAM1 帧 / v5.5 兼容） ---------- */
+const PROTO_KNOWN = new Set([0x02,0x04,0x05,0x16,0x80,0x83,0xD0,0xD1,0xD2,0xD4]);
+let protoGood=0, protoBad=0, protoTimes=[], protoCodes=new Map(), protoDidInit=false;
+function protoCode(code){ protoCodes.set(code,(protoCodes.get(code)||0)+1); }
+function protoCheckTick(){
+  const now=Date.now();
+  while(protoTimes.length && now-protoTimes[0]>1000) protoTimes.shift();
+  const set=(id,t)=>{ const e=$(id); if(e) e.textContent=t; };
+  set('protoPps',String(protoTimes.length));
+  set('protoBad',String(protoBad));
+  const codes=[...protoCodes.keys()].sort((a,b)=>a-b);
+  set('protoCodes', codes.length ? codes.map(c=>c.toString(16).padStart(2,'0')).join(' ') : '--');
+  const unknown=codes.filter(c=>!PROTO_KNOWN.has(c));
+  const verdict=$('protoVerdict');
+  if(verdict){
+    if(!codes.length && !protoBad){ verdict.textContent='等待接收'; verdict.className='proto-v wait'; }
+    else if(unknown.length){ verdict.textContent='发现新 code '+unknown.map(c=>c.toString(16).padStart(2,'0')).join(' ')+' · 请发 HEX'; verdict.className='proto-v warn'; }
+    else if(protoBad>0){ verdict.textContent='校验失败 '+protoBad+' 次 · 检查 HEX'; verdict.className='proto-v warn'; }
+    else{ verdict.textContent='TGAM1 帧正常 · v5.5 兼容'; verdict.className='proto-v ok'; }
+  }
+}
+function protoCheckInit(){
+  if(protoDidInit) return; protoDidInit=true;
+  setInterval(protoCheckTick,500);
+  protoCheckTick();
+  window.__protoDebug={
+    get:()=>({good:protoGood,bad:protoBad,pps:protoTimes.length,
+              codes:[...protoCodes.keys()].map(c=>c.toString(16).padStart(2,'0')),
+              verdict:$('protoVerdict')?$('protoVerdict').textContent:''}),
+    feed:(bytes)=>{ if(!parser) parser=Parser(); onBytes(new Uint8Array(bytes)); },
+    state:()=>({sig:state.signal,att:state.attention,med:state.meditation}),
+    reset:()=>{ protoGood=0; protoBad=0; protoTimes=[]; protoCodes.clear(); protoCheckTick(); }
+  };
+}
+
+/* 宇宙脑波画廊 · CMB 统计噪声 + 脑波情绪条件引导的扩散式程序化作画 */
+(function(){
+  const CA_KEY='caGalleryV1';
+  let ca={
+    phase:'idle', seed:0, seedHex:'', mood:null, cfg:1.6, steps:48,
+    entropy:'device', style:'auto', algo:'diffusion', t0:0, senseMs:2200, createMs:8800,
+    step:0, total:48, fit:null, exhibit:true, lastWork:null, poem:'', ticks:0,
+    senseSnap:null, gallery:[], image:null,
+    prompt:'', promptCode:null,
+    devHash:0x811c9dc5, devBytes:0, devRaw:0, devReadyAt:64
+  };
+  const caEl=id=>document.getElementById(id);
+  function caRng(s){let a=s>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  function caGauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  // 设备熵池：BrainLink TGAM 字节流（含 0x80 Raw 512Hz 原始脑电采样）经 FNV-1a 累积
+  function caOnBytes(u8){
+    if(!u8||!u8.length) return;
+    for(let i=0;i<u8.length;i++){
+      ca.devHash=Math.imul(ca.devHash^u8[i],0x01000193)>>>0;
+      if(u8[i]===0x80) ca.devRaw++;
+    }
+    ca.devBytes+=u8.length;
+    const now=Date.now();
+    if(now-(ca.lastUi||0)>120){ca.lastUi=now;caLiveInfo();}
+  }
+  function caDevReady(){ return ca.devBytes>=ca.devReadyAt; }
+  function caEntropySeed(){
+    if(ca.entropy==='hw'){
+      const b=new Uint32Array(4);
+      if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(b);
+      else for(let i=0;i<4;i++) b[i]=(Math.random()*4294967296)>>>0;
+      return (b[0]^b[1]^b[2]^b[3])>>>0;
+    }
+    if(!caDevReady()) return null;
+    let h=ca.devHash>>>0;
+    if(ca.entropy==='cmb') h=(h^0x2B725500)>>>0; // 混入 Planck T=2.7255K 签名字节
+    return h;
+  }
+  // CMB 统计场：多尺度高斯随机场（第一声学峰 ℓ≈220 对应中尺度 + 细粒白噪声），非实时卫星采样
+  function caCMBField(w,h,seed,cfg){
+    const r=caRng(seed), f=new Float32Array(w*h);
+    const scales=[{gw:5,gh:6,a:0.55},{gw:14,gh:17,a:0.30},{gw:38,gh:46,a:0.15}];
+    for(const sc of scales){
+      const g=new Float32Array((sc.gw+1)*(sc.gh+1));
+      for(let i=0;i<g.length;i++) g[i]=caGauss(r);
+      for(let y=0;y<h;y++){
+        const gy=y/h*sc.gh, j=Math.min(sc.gh-1,Math.floor(gy)), fy=gy-j;
+        for(let x=0;x<w;x++){
+          const gx=x/w*sc.gw, i=Math.min(sc.gw-1,Math.floor(gx)), fx=gx-i;
+          const v=(g[j*(sc.gw+1)+i]*(1-fx)+g[j*(sc.gw+1)+i+1]*fx)*(1-fy)
+                 +(g[(j+1)*(sc.gw+1)+i]*(1-fx)+g[(j+1)*(sc.gw+1)+i+1]*fx)*fy;
+          f[y*w+x]+=v*sc.a;
+        }
+      }
+    }
+    for(let i=0;i<f.length;i++) f[i]=f[i]+caGauss(r)*0.16*(1/Math.max(0.5,cfg));
+    return f;
+  }
+  function caClamp(v,a,b){return v<a?a:v>b?b:v;}
+  // 提示词本地码本：文本 → 意象 + 确定性条件向量（不改设备熵种子，只引导当前噪声的显影结构）
+  const CA_MOTIF_LEX=[
+    [['青花','瓷','墨','卷','釉','porcelain','ink','ceramic'],'porcelain'],
+    [['星河','星空','星云','宇宙','银河','繁星','星','nebula','galaxy','cosmos','star'],'nebula'],
+    [['海','水','波','浪','潮','流','溪','湖','ocean','sea','wave','water'],'wave'],
+    [['山','峰','岭','石','林','树','花','莲','叶','竹','草','mountain','forest','flower','lotus','tree'],'botanical'],
+    [['火','焰','光','日','晨','阳','炽','辉','flame','fire','sun','light','dawn'],'radiant'],
+    [['梦','幻','云','雾','影','霞','烟','dream','cloud','mist','shadow'],'dream'],
+    [['雪','冰','月','夜','寒','霜','snow','ice','moon','night','frost'],'frost'],
+    [['龙','凤','鸟','翼','飞','羽','蝶','dragon','phoenix','bird','wing'],'wing']
+  ];
+  const CA_MOTIF_STYLE={nebula:'nebula',wave:'velvet',botanical:'embroidery',radiant:'encaustic',
+    dream:'velvet',frost:'marble',wing:'nebula',porcelain:'marble',aura:'auto'};
+  const CA_MOTIF_CN={nebula:'星云',wave:'潮汐',botanical:'花木',radiant:'晨光',dream:'云梦',
+    frost:'霜月',wing:'羽翼',porcelain:'青花',aura:'心象'};
+  const CA_PALETTES={
+    embroidery:['#efe7d9','#e09a56','#f7f3eb','#d9bfa3','#c57a3c'],
+    encaustic:['#0b0d1a','#ff3fa4','#22c7ff','#8cff3f','#9b4dff'],
+    marble:['#f6f2ea','#dfd3c2','#b6a594','#8d7b6c','#fbfaf6'],
+    nebula:['#0a1026','#4b2fa8','#1d9fd8','#e879c8','#ffd98a'],
+    velvet:['#1b1230','#6d3fa8','#c774d6','#3db6b8','#f3d7e8']
+  };
+  function caPaletteFor(style){return CA_PALETTES[style]||CA_PALETTES.nebula;}
+  function caPromptNorm(s){return String(s||'').replace(/\s+/g,' ').trim().slice(0,120);}
+  function caPromptCode(text){
+    const t=caPromptNorm(text); if(!t) return null;
+    const lower=t.toLowerCase(); let h=0x811c9dc5, h2=0x01000193;
+    for(let i=0;i<t.length;i++){
+      const c=t.charCodeAt(i);
+      h=Math.imul(h^c,0x01000193)>>>0;
+      h2=Math.imul(h2^(c+i*31),0x85EBCA6B)>>>0;
+    }
+    let best='aura', bestHit=0, hits=[];
+    for(const [words,motif] of CA_MOTIF_LEX){
+      let n=0; for(const w of words) if(lower.indexOf(w)>=0) n++;
+      if(n>0) hits.push(motif+':'+n);
+      if(n>bestHit){bestHit=n;best=motif;}
+    }
+    const hue=(h2%360)/360, accent='hsl('+Math.round(hue*360)+',72%,'+(58+(h&15))+'%)';
+    return {text:t,hash:h,hash2:h2,motif:best,motifCn:CA_MOTIF_CN[best],styleHint:CA_MOTIF_STYLE[best],
+      accent,accent2:'hsl('+Math.round(((hue+0.14)%1)*360)+',68%,66%)',density:0.55+(h%45)/100,
+      symmetry:3+(h2%5),hits:hits.join(',')||'text-hash'};
+  }
+  function caMoodFrom(att,med,sig,bands){
+    const bs=(bands&&bands.length>=8)?bands:[20,20,20,20,20,20,20,20];
+    const avg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=bs[i]||0;return s/(b-a);};
+    const low=avg(0,3), mid=avg(2,5), high=avg(5,8), tot=low+mid+high+1;
+    const arousal=caClamp((att-med+24)/100*0.62+(high-low)/tot*0.55,0,1);
+    const calm=caClamp((med-att+70)/140*0.65+mid/tot*0.35,0,1);
+    let label,emoji,style,tags;
+    if(sig>=100){label='信号待调整 · 电极接触不稳';emoji='🔌';style='marble';tags=['待校准','白噪声']; }
+    else if(att>=62&&med>=58){label='心流 · 自在 · 启发';emoji='😌';style='marble';tags=['心流','自在','启发']; }
+    else if(att>=60){label='专心一意 · 集中精力';emoji='😠';style='encaustic';tags=['专心一意','集中精力']; }
+    else if(med>=60){label='放松 · 平静 · 喜悦';emoji='😊';style='embroidery';tags=['放松','平静','喜悦']; }
+    else if(att<35&&med<42){label='心烦意乱 · 疲倦 · 涣散';emoji='😵';style='encaustic';tags=['心烦意乱','疲倦','涣散']; }
+    else if(calm>0.55){label='松弛 · 思绪流动';emoji='🙂';style='velvet';tags=['松弛','流动']; }
+    else {label='平衡 · 清明';emoji='😐';style='nebula';tags=['平衡','清明']; }
+    if(ca.style!=='auto') style=ca.style;
+    return {label,emoji,style,tags,palette:caPaletteFor(style),att,med,sig,arousal,calm,
+      story:'作品由脑波生成：'+tags.join('，')};
+  }
+  function caState(){ try{ return (typeof state==='object'&&state)?state:null; }catch(e){ return null; } }
+  function caCurrentMood(){
+    const s=caState()||{};
+    return caMoodFrom(s.attention==null?0:s.attention,s.meditation==null?0:s.meditation,
+      s.signal==null?200:s.signal,s.bands);
+  }
+  function caEntropyText(){
+    if(ca.entropy==='hw') return '本机演示熵（非脑环设备）';
+    return '脑环设备熵 '+ca.devBytes+' B'+(caDevReady()?' · 已就绪':' · 等待脑环')+
+      (ca.entropy==='cmb'?' + CMB 2.725K 统计场':'');
+  }
+  function caLiveInfo(){
+    const m=caCurrentMood(), el=caEl('caLive');
+    const st=caState(), has=!!(st&&(st.attention!=null||st.bands));
+    if(el) el.textContent='当前情绪：'+(has?m.label:'待接入脑波（演示情绪）')+' · 随机种子：'+caEntropyText()+
+      ' · 专注 '+(has?m.att:'—')+' / 放松 '+(has?m.med:'—');
+    const tag=caEl('caEntropyTag');
+    if(tag) tag.textContent=ca.phase==='idle'
+      ?(ca.entropy==='hw'?'CMB 2.725K · 本机演示熵':(caDevReady()?'设备熵 '+ca.devBytes+' B · 已就绪':'设备熵 0 B · 等待脑环'))
+      :(ca.entropy==='hw'?'CMB 2.725K · 本机演示熵':'CMB 2.725K · 脑环设备熵 '+ca.devBytes+' B');
+    if(ca.phase==='sense'){
+      const e=caEl('caEmoji'), t=caEl('caSenseMood');
+      if(e) e.textContent=m.emoji;
+      if(t) t.textContent='当前情绪是'+m.label;
+    }
+    return m;
+  }
+  function caDrawNoiseGrid(cv,seed,progress,mood,cfg,pcode){
+    const c=cv.getContext('2d'), W=cv.width,H=cv.height;
+    const cols=24,rows=30, cw=W/cols,ch=H/rows;
+    // 当前噪声场始终由设备熵种子决定；提示词只改变显影顺序与着色条件
+    const f=caCMBField(cols,rows,seed,cfg);
+    const pb=pcode?caCMBField(cols,rows,(seed^pcode.hash)>>>0,cfg):null;
+    c.fillStyle='#0e161c'; c.fillRect(0,0,W,H);
+    const r=caRng(seed^0x9e3779b9), pal=mood.palette;
+    const reveal=caClamp(progress,0,1);
+    const target=Math.floor(cols*rows*reveal);
+    const order=[];
+    for(let i=0;i<cols*rows;i++) order.push(i);
+    if(pb){
+      const bias=order.map(i=>({i,s:pb[i]*1.2+r()*0.35}));
+      bias.sort((a,b)=>b.s-a.s);
+      for(let i=0;i<bias.length;i++) order[i]=bias[i].i;
+    } else {
+      for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=order[i];order[i]=order[j];order[j]=t;}
+    }
+    const revealed=new Set(order.slice(0,target));
+    for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+      const idx=y*cols+x, v=caClamp((f[idx]+1.8)/3.6,0,1);
+      const g=Math.floor(38+v*150);
+      if(revealed.has(idx)){
+        const ci=Math.floor(r()*pal.length);
+        c.fillStyle=(pcode && (idx+y*3)%7===0)?pcode.accent:pal[ci];
+      } else {
+        c.fillStyle='rgb('+g+','+g+','+Math.min(255,g+8)+')';
+      }
+      c.fillRect(x*cw+0.5,y*ch+0.5,cw-1,ch-1);
+      if(reveal<0.98 && revealed.has(idx) && (idx===order[target-1]||idx===order[target-2])){
+        c.strokeStyle='#a855f7'; c.lineWidth=2; c.strokeRect(x*cw+1,y*ch+1,cw-2,ch-2);
+      }
+    }
+  }
+  function caPaintEmbroidery(c,W,H,r,pal,mood){
+    c.fillStyle='#ede6d8'; c.fillRect(0,0,W,H);
+    // 织物经纬纹
+    c.strokeStyle='rgba(150,130,105,.13)'; c.lineWidth=1;
+    for(let x=0;x<W;x+=4){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}
+    for(let y=0;y<H;y+=4){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+    const n=11+Math.floor(mood.arousal*5);
+    for(let i=0;i<n;i++){
+      const cx=(0.12+r()*0.76)*W, cy=(0.08+r()*0.84)*H;
+      const rad=(0.09+r()*0.17)*W, col=pal[1+(i%3)];
+      c.save(); c.translate(cx,cy); c.rotate((r()-0.5)*2.4);
+      c.beginPath();
+      const pts=14;
+      for(let k=0;k<=pts;k++){
+        const a=k/pts*Math.PI*2, rr=rad*(0.82+0.22*Math.sin(a*3+i)+0.1*Math.cos(a*5+i*2));
+        const px=Math.cos(a)*rr, py=Math.sin(a)*rr*0.78;
+        k?c.lineTo(px,py):c.moveTo(px,py);
+      }
+      c.closePath(); c.shadowColor='rgba(80,55,35,.18)'; c.shadowBlur=9; c.shadowOffsetY=3;
+      c.fillStyle=col; c.fill(); c.shadowBlur=0; c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1.2; c.stroke();
+      c.restore();
+    }
+  }
+  function caPaintEncaustic(c,W,H,r,pal,mood){
+    c.fillStyle='#0a0b16'; c.fillRect(0,0,W,H);
+    // 网点底纹
+    c.fillStyle='rgba(120,130,190,.16)';
+    for(let y=4;y<H;y+=8) for(let x=4;x<W;x+=8) c.fillRect(x,y,1.4,1.4);
+    const n=16+Math.floor(mood.arousal*12);
+    for(let i=0;i<n;i++){
+      const col=pal[1+Math.floor(r()*4)];
+      const x0=r()*W,y0=r()*H, ang=(r()-0.5)*2.6, len=(0.18+r()*0.42)*W;
+      c.save(); c.translate(x0,y0); c.rotate(ang);
+      c.fillStyle=col; c.globalAlpha=0.78;
+      c.beginPath(); c.moveTo(-len/2,0);
+      for(let k=0;k<=8;k++){const t=k/8;c.lineTo(-len/2+len*t,-6-14*Math.sin(t*Math.PI)*(0.4+r()));}
+      for(let k=8;k>=0;k--){const t=k/8;c.lineTo(-len/2+len*t,6+12*Math.sin(t*Math.PI)*(0.4+r()));}
+      c.closePath(); c.fill(); c.restore();
+    }
+    c.globalAlpha=1;
+    for(let i=0;i<70;i++){
+      c.strokeStyle=pal[1+Math.floor(r()*4)]; c.lineWidth=0.6+r()*1.4;
+      const x=r()*W,y=r()*H,dx=(r()-0.5)*160,dy=(r()-0.5)*160;
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke();
+      c.fillStyle=pal[1+Math.floor(r()*4)];c.beginPath();c.arc(x+dx,y+dy,1.5+r()*3,0,Math.PI*2);c.fill();
+    }
+  }
+  function caPaintMarble(c,W,H,r,pal,mood){
+    c.fillStyle='#f7f3ec'; c.fillRect(0,0,W,H);
+    // 8 字形双环流带（对应展品放大图）
+    for(let band=0;band<18;band++){
+      c.beginPath(); const off=band*3.2-26;
+      for(let k=0;k<=320;k++){
+        const t=k/320*Math.PI*2;
+        const x=W/2+(W*0.30+off*0.7)*Math.sin(t)+off*0.25*Math.cos(t*2);
+        const y=H/2+(H*0.29+off)*Math.sin(t*2)*0.82+off*0.3;
+        k?c.lineTo(x,y):c.moveTo(x,y);
+      }
+      c.strokeStyle=band%3===0?'rgba(120,102,88,.32)':'rgba(196,180,162,.28)';
+      c.lineWidth=1.2+r()*2.4; c.stroke();
+    }
+    for(let i=0;i<120;i++){
+      c.fillStyle='rgba(110,92,78,'+(0.02+r()*0.05)+')';
+      c.beginPath();c.arc(r()*W,r()*H,2+r()*16,0,Math.PI*2);c.fill();
+    }
+  }
+  function caPaintNebula(c,W,H,r,pal,mood){
+    c.fillStyle='#070c1c'; c.fillRect(0,0,W,H);
+    for(let i=0;i<12;i++){
+      const x=r()*W,y=r()*H,rad=(0.15+r()*0.35)*W;
+      const g=c.createRadialGradient(x,y,0,x,y,rad);
+      g.addColorStop(0,pal[1+Math.floor(r()*4)]+'aa'); g.addColorStop(1,pal[0]+'00');
+      c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2);
+    }
+    for(let i=0;i<220;i++){
+      c.fillStyle='rgba(255,255,255,'+(0.2+r()*0.75)+')';
+      c.fillRect(r()*W,r()*H,0.8+r()*1.8,0.8+r()*1.8);
+    }
+  }
+  function caPaintVelvet(c,W,H,r,pal,mood){
+    const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(0.55,pal[1]);g.addColorStop(1,pal[2]);
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let i=0;i<24;i++){
+      c.beginPath(); const y0=r()*H;
+      for(let k=0;k<=60;k++){const x=k/60*W,y=y0+Math.sin(k/60*Math.PI*3+i)*26+Math.cos(k/60*Math.PI*2)*14;k?c.lineTo(x,y):c.moveTo(x,y);}
+      c.strokeStyle=(i%2?pal[3]:pal[4]);c.globalAlpha=0.16+r()*0.22;c.lineWidth=4+r()*16;c.stroke();
+    }
+    c.globalAlpha=1;
+  }
+  // 算法 2：Gray–Scott 反应扩散 PDE（F/k 由专注/放松决定）
+  function caPaintReaction(c,W,H,r,mood,seed,cfg){
+    const gw=105,gh=130,N=gw*gh;
+    let U=new Float32Array(N).fill(1),V=new Float32Array(N),u2=new Float32Array(N),v2=new Float32Array(N);
+    const F=0.026+0.010*mood.arousal*Math.min(2,cfg/1.6), k=0.051+0.004*(1-mood.calm);
+    const rr=caRng(seed^0x5A5A5A5A);
+    for(let s=0;s<18;s++){
+      const cx=8+Math.floor(rr()*(gw-16)),cy=8+Math.floor(rr()*(gh-16));
+      for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++) if(x>=0&&x<gw&&y>=0&&y<gh) V[y*gw+x]=0.55;
+    }
+    for(let it=0;it<260;it++){
+      u2.set(U); v2.set(V);
+      for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){
+        const i=y*gw+x,u=U[i],v=V[i];
+        const lu=(U[i-1]+U[i+1]+U[i-gw]+U[i+gw])-4*u;
+        const lv=(V[i-1]+V[i+1]+V[i-gw]+V[i+gw])-4*v;
+        const uv=u*v*v;
+        u2[i]=Math.min(1,Math.max(0,u+(0.16*lu-uv+F*(1-u))));
+        v2[i]=Math.min(1,Math.max(0,v+(0.08*lv+uv-(F+k)*v)));
+      }
+      const tu=U;U=u2;u2=tu;const tv=V;V=v2;v2=tv;
+    }
+    const im=c.createImageData(gw,gh),d=im.data,pal=mood.palette;
+    const col=pal.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+    for(let i=0;i<N;i++){
+      const v=caClamp((V[i]-0.02)*3.4,0,1), t=v*(col.length-1), j=Math.min(col.length-2,Math.floor(t)), f=t-j;
+      d[i*4]=col[j][0]*(1-f)+col[j+1][0]*f; d[i*4+1]=col[j][1]*(1-f)+col[j+1][1]*f;
+      d[i*4+2]=col[j][2]*(1-f)+col[j+1][2]*f; d[i*4+3]=255;
+    }
+    const tmp=document.createElement('canvas');tmp.width=gw;tmp.height=gh;
+    tmp.getContext('2d').putImageData(im,0,0);
+    c.imageSmoothingEnabled=true;c.drawImage(tmp,0,0,W,H);
+  }
+  // 算法 3：Curl 风格流场粒子沉积（脑波决定涡度与笔触）
+  function caPaintFlowField(c,W,H,r,mood,seed,cfg){
+    c.fillStyle=mood.palette[0];c.fillRect(0,0,W,H);
+    const ph=caRng(seed^0x3C3C3C3C);
+    const a=ph()*6.28,b=ph()*6.28,g=ph()*6.28;
+    const swirl=0.6+1.4*mood.arousal*cfg/1.6;
+    c.lineCap='round';
+    for(let p=0;p<1400;p++){
+      let x=r()*W,y=r()*H;
+      c.strokeStyle=mood.palette[1+Math.floor(r()*(mood.palette.length-1))];
+      c.globalAlpha=0.10+0.16*mood.calm; c.lineWidth=0.7+r()*1.8;
+      c.beginPath();c.moveTo(x,y);
+      for(let k=0;k<110;k++){
+        const th=Math.sin(x*0.011+a)*Math.cos(y*0.013+b)*Math.PI*swirl
+                +0.5*Math.sin((x+y)*0.007+g)*Math.PI;
+        x+=Math.cos(th)*2.2;y+=Math.sin(th)*2.2;
+        if(x<0||x>W||y<0||y>H)break;
+        c.lineTo(x,y);
+      }
+      c.stroke();
+    }
+    c.globalAlpha=1;
+  }
+  // 算法 4：8 频段相位干涉波场（频段能量直接作为 8 个平面波权重）
+  function caPaintInterference(c,W,H,r,mood,seed,cfg){
+    const st=caState(), bs=(st&&Array.isArray(st.bands)&&st.bands.length>=8)?st.bands:[20,22,24,26,28,30,32,34];
+    const wmax=Math.max(1,...bs), ph=caRng(seed^0x71717171);
+    const waves=[];
+    for(let i=0;i<8;i++) waves.push({a:(bs[i]/wmax)*cfg/1.8, f:(i+1)*0.028, th:ph()*6.28, p:ph()*6.28});
+    const gw=210,gh=260,im=c.createImageData(gw,gh),d=im.data;
+    const pal=mood.palette.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      let s=0;
+      for(let i=0;i<8;i++){const w=waves[i];s+=w.a*Math.cos(w.f*(x*Math.cos(w.th)+y*Math.sin(w.th))+w.p);}
+      const t=caClamp((s/3.6+1)/2,0,1)*(pal.length-1), j=Math.min(pal.length-2,Math.floor(t)), f=t-j;
+      const idx=(y*gw+x)*4;
+      d[idx]=pal[j][0]*(1-f)+pal[j+1][0]*f; d[idx+1]=pal[j][1]*(1-f)+pal[j+1][1]*f;
+      d[idx+2]=pal[j][2]*(1-f)+pal[j+1][2]*f; d[idx+3]=255;
+    }
+    const tmp=document.createElement('canvas');tmp.width=gw;tmp.height=gh;
+    tmp.getContext('2d').putImageData(im,0,0);c.drawImage(tmp,0,0,W,H);
+  }
+  // 算法 5：递归分形生长（专注决定深度/分叉，放松决定曲率）
+  function caPaintFractal(c,W,H,r,mood,seed,cfg){
+    c.fillStyle=mood.palette[0];c.fillRect(0,0,W,H);
+    const depth=Math.min(11,7+Math.floor(mood.att/22));
+    const ang=0.22+0.38*(1-mood.calm), curve=(mood.calm-0.5)*0.12;
+    const rr=caRng(seed^0x2F2F2F2F);
+    function branch(x,y,len,a,lev){
+      if(lev<=0||len<2.5)return;
+      const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;
+      c.strokeStyle=mood.palette[1+(depth-lev)%(mood.palette.length-1)];
+      c.globalAlpha=0.28+0.06*lev; c.lineWidth=Math.max(0.7,lev*0.55);
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+x2)/2+curve*len,(y+y2)/2,x2,y2);c.stroke();
+      branch(x2,y2,len*(0.68+rr()*0.08),a-ang*(0.8+rr()*0.4),lev-1);
+      branch(x2,y2,len*(0.68+rr()*0.08),a+ang*(0.8+rr()*0.4),lev-1);
+    }
+    branch(W/2,H*0.96,H*0.26,-Math.PI/2,depth);
+    c.globalAlpha=1;
+  }
+  // 算法 6：Voronoi 细胞 + 一代生长自动机
+  function caPaintCellular(c,W,H,r,mood,seed,cfg){
+    const n=16+Math.floor(mood.arousal*22), rr=caRng(seed^0x19191919);
+    const pts=[];
+    for(let i=0;i<n;i++) pts.push({x:rr()*W,y:rr()*H,c:1+Math.floor(rr()*(mood.palette.length-1))});
+    const gw=210,gh=260,im=c.createImageData(gw,gh),d=im.data,sx=W/gw,sy=H/gh;
+    const pal=mood.palette.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+    for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+      const px=x*sx,py=y*sy;let best=1e9,bi=0,second=1e9;
+      for(let i=0;i<n;i++){const dx=px-pts[i].x,dy=py-pts[i].y,dd=dx*dx+dy*dy;
+        if(dd<best){second=best;best=dd;bi=i;}else if(dd<second)second=dd;}
+      const edge=(Math.sqrt(second)-Math.sqrt(best))<6;
+      const col=pal[pts[bi].c], idx=(y*gw+x)*4, dim=edge?0.35:1;
+      d[idx]=col[0]*dim;d[idx+1]=col[1]*dim;d[idx+2]=col[2]*dim;d[idx+3]=255;
+    }
+    const tmp=document.createElement('canvas');tmp.width=gw;tmp.height=gh;
+    tmp.getContext('2d').putImageData(im,0,0);c.drawImage(tmp,0,0,W,H);
+  }
+  const CA_ALGO_CN={diffusion:'扩散去噪·情绪材质',reaction:'反应扩散 PDE',flowfield:'流场粒子沉积',
+    interference:'8 频段相位干涉',fractal:'递归分形生长',cellular:'细胞自动机 / Voronoi'};
+  // 七言心境码本：情绪决定意象库，脑环设备熵决定选句（每句严格 7 汉字，起承转合四组）
+  const CA_POEM={
+    focus:[
+      ['屏息凝神对远空','一念澄明入静中','心收万绪归方寸'],
+      ['万象纷纭自不惊','尘声渐远意逾清','灵台无尘镜自明'],
+      ['千丝乱绪皆成序','百念浮云尽敛踪','锐志如锋破晦冥'],
+      ['独抱清明照太虚','一灯独照万山幽','心定方知天地宽']],
+    relax:[
+      ['松风漫卷入帘来','缓息悠悠意自开','抛却尘劳半日闲'],
+      ['云影迟迟过碧苔','茶烟袅袅绕琴台','轻波不问世间忙'],
+      ['身随微澜缓缓归','心似轻舟顺水回','万般放下觉身轻'],
+      ['一枕清宁梦亦安','静看庭前花自开','淡然无处不春风']],
+    flow:[
+      ['心随妙境两忘机','一脉灵光贯太微','物我相融入化机'],
+      ['行云流水自成章','万象澄明入画堂','神游八极任东西'],
+      ['不须更问来时路','只觉清光满袖生','意到笔随无滞碍'],
+      ['天地悠然共一息','长空无碍任遨游','浑然不觉岁华移']],
+    scatter:[
+      ['乱绪纷如陌上尘','心潮不定逐风奔','浮思无系若为痕'],
+      ['千般杂念交相起','半盏孤灯照夜分','万点繁声扰暮云'],
+      ['且任狂澜自起落','莫将疲影更拘牵','纷纭过眼终成雾'],
+      ['待到风平见本心','一痕微月照归途','徐徐敛尽满天云']],
+    balance:[
+      ['动静相宜意自平','一呼一吸合天机','心如止水映清辉'],
+      ['不偏不倚守中衡','云来云去总无惊','淡看荣枯自有常'],
+      ['柔中寓刚方致远','静里藏明照四方','顺其自然不费力'],
+      ['半窗疏影伴清宁','一念安和万籁平','此心安处即桃源']]
+  };
+  function caPoemKey(mood){
+    if(mood.sig>=100) return 'scatter';
+    if(mood.label.indexOf('心流')>=0) return 'flow';
+    if(mood.label.indexOf('专心')>=0) return 'focus';
+    if(mood.label.indexOf('放松')>=0||mood.label.indexOf('松弛')>=0) return 'relax';
+    if(mood.label.indexOf('心烦')>=0||mood.label.indexOf('涣散')>=0) return 'scatter';
+    return 'balance';
+  }
+  function caMakePoem(mood,seed){
+    const bank=CA_POEM[caPoemKey(mood)], rr=caRng((seed^0x7A7A7A7A)>>>0);
+    return bank.map(g=>g[Math.floor(rr()*g.length)]);
+  }
+  // 提示词意象层：由文本码本 + 当前设备噪声种子共同决定，叠加于底图之上而不替换噪声场
+  function caPromptMotif(c,W,H,r,mood,code,cfg){
+    const m=code.motif, cx=W*(0.42+(code.hash%20)/100), cy=H*(0.42+(code.hash2%20)/100);
+    const scale=0.78+0.3*code.density;
+    c.save(); c.globalAlpha=0.42+0.16*Math.min(2,cfg/1.6); c.lineCap='round';
+    if(m==='nebula'){
+      for(let arm=0;arm<code.symmetry;arm++){
+        c.beginPath(); const base=arm/code.symmetry*Math.PI*2;
+        for(let k=0;k<=140;k++){
+          const t=k/140, a=base+t*Math.PI*2.2, rad=t*W*0.46*scale;
+          const x=cx+Math.cos(a)*rad, y=cy+Math.sin(a)*rad*0.78;
+          k?c.lineTo(x,y):c.moveTo(x,y);
+        }
+        c.strokeStyle=arm%2?code.accent:code.accent2; c.lineWidth=2+arm%3; c.stroke();
+      }
+      for(let i=0;i<90;i++){c.fillStyle=i%3?code.accent:'#fff';c.globalAlpha=0.25+r()*0.5;
+        c.fillRect(r()*W,r()*H,1+r()*2,1+r()*2);}
+    } else if(m==='wave'){
+      for(let b=0;b<18;b++){
+        c.beginPath(); const y0=H*(0.12+b*0.046);
+        for(let k=0;k<=100;k++){const x=k/100*W,y=y0+Math.sin(k/100*Math.PI*4+b*0.5+(code.hash%13))*18*scale;
+          k?c.lineTo(x,y):c.moveTo(x,y);}
+        c.strokeStyle=b%3?code.accent:code.accent2; c.lineWidth=1.2+r()*2.4; c.globalAlpha=0.3+r()*0.35; c.stroke();
+      }
+    } else if(m==='botanical'){
+      const petals=8+(code.hash%8);
+      c.translate(cx,cy);
+      for(let i=0;i<petals;i++){
+        c.save(); c.rotate(i/petals*Math.PI*2); c.beginPath();
+        c.moveTo(0,0); c.quadraticCurveTo(W*0.11*scale,-H*0.10*scale,0,-H*0.24*scale);
+        c.quadraticCurveTo(-W*0.11*scale,-H*0.10*scale,0,0);
+        c.fillStyle=i%2?code.accent:code.accent2; c.globalAlpha=0.36+r()*0.24; c.fill();
+        c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=1; c.stroke(); c.restore();
+      }
+    } else if(m==='radiant'){
+      const rays=18+(code.hash%14);
+      c.translate(cx,cy);
+      for(let i=0;i<rays;i++){
+        c.save(); c.rotate(i/rays*Math.PI*2); c.beginPath();
+        c.moveTo(0,0); c.lineTo(-5,-H*0.12*scale); c.lineTo(0,-H*(0.34+r()*0.12)*scale); c.lineTo(5,-H*0.12*scale);
+        c.closePath(); c.fillStyle=i%2?code.accent:code.accent2; c.globalAlpha=0.28+r()*0.28; c.fill(); c.restore();
+      }
+      const g=c.createRadialGradient(0,0,4,0,0,W*0.24*scale);
+      g.addColorStop(0,code.accent); g.addColorStop(1,'rgba(255,255,255,0)');
+      c.globalAlpha=0.5; c.fillStyle=g; c.beginPath(); c.arc(0,0,W*0.24*scale,0,Math.PI*2); c.fill();
+    } else if(m==='dream'){
+      for(let i=0;i<14;i++){
+        const x=r()*W,y=r()*H,rad=(0.10+r()*0.24)*W;
+        const g=c.createRadialGradient(x,y,0,x,y,rad);
+        g.addColorStop(0,i%2?code.accent:code.accent2); g.addColorStop(1,'rgba(255,255,255,0)');
+        c.globalAlpha=0.22+r()*0.18; c.fillStyle=g; c.beginPath(); c.arc(x,y,rad,0,Math.PI*2); c.fill();
+      }
+    } else if(m==='frost'){
+      for(let s=0;s<7;s++){
+        const x=W*(0.12+r()*0.76),y=H*(0.12+r()*0.76),rad=(0.06+r()*0.09)*W;
+        c.save(); c.translate(x,y); c.strokeStyle=s%2?code.accent:code.accent2; c.lineWidth=1.6;
+        for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.moveTo(0,0);c.lineTo(0,-rad);
+          for(let j=1;j<=3;j++){const yy=-rad*j/3;c.moveTo(0,yy);c.lineTo(rad*0.22,yy-rad*0.14);c.moveTo(0,yy);c.lineTo(-rad*0.22,yy-rad*0.14);}c.stroke();c.restore();}
+        c.restore();
+      }
+    } else if(m==='wing'){
+      for(let side of [-1,1]){
+        for(let f=0;f<9;f++){
+          c.beginPath(); c.moveTo(cx,cy);
+          c.quadraticCurveTo(cx+side*W*0.14*(1+f*0.08),cy-H*0.06+f*H*0.035,
+                             cx+side*W*(0.20+f*0.035)*scale,cy-H*0.16+f*H*0.075);
+          c.strokeStyle=f%2?code.accent:code.accent2; c.lineWidth=2.2+r()*2; c.stroke();
+        }
+      }
+    } else if(m==='porcelain'){
+      for(let b=0;b<7;b++){
+        c.beginPath(); const off=b*6-18;
+        for(let k=0;k<=120;k++){const t=k/120*Math.PI*2;
+          const x=cx+(W*0.29+off)*Math.sin(t),y=cy+(H*0.22+off)*Math.sin(t*2)*0.65+off*0.4;
+          k?c.lineTo(x,y):c.moveTo(x,y);}
+        c.strokeStyle=b%2?'#2359a8':code.accent; c.globalAlpha=0.35+r()*0.2; c.lineWidth=2+r()*2; c.stroke();
+      }
+    } else {
+      for(let i=0;i<code.symmetry+4;i++){
+        c.beginPath(); const rad=(0.08+i*0.045)*W*scale;
+        c.ellipse(cx,cy,rad,rad*(0.72+(code.hash%20)/100),i*0.16,0,Math.PI*2);
+        c.strokeStyle=i%2?code.accent:code.accent2; c.lineWidth=1.4+r()*1.8; c.globalAlpha=0.3+r()*0.25; c.stroke();
+      }
+    }
+    c.restore();
+  }
+  function caRenderFinal(cv,mood,seed,cfg,pcode){
+    const c=cv.getContext('2d'),W=cv.width,H=cv.height,r=caRng(seed^0xA5A5A5A5);
+    c.globalAlpha=1;
+    if(ca.algo==='reaction') caPaintReaction(c,W,H,r,mood,seed,cfg);
+    else if(ca.algo==='flowfield') caPaintFlowField(c,W,H,r,mood,seed,cfg);
+    else if(ca.algo==='interference') caPaintInterference(c,W,H,r,mood,seed,cfg);
+    else if(ca.algo==='fractal') caPaintFractal(c,W,H,r,mood,seed,cfg);
+    else if(ca.algo==='cellular') caPaintCellular(c,W,H,r,mood,seed,cfg);
+    else if(mood.style==='embroidery') caPaintEmbroidery(c,W,H,r,mood.palette,mood);
+    else if(mood.style==='encaustic') caPaintEncaustic(c,W,H,r,mood.palette,mood);
+    else if(mood.style==='marble') caPaintMarble(c,W,H,r,mood.palette,mood);
+    else if(mood.style==='velvet') caPaintVelvet(c,W,H,r,mood.palette,mood);
+    else caPaintNebula(c,W,H,r,mood.palette,mood);
+    // 叠加 CMB 低频场作为微弱有机扰动（同一设备种子下保持不变）
+    const f=caCMBField(42,52,seed^0x12345678,cfg);
+    const gw=W/42,gh=H/52;
+    for(let y=0;y<52;y++)for(let x=0;x<42;x++){
+      const v=f[y*42+x]; if(Math.abs(v)<0.55) continue;
+      c.fillStyle=(v>0?'rgba(255,255,255,':'rgba(0,0,0,')+(Math.min(0.11,Math.abs(v)*0.045))+')';
+      c.fillRect(x*gw,y*gh,gw+1,gh+1);
+    }
+    if(pcode) caPromptMotif(c,W,H,caRng((seed^pcode.hash)^0x5EED5EED),mood,pcode,cfg);
+    return cv.toDataURL('image/jpeg',0.86);
+  }
+  function caShow(which){
+    for(const k of ['Idle','Sense','Progress','Done']){
+      const el=caEl('ca'+k); if(el) el.classList.toggle('ca-hidden',k!==which);
+    }
+  }
+  function caGalleryLoad(){
+    try{const a=JSON.parse(localStorage.getItem(CA_KEY)||'[]');ca.gallery=Array.isArray(a)?a:[];}catch(e){ca.gallery=[];}
+    caGalleryRender();
+  }
+  function caGalleryRender(){
+    const box=caEl('caGallery'),cnt=caEl('caGalleryCount');
+    if(cnt) cnt.textContent=ca.gallery.length+' 件';
+    if(!box) return; box.innerHTML='';
+    if(!ca.gallery.length){const d=document.createElement('div');d.className='ca-empty';d.textContent='尚无展品 · 点击「开始创作」生成第一幅';box.appendChild(d);return;}
+    ca.gallery.forEach((w,i)=>{
+      const im=document.createElement('img');im.className='ca-thumb';im.src=w.img;im.alt=w.title;
+      im.onclick=()=>{const m=caEl('caModal'),mi=caEl('caModalImg'),mc=caEl('caModalCap');
+        if(mi)mi.src=w.img;if(mc)mc.textContent=w.title+' · '+(CA_ALGO_CN[w.algo]||w.algo||w.style)+' · '+w.story+
+          (w.prompt?' · 提示词：「'+w.prompt+'」':'')+(w.poem?' · '+w.poem.join(' / '):'')+' · '+w.seedHex;
+        if(m)m.classList.remove('ca-hidden');};
+      box.appendChild(im);
+    });
+  }
+  const CA_BRIDGE='http://127.0.0.1:18765';
+  function caBridgeUrl(){return (typeof window!=='undefined'&&window.__caBridgeOverride)||CA_BRIDGE;}
+  function caBridgeAllowed(){
+    if(typeof window!=='undefined'&&window.__caBridgeDisabled) return false;
+    return location.protocol==='file:'||location.hostname==='127.0.0.1'||location.hostname==='localhost';
+  }
+  function caExportNote(txt){
+    const el=caEl('caSavePath'); if(el) el.textContent=txt;
+  }
+  function caDownloadFallback(w,stem){
+    try{
+      const a=document.createElement('a');a.href=w.img;a.download=stem+'.jpg';
+      document.body.appendChild(a);a.click();a.remove();
+      caExportNote('已下载到浏览器默认下载文件夹（未检测到本地文件夹桥接；运行 gallery_bridge.py 可自动落盘并打开目录）');
+    }catch(e){caExportNote('浏览器阻止自动下载：'+e.message);}
+  }
+  function caExportWork(w){
+    if(!caBridgeAllowed()) return;
+    const ts=new Date(), pad=n=>String(n).padStart(2,'0');
+    const stem='脑波画作_'+ts.getFullYear()+pad(ts.getMonth()+1)+pad(ts.getDate())+'_'+
+      pad(ts.getHours())+pad(ts.getMinutes())+pad(ts.getSeconds())+'_'+(w.seedHex||'').replace(/[^0-9A-Za-z]/g,'');
+    const meta={title:w.title,style:w.style,algo:w.algo,story:w.story,poem:w.poem,seedHex:w.seedHex,
+      prompt:w.prompt,motif:w.motif,exhibit:w.exhibit,att:w.att,med:w.med};
+    const payload={file:stem,dataUrl:w.img,meta:meta};
+    let settled=false;
+    const fallback=()=>{if(!settled){settled=true;caDownloadFallback(w,stem);}};
+    try{
+      const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+      const timer=ctl?setTimeout(()=>ctl.abort(),1800):null;
+      fetch(caBridgeUrl()+'/save',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
+        .then(r=>r.json()).then(j=>{
+          if(timer) clearTimeout(timer);
+          if(j&&j.ok){settled=true;
+            caExportNote('✓ 已落盘：'+j.path+(j.opened?'（已自动打开目录）':''));
+            const b=caEl('caSaveBtn'); if(b) b.textContent='✓ 已存到文件夹';
+          } else fallback();
+        }).catch(fallback);
+    }catch(e){fallback();}
+  }
+  function caOpenGalleryDir(){
+    if(!caBridgeAllowed()) return;
+    fetch(caBridgeUrl()+'/open').then(r=>r.json()).then(j=>{
+      if(j&&j.ok) caExportNote('✓ 已打开画廊文件夹：'+j.dir);
+    }).catch(()=>caExportNote('未检测到本地画廊桥接（运行 gallery_bridge.py 后可打开固定目录）'));
+  }
+  function caSaveWork(){
+    if(!ca.image) return false;
+    const w={img:ca.image,title:ca.lastWork.title,style:ca.lastWork.style,algo:ca.lastWork.algo,
+      story:ca.lastWork.story,poem:ca.lastWork.poem,seedHex:ca.seedHex,fit:ca.fit,
+      prompt:ca.prompt||'',motif:ca.promptCode?ca.promptCode.motifCn:'',
+      exhibit:ca.exhibit,att:ca.mood.att,med:ca.mood.med,ts:Date.now()};
+    ca.gallery.unshift(w); if(ca.gallery.length>12) ca.gallery.length=12;
+    try{localStorage.setItem(CA_KEY,JSON.stringify(ca.gallery));}catch(e){}
+    caGalleryRender(); caExportWork(w); return true;
+  }
+  function caTone(kind){
+    try{
+      if(!window.__caAC) window.__caAC=new (window.AudioContext||window.webkitAudioContext)();
+      const ac=window.__caAC,o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=kind==='done'?784:kind==='sense'?523:659;
+      g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.28);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3);
+    }catch(e){}
+  }
+  const CA_STYLE_CN={embroidery:'刺绣织品',encaustic:'蜡画 / 荧光涂鸦',marble:'水墨大理石',nebula:'星云油画',velvet:'流体丝绒'};
+  function caStart(promptText){
+    ca.cfg=parseFloat(caEl('caCfg').value)||1.6; ca.steps=parseInt(caEl('caSteps').value)||48;
+    ca.entropy=caEl('caEntropySel').value; ca.style=caEl('caStyleSel').value;
+    ca.seed=caEntropySeed();
+    if(ca.seed===null){
+      const hint=caEl('caIdleMood');
+      if(hint){
+        hint.textContent='⚠ 等待脑环设备熵源：尚未收到设备原始字节（0 B）。请先连接 BrainLink，或把「随机种子来源」切到「本机演示熵」体验';
+        hint.classList.add('ca-warn-text');
+      }
+      caLiveInfo(); return false;
+    }
+    if(typeof promptText==='string') ca.prompt=caPromptNorm(promptText);
+    ca.promptCode=caPromptCode(ca.prompt);
+    const hint0=caEl('caIdleMood'); if(hint0) hint0.classList.remove('ca-warn-text');
+    ca.seedHex='0x'+ca.seed.toString(16).toUpperCase().padStart(8,'0');
+    ca.mood=caCurrentMood(); ca.senseSnap={att:ca.mood.att,med:ca.mood.med,sig:ca.mood.sig,bands:caState()?caState().bands:null};
+    ca.mood=caMoodFrom(ca.senseSnap.att,ca.senseSnap.med,ca.senseSnap.sig,ca.senseSnap.bands);
+    if(ca.promptCode && ca.style==='auto' && ca.promptCode.styleHint!=='auto'){
+      ca.mood.style=ca.promptCode.styleHint; ca.mood.palette=caPaletteFor(ca.mood.style);
+    }
+    ca.phase='sense'; ca.t0=performance.now(); ca.fit=null; ca.image=null; ca.poemSalt=0;
+    const cv=caEl('caCanvas'); caDrawNoiseGrid(cv,ca.seed,0,ca.mood,ca.cfg,ca.promptCode);
+    caEl('caSeedInfo').textContent='种子：'+ca.seedHex+(ca.prompt?' · 提示词：「'+ca.prompt+'」':'');
+    caEl('caStory').textContent='';
+    caEl('caExhibit').checked=true; ca.exhibit=true;
+    caEl('caEmoji').textContent=ca.mood.emoji;
+    caEl('caSenseMood').textContent='当前情绪是'+ca.mood.label;
+    caEl('caEntropyTag').textContent='CMB 2.725K · 采样中';
+    caShow('Sense'); caTone('sense'); caLiveInfo();
+  }
+  function caPoemFor(mood,seed){return caMakePoem(mood,(seed^((ca.poemSalt||0)*0x9E3779B9))>>>0);}
+  function caShowPoem(){
+    ca.poem=caPoemFor(ca.mood,ca.seed);
+    const el=caEl('caPoemTxt'); if(el) el.textContent=ca.poem.join('\n');
+  }
+  function caFinish(){
+    const cv=caEl('caCanvas');
+    ca.image=caRenderFinal(cv,ca.mood,ca.seed,ca.cfg,ca.promptCode);
+    const promptTag=ca.promptCode?('｜'+ca.promptCode.motifCn):'';
+    ca.lastWork={title:ca.mood.tags[0]+promptTag+'｜'+new Date().getFullYear()+'冬',style:ca.mood.style,
+      algo:ca.algo,story:ca.mood.story,poem:caPoemFor(ca.mood,ca.seed),prompt:ca.prompt};
+    ca.phase='done'; caShowPoem();
+    caEl('caDoneInfo').innerHTML='<b>'+ca.lastWork.title+'</b> · '+(CA_ALGO_CN[ca.algo]||ca.algo)+
+      (ca.algo==='diffusion'?' / '+(CA_STYLE_CN[ca.mood.style]||ca.mood.style):'')+'<br>'+ca.mood.story+
+      '<br>种子(来自'+(ca.entropy==='hw'?'本机演示熵':'脑环设备')+') '+ca.seedHex+' · 引导 w='+ca.cfg+' · '+ca.steps+' 步去噪'+
+      (ca.prompt?'<br>提示词条件：「'+ca.prompt.replace(/[<>&"]/g,'')+'」 · 叠加在当前噪声场上':'');
+    caEl('caStory').textContent=ca.mood.story+(ca.prompt?' · 提示词：「'+ca.prompt+'」':'');
+    caEl('caEntropyTag').textContent='CMB 2.725K · 已成像';
+    caShow('Done'); caTone('done');
+  }
+  function caTick(ts){
+    requestAnimationFrame(caTick);
+    if(ca.phase==='sense'){
+      const dt=ts-ca.t0;
+      caEl('caTimer').textContent='◷ '+Math.floor(dt/1000)+' s';
+      caLiveInfo();
+      if(dt>=ca.senseMs){ca.phase='create';ca.t0=ts;ca.step=0;caShow('Progress');}
+    } else if(ca.phase==='create'){
+      const dt=ts-ca.t0, prog=caClamp(dt/ca.createMs,0,1);
+      ca.step=Math.min(ca.steps,Math.floor(prog*ca.steps));
+      caDrawNoiseGrid(caEl('caCanvas'),ca.seed,prog,ca.mood,ca.cfg,ca.promptCode);
+      caEl('caBarFill').style.width=(prog*100).toFixed(1)+'%';
+      caEl('caProgTxt').textContent='根据脑波结合当前白噪声创造中… '+ca.step+'/'+ca.steps;
+      caEl('caProgSub').textContent=ca.prompt
+        ?('提示词条件「'+ca.prompt+'」 · '+(prog<0.35?'情绪感知引擎启动…':prog<0.75?'噪声场引导去噪 w='+ca.cfg:'意象层塑形 · '+ca.promptCode.motifCn))
+        :(prog<0.35?'情绪感知引擎启动…':prog<0.75?'扩散反向去噪 · 条件引导 w='+ca.cfg:'风格材质塑形 · '+ca.mood.style);
+      if(prog>=1) caFinish();
+    }
+  }
+  function caInit(){
+    if(!caEl('caCanvas')){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',caInit,{once:true}); return; }
+    caGalleryLoad();
+    caEl('caStartBtn').onclick=()=>{ca.prompt='';ca.promptCode=null;caStart();};
+    caEl('caAgainBtn').onclick=()=>caStart();
+    const pBox=caEl('caPromptBox'), pIn=caEl('caPromptInput'), pNote=caEl('caPromptNote');
+    const pWarn=caEl('caPromptWarn'), pDemo=caEl('caPromptDemoBtn');
+    let pTimer=null;
+    const caPromptWarn=(msg,showDemo)=>{
+      if(!pWarn) return;
+      if(msg){pWarn.textContent=msg;pWarn.classList.remove('ca-hidden');}
+      else {pWarn.textContent='';pWarn.classList.add('ca-hidden');}
+      if(pDemo) pDemo.classList.toggle('ca-hidden',!showDemo);
+    };
+    const caPromptNoteRefresh=()=>{
+      if(!pNote) return;
+      const ready=ca.entropy==='hw'||caDevReady();
+      pNote.textContent='当前噪声：'+caEntropyText()+
+        (ready?'，可直接创作':'；提示词仅作条件引导，种子仍取设备字节（本地码本，不联网）');
+      pNote.classList.toggle('ca-ready',ready);
+      if(ready && pWarn && !pWarn.classList.contains('ca-hidden')) caPromptWarn('',false);
+    };
+    const openPrompt=()=>{
+      caEl('caIdle').classList.add('ca-hidden');
+      if(pBox) pBox.classList.remove('ca-hidden');
+      caPromptWarn('',false);
+      caPromptNoteRefresh();
+      if(pTimer) clearInterval(pTimer);
+      pTimer=setInterval(caPromptNoteRefresh,400);
+      if(pIn){pIn.value=ca.prompt;setTimeout(()=>pIn.focus(),30);}
+    };
+    const closePrompt=()=>{
+      if(pTimer){clearInterval(pTimer);pTimer=null;}
+      if(pBox) pBox.classList.add('ca-hidden');
+      caEl('caIdle').classList.remove('ca-hidden');
+    };
+    const submitPrompt=()=>{
+      const txt=caPromptNorm(pIn?pIn.value:'');
+      if(!txt){caPromptWarn('',false);if(pNote)pNote.textContent='请先输入提示词，或点一个意象标签';return;}
+      ca.prompt=txt; ca.promptCode=caPromptCode(txt);
+      if(ca.entropy!=='hw' && !caDevReady()){
+        caPromptWarn('⚠ 脑环设备熵仅 '+ca.devBytes+' B，尚未收到设备原始字节，无法结合当前噪声创作。请先连接 BrainLink 并等待数据流（约 1 秒），或点击下方按钮显式改用本机演示熵体验。',true);
+        return;
+      }
+      caPromptWarn('',false);
+      closePrompt(); caStart(txt);
+    };
+    caEl('caPromptOpenBtn').onclick=openPrompt;
+    caEl('caPromptCloseBtn').onclick=closePrompt;
+    caEl('caPromptCancelBtn').onclick=closePrompt;
+    caEl('caPromptGoBtn').onclick=submitPrompt;
+    if(pDemo) pDemo.onclick=()=>{
+      const sel=caEl('caEntropySel'); if(sel) sel.value='hw';
+      ca.entropy='hw'; caPromptWarn('',false);
+      closePrompt(); caStart(caPromptNorm(pIn?pIn.value:''));
+    };
+    document.querySelectorAll('#caPromptBox .ca-prompt-chips button').forEach(b=>{
+      b.onclick=()=>{if(pIn)pIn.value=b.getAttribute('data-prompt')||'';};
+    });
+    if(pIn) pIn.onkeydown=e=>{if(e.key==='Escape')closePrompt();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))submitPrompt();};
+    caEl('caSaveBtn').onclick=()=>{caSaveWork();caEl('caSaveBtn').textContent='✓ 已入画廊';setTimeout(()=>{caEl('caSaveBtn').textContent='＋ 存入画廊';},1400);};
+    const od=caEl('caOpenDirBtn'); if(od) od.onclick=caOpenGalleryDir;
+    caEl('caFitBtn').onclick=()=>{ca.fit=true;caEl('caFitBtn').style.outline='2px solid #fff';caEl('caNoFitBtn').style.outline='';};
+    caEl('caNoFitBtn').onclick=()=>{ca.fit=false;caEl('caNoFitBtn').style.outline='2px solid #fff';caEl('caFitBtn').style.outline='';};
+    caEl('caExhibit').onchange=e=>{ca.exhibit=e.target.checked;};
+    caEl('caModalClose').onclick=()=>caEl('caModal').classList.add('ca-hidden');
+    caEl('caModal').onclick=e=>{if(e.target===caEl('caModal'))caEl('caModal').classList.add('ca-hidden');};
+    caEl('caCfg').oninput=e=>{ca.cfg=parseFloat(e.target.value);caEl('caCfgVal').textContent=ca.cfg.toFixed(1);};
+    caEl('caSteps').oninput=e=>{ca.steps=parseInt(e.target.value);caEl('caStepsVal').textContent=ca.steps;};
+    caEl('caEntropySel').onchange=e=>{ca.entropy=e.target.value;caLiveInfo();};
+    caEl('caStyleSel').onchange=e=>{ca.style=e.target.value;caLiveInfo();};
+    caEl('caAlgoSel').onchange=e=>{ca.algo=e.target.value;caLiveInfo();};
+    caEl('caPoemBtn').onclick=()=>{ca.poemSalt=(ca.poemSalt||0)+1;caShowPoem();
+      if(ca.lastWork) ca.lastWork.poem=ca.poem.slice();};
+    caDrawNoiseGrid(caEl('caCanvas'),0x2B725500,0,caMoodFrom(0,0,200,null),1.6);
+    caLiveInfo(); requestAnimationFrame(caTick);
+  }
+  window.caOnData=caLiveInfo;
+  window.caOnBytes=caOnBytes;
+  window.__caDebug={
+    get:()=>({phase:ca.phase,seedHex:ca.seedHex,step:ca.step,total:ca.steps,cfg:ca.cfg,
+      mood:ca.mood&&ca.mood.label,style:ca.mood&&ca.mood.style,algo:ca.algo,poem:ca.poem.slice(),fit:ca.fit,
+      entropy:ca.entropy,devBytes:ca.devBytes,devRaw:ca.devRaw,devReady:caDevReady(),
+      prompt:ca.prompt,promptHash:ca.promptCode?('0x'+ca.promptCode.hash.toString(16).toUpperCase()):'',
+      motif:ca.promptCode?ca.promptCode.motifCn:'',
+      gallery:ca.gallery.length,imageLen:ca.image?ca.image.length:0}),
+    setAlgo:(a)=>{ca.algo=a;const el=caEl('caAlgoSel');if(el)el.value=a;},
+    promptCode:caPromptCode,
+    poemFor:(att,med,sig,bands,seed)=>caPoemFor(caMoodFrom(att,med,sig,bands),seed||12345),
+    feedBytes:(arr)=>caOnBytes(new Uint8Array(arr)),
+    clearDevEntropy:()=>{ca.devHash=0x811c9dc5;ca.devBytes=0;ca.devRaw=0;caLiveInfo();},
+    setState:(att,med,sig,bands)=>{const s=caState();if(s){s.attention=att;s.meditation=med;s.signal=sig;s.bands=bands;}return caLiveInfo();},
+    mood:(att,med,sig,bands)=>caMoodFrom(att,med,sig,bands),
+    start:caStart, finish:caFinish, save:caSaveWork,     render:(att,med,sig,bands,seed,algo,prompt)=>{
+      const old=ca.algo; if(algo) ca.algo=algo;
+      const out=caRenderFinal(caEl('caCanvas'),caMoodFrom(att,med,sig,bands),seed||12345,ca.cfg,
+        caPromptCode(prompt));
+      ca.algo=old; return out;
+    },
+    lit:()=>{const cv=caEl('caCanvas'),d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]+d[i+1]+d[i+2]>110)n++;return n;},
+    cmbField:caCMBField,
+    setBridge:(on)=>{window.__caBridgeDisabled=!on;},
+    bridgeUrl:(u)=>{window.__caBridgeOverride=u;},
+    exportWork:caExportWork, openDir:caOpenGalleryDir
+  };
+  caInit();
+})();
+
+/* 脑波织布机 · 设备熵六爻起卦 + 命运织布机经纬可视化（码本逐字取自起一卦源码） */
+(function(){
+  const WD_DATA = {"names":["乾","坤","屯","蒙","需","讼","师","比","小畜","履","泰","否","同人","大有","谦","豫","随","蛊","临","观","噬嗑","贲","剥","复","无妄","大畜","颐","大过","坎","离","咸","恒","遁","大壮","晋","明夷","家人","睽","蹇","解","损","益","夬","姤","萃","升","困","井","革","鼎","震","艮","渐","归妹","丰","旅","巽","兑","涣","节","中孚","小过","既济","未济"],"themes":[["刚健自行","把力气用在能持续的地方，别靠一口气撑完全程。"],["厚承载物","先接住眼前的事，再谈方向；承载不等于照单全收。"],["初生多碍","开头卡住是常态，先找最小能走的一步。"],["未明需启","不懂就问清楚，别用猜的把问题坐实。"],["有待有时","该等的别催，把等待这段时间用来备料。"],["争而不执","分清「要个说法」和「要个结果」，别让争本身变成目的。"],["众而有纪","人多时先定规则，比逐个说服省力。"],["亲而有择","靠近谁、靠多近，值得自己划一条线。"],["小积待发","进展不大也算进展，别因为慢就推翻重来。"],["行有所循","按自己认的规矩走一步，比临场发挥稳。"],["通而思守","顺的时候最容易松手，记得把节奏留着。"],["塞而自持","不通时少折腾，先把能守的守住。"],["同不泯异","找共识，但不必把自己磨成别人的形状。"],["盛而知节","手里的东西多了，界限反而更要清楚。"],["有余而敛","不把自己摆满，才有余地接新东西。"],["顺以有节","放松可以，别让放松变成脱轨。"],["随而有主","跟着走可以，但得知道自己为什么跟。"],["积弊宜理","旧账不理清，新计划会一直被它拖住。"],["近而观之","靠近一点看，比在远处判断省误会。"],["退一步看","先观察再下结论，尤其对自己。"],["有间须除","卡住的那一处，往往就是需要先说开的地方。"],["饰不掩质","好看重要，但别让包装替内容作答。"],["减而不夺","该放下的先放下，剩下的才是承重面。"],["一阳来复","从最小的一件重新开始，不必等状态满格。"],["不添妄念","事实先摆着，别急着补剧情。"],["蓄而后用","先攒够，再动；不是不动，是别提前动。"],["养正自求","慎言语、节饮食，把出入口先收住。"],["本末宜养","梁弯了先减载、养根，别再往中间加码。"],["重险习行","一段接一段地过，别想一次翻篇。"],["明须有附","看得清，也要有能附着的东西才不飘。"],["感而有度","被触动是真的，回应的速度可以自己定。"],["久不在猛","靠可重复的节奏，不靠某次用力。"],["退非失据","退开一步是留位置，不是认输。"],["壮而勿逞","有力气时更要挑方向，别用蛮劲证明自己。"],["进以渐明","往上走时，把看得见的东西一条条记下来。"],["晦中守明","不亮的时候先护住那点光，别硬照。"],["位各有所","先把各自的分界说清，关系才省力。"],["异可并存","不一致不必立刻修好，先允许它摆着。"],["险前择路","走不动就换路，不一定要更用力。"],["结宜速解","松开了就别反复回头拧那根绳。"],["减以益本","少一点外头的，多一点根上的。"],["益在务本","加东西之前，先看根基接不接得住。"],["决而有度","该断则断，但别把决断变成清算。"],["遇不预设","突然出现的，先看清再归类。"],["聚须有向","聚在一起时，得有个共同的朝向。"],["升以积步","一级一级来，别把台阶当电梯。"],["困不困心","资源少时，先把能做的那件做完。"],["井不改常","稳定的供给比一时的涌出更靠得住。"],["革待其时","要改就改到位，别反复改一半。"],["鼎以调实","把料放稳，火候到了自然成。"],["震而后定","被吓一跳之后，先坐稳再判断。"],["止于当止","停得住，也是一种完成。"],["渐不躁进","慢不是停，是每一步都落地。"],["位宜相称","名分与实情对得上，才不别扭。"],["丰须防蔽","最盛的时候，留意被自己挡住的那块。"],["旅不苛安","在变动里，把随身的节律带着走。"],["入以渐渗","慢慢渗进去，比一下推平更容易留住。"],["悦而有节","说得开心，也留一句不说的余地。"],["散而复聚","散开之后，找个能重新收拢的由头。"],["节不为苦","有界限才不耗，节制不是亏待自己。"],["信自内生","先对自己说得通，再向别人开口。"],["小过宜下","宁可稍欠一点，别用过头补稳。"],["成而思患","事情成了，也把后续那一步留着。"],["未竟可续","没收尾不等于失败，接着走就是。"]],"idx":{"63":1,"0":2,"17":3,"34":4,"23":5,"58":6,"2":7,"16":8,"55":9,"59":10,"7":11,"56":12,"61":13,"47":14,"4":15,"8":16,"25":17,"38":18,"3":19,"48":20,"41":21,"37":22,"32":23,"1":24,"57":25,"39":26,"33":27,"30":28,"18":29,"45":30,"28":31,"14":32,"60":33,"15":34,"40":35,"5":36,"53":37,"43":38,"20":39,"10":40,"35":41,"49":42,"31":43,"62":44,"24":45,"6":46,"26":47,"22":48,"29":49,"46":50,"9":51,"36":52,"52":53,"11":54,"13":55,"44":56,"54":57,"27":58,"50":59,"19":60,"51":61,"12":62,"21":63,"42":64},"trigName":["坤","震","坎","兑","艮","离","巽","乾"],"trigNat":["地","雷","水","泽","山","火","风","天"]};
+  const WD_NAMES = WD_DATA.names, WD_THEMES = WD_DATA.themes, WD_IDX = WD_DATA.idx;
+  const WD_TRIG = WD_DATA.trigName, WD_NAT = WD_DATA.trigNat;
+  const WD_YAO = ['初','二','三','四','五','上'];
+  const WD_KEY = 'caGalleryV1';
+  const wd = {
+    devHash:0x811c9dc5, devBytes:0, rawBuf:[], devReadyAt:64,
+    last:null, snapBytes:[], seedHex:'—', saved:false, lastUi:0
+  };
+  const wdEl = id => document.getElementById(id);
+  function wdState(){ try{ return (typeof state==='object'&&state)?state:null; }catch(e){ return null; } }
+  function wdRng(s){ let a=s>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296; }; }
+  function wdOnBytes(u8){
+    if(!u8||!u8.length) return;
+    for(let i=0;i<u8.length;i++){
+      const b=u8[i]&0xFF;
+      wd.devHash=Math.imul(wd.devHash^b,0x01000193)>>>0;
+      wd.rawBuf.push(b);
+    }
+    if(wd.rawBuf.length>512) wd.rawBuf=wd.rawBuf.slice(-512);
+    wd.devBytes+=u8.length;
+    const now=Date.now();
+    if(now-(wd.lastUi||0)>150){ wd.lastUi=now; wdLiveInfo(); }
+  }
+  function wdDevReady(){ return wd.devBytes>=wd.devReadyAt; }
+  function wdTakeBytes(need,src){
+    if(src==='crypto'){
+      const b=new Uint8Array(need);
+      if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(b);
+      else for(let i=0;i<need;i++) b[i]=(Math.random()*256)&0xFF;
+      return Array.from(b);
+    }
+    if(!wdDevReady()||wd.rawBuf.length<need) return null;
+    return wd.rawBuf.slice(-need);
+  }
+  function wdBitsToNums(b){
+    const n=[]; for(let i=0;i<6;i++) n.push((b[3*i]&1)+(b[3*i+1]&1)+(b[3*i+2]&1));
+    return n;
+  }
+  function wdPickFromBytes(b){
+    for(let i=18;i<b.length;i++) if(b[i]<252) return b[i]%6;
+    return -1;
+  }
+  function wdCastFromNums(nums,ensure,pick){
+    const lines=[],moving=[],coins=[];
+    for(let i=0;i<6;i++){
+      const n=nums[i];
+      const yang=(n===1||n===3), mv=(n===0||n===3);
+      lines.push(yang?1:0); moving.push(mv?1:0); coins.push(n);
+    }
+    if(ensure && !moving.some(x=>x)){
+      const k=(Number.isInteger(pick)&&pick>=0&&pick<6)?pick:wdPickFromBytes(wd.rawBuf.slice(-32));
+      if(k<0) return null;
+      moving[k]=1; coins[k]=lines[k]?3:0;
+    }
+    return {lines,moving,coins};
+  }
+  function wdCodeOf(lines){ return lines[0]+2*lines[1]+4*lines[2]+8*(lines[3]+2*lines[4]+4*lines[5]); }
+  function wdLinesOf(code){ return [(code&1),((code>>1)&1),((code>>2)&1),
+    ((code>>3)&1),((code>>4)&1),((code>>5)&1)]; }
+  function wdCompCode(code){ return 63-code; }
+  function wdZongCode(code){ const L=wdLinesOf(code); return wdCodeOf([L[5],L[4],L[3],L[2],L[1],L[0]]); }
+  function wdHuCode(code){ const L=wdLinesOf(code); return wdCodeOf([L[1],L[2],L[3],L[2],L[3],L[4]]); }
+  function wdName(code){ const seq=WD_IDX[code]; return seq?WD_NAMES[seq-1]:'—'; }
+  function wdSeq(code){ return WD_IDX[code]||0; }
+  function wdTrigLabel(code){ return '下 '+WD_TRIG[code%8]+'('+WD_NAT[code%8]+') · 上 '+WD_TRIG[Math.floor(code/8)]+'('+WD_NAT[Math.floor(code/8)]+')'; }
+  function wdCast(){
+    const src=(wdEl('wdEntropySel')||{}).value||'device';
+    const ensure=!!((wdEl('wdEnsure')||{}).checked);
+    const bytes=wdTakeBytes(ensure?22:18,src);
+    if(!bytes){
+      wdLiveInfo('设备熵不足：已收 '+wd.devBytes+' B，需 ≥64 B 且缓冲区完整；请等待脑环有效帧。');
+      return false;
+    }
+    const c=wdCastFromNums(wdBitsToNums(bytes.slice(0,18)),ensure,ensure?wdPickFromBytes(bytes):-1);
+    if(!c){ wdLiveInfo('补动爻字节不足，未起卦；不静默回退本机随机。'); return false; }
+    const code=wdCodeOf(c.lines);
+    const changed=c.moving.some(x=>x);
+    const vLines=c.lines.map((v,i)=>c.moving[i]?1-v:v);
+    const vCode=wdCodeOf(vLines);
+    const st=wdState()||{};
+    let h=0x811c9dc5;
+    for(let i=0;i<bytes.length;i++) h=Math.imul(h^bytes[i],0x01000193)>>>0;
+    if(src==='cmb') h=(h^0x2B725500)>>>0;
+    const seed=src==='crypto'?((bytes[0]<<24)|(bytes[1]<<16)|(bytes[2]<<8)|bytes[3])>>>0:h;
+    wd.last={src,ensure,coins:c.coins,lines:c.lines,moving:c.moving,code,vCode,vLines,changed,
+      seq:wdSeq(code),name:wdName(code),vName:wdName(vCode),
+      comp:wdCompCode(code),zong:wdZongCode(code),hu:wdHuCode(code),
+      theme:WD_THEMES[wdSeq(code)-1]||['—','—'],
+      snap:{att:st.attention,med:st.meditation,sig:st.signal,bands:st.bands?st.bands.slice():null},
+      seedHex:'0x'+(seed>>>0).toString(16).toUpperCase().padStart(8,'0')};
+    wd.snapBytes=bytes.slice(0,18);
+    wd.seedHex=wd.last.seedHex;
+    wd.saved=false;
+    wdDraw(); wdRenderText();
+    wdLiveInfo('起卦完成 · 熵源：'+(src==='crypto'?'本机演示熵（非设备）':'BrainLink 设备字节流')+
+      ' · 种子 '+wd.last.seedHex+' · 设备熵 '+wd.devBytes+' B');
+    return true;
+  }
+  function wdRenderText(){
+    const l=wd.last, E=wdEl;
+    if(!l){
+      if(E('wdName')) E('wdName').textContent='—';
+      if(E('wdSub')) E('wdSub').textContent='尚未起卦 · 六爻待织';
+      if(E('wdLines')) E('wdLines').textContent='';
+      if(E('wdRelations')) E('wdRelations').textContent='';
+      if(E('wdTheme')) E('wdTheme').textContent='';
+      return;
+    }
+    const mv=l.moving.map((m,i)=>m?WD_YAO[i]+(l.lines[i]?'老阳':'老阴'):null).filter(Boolean);
+    if(E('wdName')) E('wdName').textContent=l.name+'（第 '+l.seq+' 卦）'+(l.changed?' → 变卦 '+l.vName:' · 静卦');
+    if(E('wdSub')) E('wdSub').textContent=wdTrigLabel(l.code)+' · 铜钱 '+(l.coins.join(' '))+
+      ' · 熵源 '+(l.src==='crypto'?'本机演示（非设备）':'脑环设备')+' · 种子 '+l.seedHex;
+    if(E('wdLines')) E('wdLines').innerHTML='<b>动爻：</b>'+(mv.length?mv.join('、'):'无（全静，属正常结果）')+
+      '　<b>本卦码：</b>'+l.code+'　<b>变卦码：</b>'+l.vCode;
+    if(E('wdRelations')) E('wdRelations').innerHTML='<b>错卦（旁通 63−code）：</b>'+wdName(l.comp)+
+      '　<b>综卦：</b>'+wdName(l.zong)+'　<b>互卦：</b>'+wdName(l.hu)+
+      '　<b>脑波快照：</b>'+(l.snap.att!=null?('专注 '+l.snap.att):'—')+' / '+(l.snap.med!=null?('放松 '+l.snap.med):'—');
+    if(E('wdTheme')) E('wdTheme').textContent='观察主题：'+l.theme[0]+' —— '+l.theme[1]+
+      '（自我观察提示，不预测事件、不解码念头）';
+  }
+  function wdLiveInfo(msg){
+    const el=wdEl('wdLive'), tag=wdEl('wdEntropyTag'), btn=wdEl('wdCastBtn');
+    const ready=wdDevReady(), src=(wdEl('wdEntropySel')||{}).value||'device';
+    if(tag) tag.textContent='脑环设备熵 '+wd.devBytes+' B · '+(ready?'就绪':'待采样');
+    if(btn) btn.disabled=false;
+    if(el) el.textContent=msg||(
+      src==='crypto'
+        ? '当前为「本机演示熵（非设备）」：仅用于无设备预览，不冒充硬件真随机。'
+        : (ready
+          ? '设备熵已就绪（'+wd.devBytes+' B · 含 Raw 512Hz 字节）：点击上方按钮以脑环真实字节起卦。'
+          : '等待脑环字节流：合格帧 ≥64 B 后可用设备熵起卦；未就绪不静默回退本机随机。'));
+  }
+  /* 织布机画布：6 爻为 6 条纬带，经线贯穿，纬线在上/在下＝1/0，末列留白＝未织到的标记位 */
+  function wdDrawCloth(ctx,x0,y0,c,title,movingOnly){
+    const cols=20, cw=11, rh=44, w=cols*cw;
+    ctx.fillStyle='#0d1c22'; ctx.fillRect(x0-8,y0-24,w+16,6*rh+34);
+    ctx.strokeStyle='#2a4852'; ctx.lineWidth=0.7; ctx.strokeRect(x0-8,y0-24,w+16,6*rh+34);
+    ctx.fillStyle='#d8b4fe'; ctx.font='bold 13px sans-serif'; ctx.textAlign='left';
+    ctx.fillText(title,x0-4,y0-8);
+    for(let i=0;i<6;i++){
+      const row=5-i; // 上爻在顶、初爻在底
+      const y=y0+row*rh+11, mv=c.moving[i];
+      if(mv){
+        ctx.fillStyle='rgba(251,191,36,.10)'; ctx.fillRect(x0-4,y-13,w+8,rh-4);
+        ctx.strokeStyle='#fbbf24'; ctx.lineWidth=1; ctx.strokeRect(x0-4,y-13,w+8,rh-4);
+      }
+      ctx.fillStyle=mv?'#fde68a':'#7dd3fc';
+      ctx.font='11px sans-serif'; ctx.textAlign='right';
+      ctx.fillText(WD_YAO[i]+(c.lines[i]?'阳':'阴')+(mv?'·动':''),x0-10,y+2);
+      const nums=[(c.coins[i]>>0)&1,(c.coins[i]>>1)&1,(c.coins[i]>>2)&1];
+      for(let j=0;j<cols;j++){
+        const cx=x0+j*cw+cw/2;
+        ctx.strokeStyle='#29505c'; ctx.lineWidth=0.8;
+        ctx.beginPath(); ctx.moveTo(cx,y-11); ctx.lineTo(cx,y+11); ctx.stroke();
+        if(j===cols-1){
+          ctx.strokeStyle='#6b7280'; ctx.setLineDash([2,2]); ctx.lineWidth=0.7;
+          ctx.strokeRect(cx-cw/2+1,y-9,cw-2,18); ctx.setLineDash([]);
+          continue;
+        }
+        const bit=nums[(j+(movingOnly?1:0))%3];
+        if(bit===1){
+          ctx.strokeStyle=mv?'#fbbf24':'#93c5fd'; ctx.lineWidth=1.8;
+          ctx.beginPath(); ctx.moveTo(x0+j*cw+1,y); ctx.lineTo(x0+j*cw+cw-1,y); ctx.stroke();
+          ctx.strokeStyle=mv?'#fef3c7':'#dbeafe'; ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(cx-2,y-2); ctx.lineTo(cx+2,y+2); ctx.stroke();
+        }else{
+          ctx.strokeStyle='#1d3a44'; ctx.lineWidth=1.2;
+          ctx.beginPath(); ctx.moveTo(x0+j*cw+1,y); ctx.lineTo(x0+j*cw+cw-1,y); ctx.stroke();
+          ctx.strokeStyle='#29505c'; ctx.lineWidth=1.6;
+          ctx.beginPath(); ctx.moveTo(cx,y-11); ctx.lineTo(cx,y+11); ctx.stroke();
+        }
+      }
+    }
+  }
+  function wdDraw(){
+    const cv=wdEl('wdCanvas'); if(!cv) return;
+    const ctx=cv.getContext('2d'), W=cv.width, H=cv.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0b161b'; ctx.fillRect(0,0,W,H);
+    const seed=wd.last?parseInt(wd.last.seedHex,16)>>>0:0x2B725500;
+    const r=wdRng(seed);
+    for(let i=0;i<1100;i++){
+      const x=r()*W, y=r()*H, a=0.02+r()*0.07;
+      ctx.fillStyle='rgba(148,163,184,'+a.toFixed(3)+')';
+      ctx.fillRect(x,y,1.4,1.4);
+    }
+    if(!wd.last){
+      ctx.fillStyle='#94a3b8'; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('待起卦 · 经线＝6 爻位 · 纬线＝设备字节位 · 线上/线下＝1/0 · 留白＝标记位',W/2,H/2);
+      return;
+    }
+    wdDrawCloth(ctx,52,58,wd.last,'本卦 · '+wd.last.name,false);
+    const v={lines:wd.last.vLines,moving:wd.last.moving,coins:wd.last.coins.map((n,i)=>wd.last.moving[i]?3-n:n)};
+    wdDrawCloth(ctx,348,58,v,wd.last.changed?('变卦 · '+wd.last.vName):'静卦 · 无变爻',true);
+    ctx.fillStyle='#94a3b8'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('经线＝6 爻位（初→上） · 纬线＝设备字节位 · 线上/线下＝1/0 · 末列留白＝未织到的标记位 · 金框＝动爻',W/2,H-12);
+  }
+  function wdGalleryRender(){
+    const box=wdEl('caGallery'), cnt=wdEl('caGalleryCount');
+    if(!box) return;
+    let arr=[]; try{ arr=JSON.parse(localStorage.getItem(WD_KEY)||'[]'); if(!Array.isArray(arr))arr=[]; }catch(e){}
+    if(cnt) cnt.textContent=arr.length+' 件';
+    box.innerHTML='';
+    if(!arr.length){ const d=document.createElement('div'); d.className='ca-empty';
+      d.textContent='尚无展品 · 点击「开始创作」或「织入画廊」生成第一幅'; box.appendChild(d); return; }
+    arr.forEach(w=>{
+      const im=document.createElement('img'); im.className='ca-thumb'; im.src=w.img; im.alt=w.title;
+      im.onclick=()=>{ const m=wdEl('caModal'), mi=wdEl('caModalImg'), mc=wdEl('caModalCap');
+        if(mi) mi.src=w.img;
+        if(mc) mc.textContent=w.title+' · '+(w.algo==='weave'?'脑波织布机':(w.algo||w.style||''))+
+          ' · '+(w.story||'')+(w.poem?' · '+w.poem.join(' / '):'')+' · '+(w.seedHex||'');
+        if(m) m.classList.remove('ca-hidden'); };
+      box.appendChild(im);
+    });
+  }
+  function wdSave(){
+    if(!wd.last) return false;
+    const l=wd.last, cv=wdEl('wdCanvas'); if(!cv) return false;
+    const img=cv.toDataURL('image/png');
+    const mv=l.moving.map((m,i)=>m?WD_YAO[i]+(l.lines[i]?'老阳':'老阴'):null).filter(Boolean);
+    const w={img,title:l.name+'（第 '+l.seq+' 卦）',style:'织布机',algo:'weave',
+      story:'动爻：'+(mv.length?mv.join('、'):'无')+' · 变卦：'+(l.changed?l.vName:'无')+
+        ' · 熵源：'+(l.src==='crypto'?'本机演示（非设备）':'脑环设备')+' · 观察主题：'+l.theme[0],
+      poem:[],seedHex:l.seedHex,fit:true,exhibit:true,att:l.snap.att,med:l.snap.med,ts:Date.now()};
+    let arr=[]; try{ arr=JSON.parse(localStorage.getItem(WD_KEY)||'[]'); if(!Array.isArray(arr))arr=[]; }catch(e){}
+    arr.unshift(w); if(arr.length>12) arr.length=12;
+    try{ localStorage.setItem(WD_KEY,JSON.stringify(arr)); }catch(e){}
+    wd.saved=true; wdGalleryRender();
+    return true;
+  }
+  function wdCopy(){
+    if(!wd.last) return '';
+    const l=wd.last;
+    const mv=l.moving.map((m,i)=>m?WD_YAO[i]+(l.lines[i]?'老阳':'老阴'):null).filter(Boolean);
+    return ['【脑波织布机 · 设备熵起卦】',
+      '熵源：'+(l.src==='crypto'?'本机演示熵（非设备）':'BrainLink 设备字节流')+' · 种子 '+l.seedHex,
+      '本卦：'+l.name+'（第 '+l.seq+' 卦）· '+wdTrigLabel(l.code),
+      '动爻：'+(mv.length?mv.join('、'):'无（静卦）'),
+      '变卦：'+(l.changed?l.vName+'（第 '+wdSeq(l.vCode)+' 卦）':'无'),
+      '错卦（旁通）：'+wdName(l.comp)+' · 综卦：'+wdName(l.zong)+' · 互卦：'+wdName(l.hu),
+      '观察主题：'+l.theme[0]+' —— '+l.theme[1],
+      '脑波快照：专注 '+(l.snap.att!=null?l.snap.att:'—')+' / 放松 '+(l.snap.med!=null?l.snap.med:'—'),
+      '（自我观察与神经反馈艺术，不预测吉凶、不解码念头；语义在码本里，不在噪声或脑波里）'].join('\n');
+  }
+  function wdInit(){
+    const E=wdEl;
+    if(E('wdCastBtn')) E('wdCastBtn').onclick=()=>wdCast();
+    if(E('wdEntropySel')) E('wdEntropySel').onchange=()=>wdLiveInfo();
+    if(E('wdSaveBtn')) E('wdSaveBtn').onclick=()=>{
+      if(wdSave()){ const b=E('wdSaveBtn'); b.textContent='✓ 已织入画廊';
+        setTimeout(()=>{b.textContent='＋ 织入画廊';},1400); }
+      else wdLiveInfo('尚未起卦，请先以设备熵起一卦。');
+    };
+    if(E('wdCopyBtn')) E('wdCopyBtn').onclick=async()=>{
+      const t=wdCopy(); if(!t) return;
+      try{ await navigator.clipboard.writeText(t); const b=E('wdCopyBtn'); b.textContent='✓ 已复制';
+        setTimeout(()=>{b.textContent='复制本卦记录';},1400); }catch(e){}
+    };
+    wdGalleryRender(); wdLiveInfo(); wdDraw();
+  }
+  window.wdOnBytes=wdOnBytes;
+  window.__wdDebug={
+    get:()=>({devBytes:wd.devBytes,devReady:wdDevReady(),devHash:wd.devHash>>>0,
+      seedHex:wd.seedHex,snapBytes:wd.snapBytes.slice(),saved:wd.saved,
+      last:wd.last?JSON.parse(JSON.stringify(wd.last)):null}),
+    feedBytes:(arr)=>wdOnBytes(new Uint8Array(arr)),
+    clearDevEntropy:()=>{wd.devHash=0x811c9dc5;wd.devBytes=0;wd.rawBuf=[];wdLiveInfo();},
+    cast:wdCast, save:wdSave, copy:wdCopy, lit:()=>{
+      const cv=wdEl('wdCanvas'); if(!cv) return 0;
+      const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0;
+      for(let i=0;i<d.length;i+=16) if(d[i]+d[i+1]+d[i+2]>110) n++; return n;
+    },
+    dataURL:()=>{const cv=wdEl('wdCanvas');return cv?cv.toDataURL('image/png'):'';},
+    castFromNums:wdCastFromNums, bitsToNums:wdBitsToNums, codeOf:wdCodeOf, linesOf:wdLinesOf,
+    compCode:wdCompCode, zongCode:wdZongCode, huCode:wdHuCode, name:wdName,
+    setState:(att,med,sig,bands)=>{const s=wdState();if(s){s.attention=att;s.meditation=med;s.signal=sig;s.bands=bands;}}
+  };
+  wdInit();
+})();
+
 /* ---------- ThinkGear 串口流解析器 ---------- */
 const state={signal:null,attention:null,meditation:null,blink:null,bands:null,raw:0};
 function Parser(){
@@ -832,8 +2491,8 @@ function Parser(){
         const payload=buf.slice(3,3+len), chk=buf[3+len];
         buf=buf.slice(3+len+1);
         let sum=0; for(const p of payload) sum=(sum+p)&0xFF;
-        if(((~sum)&0xFF)!==chk){ log('校验失败 len='+len); continue; }
-        pktCount++; parsePayload(payload);
+        if(((~sum)&0xFF)!==chk){ protoBad++; log('校验失败 len='+len); continue; }
+        pktCount++; protoGood++; protoTimes.push(Date.now()); parsePayload(payload);
       }
     }
   };
@@ -841,7 +2500,7 @@ function Parser(){
 function parsePayload(p){
   let i=0;
   while(i<p.length){
-    const code=p[i++];
+    const code=p[i++]; protoCode(code);
     if(code<0x80){
       if(i>=p.length)break; const v=p[i++];
       switch(code){
@@ -868,6 +2527,8 @@ function parsePayload(p){
   render();
 }
 function onBytes(u8){
+  if(typeof caOnBytes==='function') caOnBytes(u8);
+  if(typeof wdOnBytes==='function') wdOnBytes(u8);
   if(hexMode && u8.length) log('HEX '+Array.from(u8).map(x=>x.toString(16).padStart(2,'0')).join(' '));
   if(parser) parser.push(u8);
 }
@@ -1551,6 +3212,13 @@ function zaSetStatus(){
   if(st) st.textContent='专注 '+Math.round(za.attE)+' · 放松 '+Math.round(za.medE)+
     ' · α/θ '+za.alphaTheta.toFixed(2)+' · β/θ '+za.betaTheta.toFixed(2)+
     ' · 生长 '+za.n+' / 笔触 '+za.strokes;
+  pfZaBtn();
+}
+function pfZaBtn(){
+  const b=$('btnZaAuto'), t=$('btnZaAutoTxt'), s=$('btnZaAutoSub');
+  if(!b) return;
+  if(t) t.textContent='根据脑波自动作画中 · 点击换一幅';
+  if(s) s.textContent=za.live?'● 实时脑波驱动':'○ 演示预览（连接后自动切实时）';
 }
 function zaOnData(){
   if(state.attention!=null) za.att=state.attention;
@@ -1592,7 +3260,7 @@ function zaPhyllotaxis(){
   const alpha=alphaDeg*Math.PI/180;
   const symOrder=za.sym==='auto'?Math.max(3,Math.min(6,Math.round(3+za.alphaTheta*1.4))):Math.min(6,+za.sym);
   const add=Math.max(1,Math.round((0.35+med/70)*za.speed*1.1));
-  zaBackground(true, 0.008); // 缓慢淡出旧花瓣，形成活的长卷，避免过曝成白斑
+  zaBackground(true, 0.028); // 及时擦除旧笔触残影，防止软边累积成糊
   c.save();
   for(let s=0;s<add;s++){
     const n=za.n++, r=(Math.min(w,h)*0.024)*Math.sqrt(n+1);
@@ -1606,18 +3274,23 @@ function zaPhyllotaxis(){
       const ang=phi+k*Math.PI*2/symOrder;
       const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r;
       c.save(); c.translate(x,y); c.rotate(ang+Math.PI/2);
-      const g=c.createRadialGradient(0,0,0,0,0,sz*1.5);
-      g.addColorStop(0,'hsla('+hue+',92%,76%,.68)');
-      g.addColorStop(0.55,'hsla('+hue+',78%,'+(48+band*12)+'%,.30)');
-      g.addColorStop(1,'hsla('+hue+',70%,42%,0)');
-      c.fillStyle=g; c.beginPath(); c.arc(0,0,sz*1.5,0,Math.PI*2); c.fill();
+      // 微弱贴身光晕（半径仅 1.05×sz，不羽化实体）
+      const g=c.createRadialGradient(0,0,sz*0.55,0,0,sz*1.05);
+      g.addColorStop(0,'hsla('+hue+',90%,62%,.18)');
+      g.addColorStop(1,'hsla('+hue+',80%,48%,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(0,0,sz*1.05,0,Math.PI*2); c.fill();
+      // 锐利实心花瓣：高不透明度填充 + 清晰细描边
       c.beginPath();
       for(let p=0;p<petals;p++){
         const pa=p*Math.PI*2/petals, px=Math.cos(pa)*sz, py=Math.sin(pa)*sz;
         if(p===0) c.moveTo(px,py); else c.lineTo(px,py);
       }
       c.closePath();
-      c.strokeStyle='hsla('+((hue+22)%360)+',88%,72%,.26)'; c.lineWidth=0.65; c.stroke();
+      c.fillStyle='hsla('+hue+',88%,'+(52+band*14)+'%,.90)'; c.fill();
+      c.strokeStyle='hsla('+((hue+18)%360)+',96%,84%,.92)'; c.lineWidth=1.05; c.stroke();
+      // 高亮花心，增强散点辨识度
+      c.fillStyle='hsla('+hue+',100%,92%,.95)';
+      c.beginPath(); c.arc(0,0,Math.max(1.1,sz*0.20),0,Math.PI*2); c.fill();
       c.restore();
     }
     za.strokes+=symOrder;
@@ -1858,6 +3531,16 @@ function zaInit(){
   $('zaSpeed').oninput=e=>{ za.speed=+e.target.value; $('zaSpeedV').textContent=za.speed.toFixed(1)+'×'; };
   $('zaDensity').oninput=e=>{ za.density=+e.target.value; $('zaDensityV').textContent=za.density.toFixed(1)+'×'; zaInitParticles(); };
   $('btnClearArt').onclick=()=>{ zaClear(); log('已开新画卷'); };
+  $('btnZaAuto').onclick=()=>{
+    if(typeof gdCtx==='function') gdCtx();
+    za.auto=true;
+    za.seed=(za.seed%8)+1;
+    const sel=$('zaSeed'); if(sel) sel.value=String(za.seed);
+    zaClear();
+    pfZaBtn();
+    log('根据脑波自动作画 · 已换第 '+za.seed+' 号种子新画卷'+(za.live?'（实时脑波）':'（演示预览）'));
+  };
+  pfZaBtn();
   $('btnSaveArt').onclick=zaSave;
   $('zaModeInfo').textContent='Vogel 叶序（注意力→发散角 / 冥想→生长配色）';
   zaClear();
@@ -1905,17 +3588,21 @@ function ebSetStatus(txt){
   const el=$('ebMsg'); if(el) el.textContent=txt;
 }
 function ebHUD(){
-  const att=ebAtt(), med=ebMed(), sig=state.signal==null?0:state.signal;
+  const att=ebAtt(), med=ebMed(), sig=state.signal;
   const aEl=$('ebAttNum'), mEl=$('ebMedNum'), sEl=$('ebSigBars');
   if(aEl) aEl.textContent=Math.round(att);
   if(mEl) mEl.textContent=Math.round(med);
   if($('ebRingAtt')) $('ebRingAtt').setAttribute('stroke-dasharray',(zaClamp(att,0,100)*2.26).toFixed(1)+' 226');
   if($('ebRingMed')) $('ebRingMed').setAttribute('stroke-dasharray',(zaClamp(med,0,100)*2.26).toFixed(1)+' 226');
   if(sEl){
-    const q=sig>=100?0:sig>=50?1:sig>=20?2:3;
-    sEl.innerHTML='<span style="color:var(--bad)">信号</span> '+
-      [1,2,3,4].map(i=>'<i style="display:inline-block;width:5px;height:'+(4+i*3)+'px;margin:0 1px;vertical-align:bottom;border-radius:2px;background:'+(i<=q?'var(--accent)':'#27424a')+'"></i>').join('');
+    const q=sig==null?0:(sig>=100?0:sig>=50?1:sig>=20?2:sig>=5?3:4);
+    const col=q>=3?'var(--accent)':(q===2?'#ffc46b':'var(--bad)');
+    sEl.innerHTML='<span style="color:'+col+'">信号</span> '+
+      [1,2,3,4].map(i=>'<i style="display:inline-block;width:5px;height:'+(4+i*3)+'px;margin:0 1px;vertical-align:bottom;border-radius:2px;background:'+(i<=q?col:'#27424a')+'"></i>').join('')+
+      '<span style="font-size:10px;color:var(--sub);margin-left:5px">'+(sig==null?'--':sig)+'</span>';
   }
+  const thEl=$('ebThreshV'); if(thEl) thEl.textContent=Math.round(eb.thresh);
+  const thRng=$('ebThresh'); if(thRng && document.activeElement!==thRng) thRng.value=Math.round(eb.thresh);
   const wl=$('ebBandWrap'); if(wl) wl.style.display=eb.hudMode==='bands'?'block':'none';
   if(eb.hudMode==='bands' && za && typeof zaRenderBands==='function') zaRenderBands('ebBandWrap');
 }
@@ -1936,7 +3623,12 @@ function ebRenderStats(){
     el.textContent=done?(avg.toFixed(1)+' ★ 平均'):'--';
   }
 }
-function ebSpeed(){ const att=ebAtt(); return att>=eb.thresh?(0.8+(att-eb.thresh)/40)*za.speed:0.08; }
+function ebSpeed(){
+  const att=ebAtt(), th=eb.thresh;
+  const base=0.18+Math.pow(zaClamp(att,0,100)/100,1.15)*1.85;
+  const bonus=att>=th?0.55+Math.min(0.9,(att-th)/35):0;
+  return Math.max(0.15,(base+bonus)*(za?za.speed:1));
+}
 eb.drawObj=function(c,step){
   // 横版跑酷统一约定：主角固定在左侧，障碍物从右向左移动并循环回收
   const w=ebCanvas.width,h=ebCanvas.height, speed=ebSpeed();
@@ -1968,7 +3660,7 @@ let ebCanvas=null, ebCtx=null;
 function ebStart(game){
   if(!EB_GAMES[game])return;
   eb.game=game; eb.run=true; eb.dur=+$('ebDur').value||120; eb.left=eb.dur;
-  eb.score=0; eb.mult=1; eb.stars=0; eb.t=0; eb.last=0; ebResetObj();
+  eb.score=0; eb.mult=1; eb.stars=0; eb.t=0; eb.last=0; eb.shoot=null; ebResetObj();
   if(game==='ufo'){ eb.py=ebCanvas.height*0.82; eb.vy=0; }
   $('ebPlay').textContent='结束本局'; $('ebGameName').textContent=EB_GAMES[game].name;
   const skinWrap=$('ebUfoSkinWrap'); if(skinWrap) skinWrap.style.display=(game==='ufo')?'block':'none';
@@ -1987,8 +3679,8 @@ function ebStop(finished){
     eb.sessions.push(rec);
     if(eb.sessions.length>60) eb.sessions=eb.sessions.slice(-60);
     // 自适应协议难度：连续达标上调阈值，未达标下调（官网「难度自适应」）
-    if(eb.stars>=2 && eb.thresh<82){ eb.thresh=zaClamp(eb.thresh+2,35,85); eb.level=Math.min(5,eb.level+1); }
-    else if(eb.stars===1 && eb.thresh>40){ eb.thresh=zaClamp(eb.thresh-2,35,85); eb.level=Math.max(1,eb.level-1); }
+    if(eb.stars>=2 && eb.thresh<82){ eb.thresh=zaClamp(eb.thresh+2,25,85); eb.level=Math.min(5,eb.level+1); }
+    else if(eb.stars<=1 && eb.thresh>25){ eb.thresh=zaClamp(eb.thresh-2,25,85); eb.level=Math.max(1,eb.level-1); }
     ebSave(); ebRenderStats();
     if(typeof mmRecs!=='undefined' && typeof mmSave==='function'){
       mmRecs.push({time:rec.time,name:'专注训练·'+EB_GAMES[eb.game].name.split(' ')[0],dur:eb.dur,
@@ -2001,31 +3693,81 @@ function ebStop(finished){
     try{ if(audioOn) chirp(); }catch(e){}
   } else { ebSetStatus('已结束本局'); }
 }
+function ebBasketball(c,w,h,dt,att){
+  const step=dt/1000, hx=w*0.84, hy=h*0.42, x0=w*0.16, y0=h*0.78, g=460;
+  // 篮板 + 篮圈 + 网
+  c.fillStyle='rgba(127,184,255,.14)'; c.fillRect(hx+18,hy-48,7,60);
+  c.strokeStyle='#24414a'; c.lineWidth=3; c.beginPath(); c.moveTo(hx+21,hy-48); c.lineTo(hx+21,hy+12); c.stroke();
+  c.strokeStyle='#ffc46b'; c.lineWidth=4; c.beginPath(); c.arc(hx,hy,15,0.12*Math.PI,0.88*Math.PI); c.stroke();
+  c.strokeStyle='rgba(255,196,107,.45)'; c.lineWidth=1;
+  for(let i=-2;i<=2;i++){ c.beginPath(); c.moveTo(hx+i*6,hy+3); c.lineTo(hx+i*4,hy+23); c.stroke(); }
+  // 专注 → 出手质量（连续映射，低专注弧线不足直接短球）
+  const power=zaClamp((att-(eb.thresh-22))/40,0,1.25);
+  const stable=Math.abs(att-eb.thresh)<18;
+  if(!eb.shoot){
+    const T=1.15-Math.min(1,power)*0.16;
+    const aimErr=(1-Math.min(1,power))*70;
+    eb.shoot={x:x0,y:y0,vx:(hx-x0)/T,vy:(hy+aimErr-y0-0.5*g*T*T)/T,tail:[],done:0,ok:false};
+  }
+  const s=eb.shoot;
+  if(s.done>0){
+    s.done-=step;
+    if(s.done<=0){ eb.shoot=null; eb.attempt++; }
+    c.fillStyle=s.ok?'#5fd6b4':'#ff9f6b'; c.font='600 13px sans-serif';
+    c.fillText(s.ok?'命中 +'+Math.round(30*eb.mult)+'（专注 '+Math.round(att)+'）':'偏出：专注 '+Math.round(att)+' · 保持稳定再出手',w*0.18,h*0.20);
+  }else{
+    s.tail.push({x:s.x,y:s.y}); if(s.tail.length>22) s.tail.shift();
+    for(let i=1;i<s.tail.length;i++){
+      c.strokeStyle='rgba(255,159,107,'+(i/s.tail.length*0.55).toFixed(2)+')'; c.lineWidth=2;
+      c.beginPath(); c.moveTo(s.tail[i-1].x,s.tail[i-1].y); c.lineTo(s.tail[i].x,s.tail[i].y); c.stroke();
+    }
+    s.x+=s.vx*step; s.y+=s.vy*step+0.5*g*step*step; s.vy+=g*step;
+    if(s.x>=hx-4 && s.x<=hx+22 && s.y>=hy-12 && s.y<=hy+12 && s.vy>0){
+      s.ok=true; eb.hit++; eb.score+=30*eb.mult; s.done=0.7;
+      ebSetStatus('命中！专注 '+Math.round(att)+' · 稳定度 '+(stable?'佳':'可提升'));
+    }else if(s.x>w+20 || s.y>h+20){
+      s.ok=false; s.done=0.7;
+      ebSetStatus('偏出：专注 '+Math.round(att)+'，保持阈值附近再出手');
+    }
+    c.fillStyle='#ff9f6b'; c.beginPath(); c.arc(s.x,s.y,8,0,Math.PI*2); c.fill();
+  }
+  c.fillStyle='#24414a'; c.fillRect(12,h-14,w-24,5);
+  c.fillStyle='#5fd6b4'; c.fillRect(12,h-14,(w-24)*zaClamp(power,0,1),5);
+  c.fillStyle='#7fa3b3'; c.font='11px sans-serif';
+  c.fillText('出手质量 '+Math.round(power*100)+'% · 命中 '+eb.hit,12,h-22);
+}
 function ebDrawFrame(dt){
   const c=ebCtx,w=ebCanvas.width,h=ebCanvas.height,att=ebAtt(),med=ebMed();
   const ok=att>=eb.thresh;
   eb.mult=ok?zaClamp(1+Math.floor((att-eb.thresh)/10)+1,1,4):1;
-  if(ok) eb.score+=dt/1000*10*eb.mult;
+  eb.score+=dt/1000*(ok?10*eb.mult:2.4*ebSpeed());
+  eb.attEma=(eb.attEma==null?att:eb.attEma*0.985+att*0.015);
+  eb.adaptTick=(eb.adaptTick||0)+dt/1000;
+  if(eb.adaptTick>=8 && eb.t>10){
+    eb.adaptTick=0;
+    if(eb.attEma<eb.thresh-16 && eb.thresh>25){ eb.thresh=zaClamp(eb.thresh-2,25,85); eb.level=Math.max(1,Math.round((eb.thresh-25)/12)+1); }
+    else if(eb.attEma>eb.thresh+12 && eb.thresh<85){ eb.thresh=zaClamp(eb.thresh+1,25,85); eb.level=Math.min(5,Math.round((eb.thresh-25)/12)+1); }
+  }
   c.fillStyle='#0c1b21'; c.fillRect(0,0,w,h);
-  // 达标区光晕
   const g=c.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,ok?'rgba(95,214,180,.16)':'rgba(255,122,122,.10)');
+  const glow=zaClamp((att-eb.thresh+35)/70,0,1);
+  g.addColorStop(0,ok?'rgba(95,214,180,'+(0.08+glow*0.18).toFixed(3)+')':'rgba(255,146,122,'+(0.06+(1-glow)*0.14).toFixed(3)+')');
   g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
   c.fillStyle=ok?'#5fd6b4':'#ffc46b'; c.font='600 12px sans-serif';
-  c.fillText(ok?'专注达标 · 推进中':'专注未达标 · 减速/暂停，请回到呼吸',12,18);
+  c.fillText('专注 '+Math.round(att)+' / 阈值 '+Math.round(eb.thresh)+' · '+(ok?'达标 · 推进中':'低速推进 · 继续专注'),12,18);
   c.fillStyle='#e8f4f1'; c.font='600 13px sans-serif';
   c.fillText('Score '+Math.round(eb.score)+'   x'+eb.mult+'   '+Math.ceil(eb.left)+'s',w-186,18);
   const speed=ebSpeed();
   const step=dt/1000;
   if(eb.game==='drone'){
     eb.px=w*0.18+Math.sin(eb.t*0.9)*(1-med/100)*10;
-    eb.vy+=((ok?-30:32)+Math.sin(eb.t*2)*8)*step; eb.vy*=0.94;
+    eb.vy+=((eb.thresh-att)*2.2+Math.sin(eb.t*2)*8)*step; eb.vy*=0.94;
     eb.py=zaClamp(eb.py+eb.vy*step,28,h-24);
     eb.drawObj(c,step);
     c.fillStyle='#7fb8ff'; c.beginPath(); c.arc(eb.px,eb.py,9,0,Math.PI*2); c.fill();
     c.fillStyle='#5fd6b4'; c.fillRect(eb.px-14,eb.py-3,7,6);
   } else if(eb.game==='balloon'){
-    eb.vy-=(ok?22:-12)*step; eb.vy*=0.97;
+    eb.vy-=((att-eb.thresh)*1.6+4)*step; eb.vy*=0.97;
     eb.py=zaClamp(eb.py+eb.vy*step,26,h-28);
     eb.px=w*0.22+Math.sin(eb.t*0.7)*(1-med/100)*40;
     eb.drawObj(c,step);
@@ -2033,33 +3775,28 @@ function ebDrawFrame(dt){
     c.beginPath(); c.ellipse(eb.px,eb.py,14,18,0,0,Math.PI*2); c.fill();
     c.strokeStyle='#8fb0ae'; c.beginPath(); c.moveTo(eb.px,eb.py+18); c.lineTo(eb.px,eb.py+34); c.stroke();
   } else if(eb.game==='city'){
-    eb.px=w*0.22+Math.sin(eb.t*0.5)*(1-med/100)*12;
+    const lanes=[h*0.32,h*0.55,h*0.78];
+    const laneOff=(eb.roadOff=(eb.roadOff||0)+speed*130*step)%46;
+    c.strokeStyle='rgba(127,184,255,.24)'; c.lineWidth=2;
+    for(let x=-laneOff;x<w;x+=46){ c.beginPath(); c.moveTo(x,h*0.43); c.lineTo(x+22,h*0.43);
+      c.moveTo(x,h*0.66); c.lineTo(x+22,h*0.66); c.stroke(); }
+    eb.py=lanes[1]+Math.sin(eb.t*0.8)*(1-med/100)*14;
+    eb.px=w*0.22+Math.sin(eb.t*0.5)*(1-med/100)*8;
     for(let i=0;i<7;i++){
       const o=eb.obj[i]; o.x-=speed*(70+i*9)*step;
-      if(o.x<-30){ o.x=w+20; o.y=h*0.55+((i*53)%70); o.got=false; }
-      c.fillStyle=o.type?'rgba(95,214,180,.35)':'rgba(127,184,255,.28)';
+      o.y+=(lanes[i%3]-12-o.y)*Math.min(1,step*3);
+      if(o.x<-30){ o.x=w+20; o.y=lanes[i%3]-12; o.got=false; }
+      c.fillStyle=o.type?'rgba(95,214,180,.45)':'rgba(127,184,255,.38)';
       c.fillRect(o.x,o.y,26,o.type?16:26);
-      if(!o.got && Math.abs(o.x-eb.px)<24 && Math.abs(o.y-eb.py)<26){ o.got=true; o.x=w+40; eb.score+=15*eb.mult; }
+      if(!o.got && Math.abs(o.x-eb.px)<24 && Math.abs(o.y+8-eb.py)<26){ o.got=true; o.x=w+40; eb.score+=15*eb.mult; }
     }
     c.fillStyle='#ff7a7a'; c.fillRect(eb.px-14,eb.py-10,28,20);
     c.fillStyle='#e8f4f1'; c.fillRect(eb.px-8,eb.py-6,8,5);
   } else if(eb.game==='basket'){
-    eb.attempt++;
-    const stable=Math.abs(att-eb.thresh)<18;
-    const arc=Math.sin(Math.min(1,eb.attempt/90)*Math.PI);
-    const bx=60+arc*(w-120), by=h*0.72-Math.sin(Math.min(1,eb.attempt/90)*Math.PI)*h*0.52;
-    c.strokeStyle='#24414a'; c.lineWidth=3;
-    c.beginPath(); c.moveTo(w-60,46); c.lineTo(w-60,66); c.stroke();
-    c.strokeStyle='#ffc46b'; c.lineWidth=4; c.beginPath(); c.arc(w-60,70,14,0,Math.PI); c.stroke();
-    c.fillStyle='#ff9f6b'; c.beginPath(); c.arc(bx,by,8,0,Math.PI*2); c.fill();
-    if(eb.attempt>=90){
-      eb.attempt=0;
-      if(stable || att>=eb.thresh+5){ eb.hit++; eb.score+=30*eb.mult; ebSetStatus('命中！专注稳定度良好'); }
-      else ebSetStatus('偏出：保持专注稳定再出手');
-    }
+    ebBasketball(c,w,h,dt,att,med);
   } else if(eb.game==='island'){
     eb.px=w*0.22;
-    eb.vy+=(ok?-38:46)*step; eb.vy*=0.93;
+    eb.vy+=((eb.thresh-att)*2.6)*step; eb.vy*=0.93;
     eb.py=zaClamp(eb.py+eb.vy*step,h*0.3,h*0.8);
     for(let i=0;i<eb.obj.length;i++){
       const o=eb.obj[i]; o.x-=speed*(70+i*5)*step;
@@ -2076,8 +3813,8 @@ function ebDrawFrame(dt){
     // Lift the Spaceship：注意力→升力，放松→稳定悬停；目标带内持续得分
     const bandY=h*0.42, bandH=34;
     const target=bandY;
-    const lift=(att-eb.thresh)*1.6;
-    eb.vy+=(68-lift)*step; eb.vy*=0.92;
+    const lift=(att-eb.thresh)*2.4;
+    eb.vy+=(56-lift)*step; eb.vy*=0.92;
     eb.py=zaClamp(eb.py+eb.vy*step,24,h-28);
     if(eb.py>h-30){ eb.py=h-30; eb.vy=-28; ebSetStatus('飞碟坠落：提升专注产生升力'); }
     // 星空 + 地球弧线
@@ -2156,6 +3893,10 @@ function ebInit(){
   ebCanvas=$('ebGame'); if(!ebCanvas)return;
   ebCtx=ebCanvas.getContext('2d');
   ebLoad(); ebRenderStats(); ebSurveyRender();
+  const thRng=$('ebThresh');
+  if(thRng){ thRng.value=Math.round(eb.thresh);
+    thRng.addEventListener('input',e=>{ eb.thresh=+e.target.value;
+      $('ebThreshV').textContent=eb.thresh; ebSave(); ebRenderStats(); ebHUD(); }); }
   document.querySelectorAll('[data-eb-game]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('[data-eb-game]').forEach(x=>x.classList.toggle('on',x===b));
     ebStart(b.dataset.ebGame);
@@ -2175,7 +3916,7 @@ function ebInit(){
   requestAnimationFrame(loop);
   // 只读/确定性步进测试钩子，供 CDP 模拟信号变化回归（不影响正常玩法）
   window.__ebDebug={
-    get:()=>({game:eb.game,run:eb.run,px:eb.px,py:eb.py,vy:eb.vy,score:eb.score,thresh:eb.thresh,
+    get:()=>({game:eb.game,run:eb.run,px:eb.px,py:eb.py,vy:eb.vy,score:eb.score,thresh:eb.thresh,hit:eb.hit,shoot:eb.shoot?{x:eb.shoot.x,y:eb.shoot.y,done:eb.shoot.done,ok:eb.shoot.ok}:null,
               obj:eb.obj.map(o=>({x:o.x,y:o.y,r:o.r,type:o.type,got:o.got}))}),
     step:(ms,att,med)=>{ if(state.signal==null) state.signal=0;
       if(att!=null) state.attention=att; if(med!=null) state.meditation=med;
@@ -2292,9 +4033,736 @@ function gdInit(){
   gdShow('wait',false);
 }
 
-zaInit(); ebInit(); gdInit();
+/* ===== MindMesh 脑波竞技视觉引擎（网页版增量模块，随脑波实时变化） =====
+ * 参照原版 Unity 的科技蓝同心环视觉（MeditationSymbol / mandala_*），
+ * 为掰手腕、摩托赛、冥想图腾三游戏补齐动态图像；无数据时仍显示待唤醒轮廓，不空白。
+ */
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    r=Math.min(r||0,w/2,h/2);
+    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
+    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath();
+  };
+}
+function mmArtBackdrop(g, w, h, t){
+  const bg=g.createRadialGradient(w/2,h/2,10,w/2,h/2,Math.max(w,h)*0.65);
+  bg.addColorStop(0,'#0d2334'); bg.addColorStop(.62,'#081722'); bg.addColorStop(1,'#050e15');
+  g.fillStyle=bg; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(64,150,210,.07)'; g.lineWidth=1;
+  for(let x=0;x<w;x+=32){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+  for(let y=0;y<h;y+=32){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+  g.save(); g.translate(w/2,h/2); g.rotate(t*0.04);
+  g.strokeStyle='rgba(79,195,255,.13)'; g.lineWidth=1;
+  for(let i=0;i<3;i++){
+    const r=Math.min(w,h)*(0.24+i*0.10);
+    g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.stroke();
+  }
+  g.strokeStyle='rgba(79,195,255,.30)'; g.lineWidth=2;
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3, r=Math.min(w,h)*0.46;
+    g.beginPath(); g.arc(0,0,r,a,a+0.24); g.stroke();
+  }
+  g.restore();
+}
+function mmArtText(g,txt,x,y,color,size,align){
+  g.fillStyle=color; g.font=(size||12)+'px ui-monospace,SFMono-Regular,monospace';
+  g.textAlign=align||'center'; g.fillText(txt,x,y); g.textAlign='left';
+}
+/* 1. 掰手腕：双臂对抗 + 中央力量指针 */
+function mmArtWrestle(g,w,h,t){
+  mmArtBackdrop(g,w,h,t);
+  const a=typeof mmW!=='undefined'?mmW.a:null, b=typeof mmW!=='undefined'?mmW.b:50;
+  const running=typeof mmW!=='undefined'&&mmW.run;
+  const va=a==null?50:Math.max(0,Math.min(100,a)), vb=Math.max(0,Math.min(100,b));
+  const delta=Math.max(-1,Math.min(1,(va-vb)/40));
+  const cy=h*0.56, cx=w/2, arm=Math.min(w*0.31,180);
+  // 中心能量轴
+  g.strokeStyle='rgba(79,195,255,.25)'; g.lineWidth=1;
+  g.beginPath(); g.moveTo(cx,20); g.lineTo(cx,h-20); g.stroke();
+  // 左臂 A（蓝）
+  g.save(); g.translate(cx-40-delta*24,cy); g.rotate(delta*0.16);
+  const la=g.createLinearGradient(-arm,0,0,0); la.addColorStop(0,'#0d3d5c'); la.addColorStop(1,'#4fc3ff');
+  g.fillStyle=la; g.beginPath(); g.roundRect(-arm,-11,arm-6,22,10); g.fill();
+  g.strokeStyle='#8be0ff'; g.lineWidth=1.5; g.beginPath(); g.arc(4,0,18,-Math.PI/2,Math.PI/2); g.stroke();
+  g.restore();
+  // 右臂 B（橙）
+  g.save(); g.translate(cx+40-delta*24,cy); g.rotate(delta*0.16);
+  const lb=g.createLinearGradient(0,0,arm,0); lb.addColorStop(0,'#ff9f43'); lb.addColorStop(1,'#653414');
+  g.fillStyle=lb; g.beginPath(); g.roundRect(6,-11,arm-6,22,10); g.fill();
+  g.strokeStyle='#ffc27e'; g.lineWidth=1.5; g.beginPath(); g.arc(-4,0,18,Math.PI/2,Math.PI*1.5); g.stroke();
+  g.restore();
+  // 中央交握点 + 对抗火花
+  g.fillStyle=delta>=0?'#4fc3ff':'#ff9f43'; g.shadowColor=g.fillStyle; g.shadowBlur=running?16:6;
+  g.beginPath(); g.arc(cx-delta*24,cy,13,0,Math.PI*2); g.fill(); g.shadowBlur=0;
+  if(running){
+    g.strokeStyle='rgba(255,225,150,.75)'; g.lineWidth=1.5;
+    for(let i=0;i<6;i++){
+      const ang=t*2+i*Math.PI/3, r1=18, r2=28+Math.sin(t*7+i)*8;
+      g.beginPath(); g.moveTo(cx-delta*24+Math.cos(ang)*r1,cy+Math.sin(ang)*r1);
+      g.lineTo(cx-delta*24+Math.cos(ang)*r2,cy+Math.sin(ang)*r2); g.stroke();
+    }
+  }
+  mmArtText(g,'A · '+(a==null?'--':Math.round(a)),24,26,'#4fc3ff',13,'left');
+  mmArtText(g,'B · '+Math.round(vb),w-24,26,'#ff9f43',13,'right');
+  mmArtText(g,running?'对抗中 · 指针偏向'+((va-vb)>=0?'A':'B'):'待开始 · 点击「开始对抗」',cx,h-16,'#7fa3b3',11);
+}
+/* 2. 摩托赛：赛道透视 + 随进度前进的摩托 */
+function mmArtMotor(g,w,h,t){
+  mmArtBackdrop(g,w,h,t);
+  const p=typeof mmMotor!=='undefined'?Math.min(100,Math.max(0,mmMotor.prog)):0;
+  const att=typeof state!=='undefined'?state.attention:null;
+  const speed=att==null?0.35:att/100;
+  const y=h*0.72;
+  // 赛道
+  g.fillStyle='rgba(11,38,55,.85)'; g.beginPath(); g.moveTo(0,h); g.lineTo(w*0.18,y); g.lineTo(w*0.82,y); g.lineTo(w,h); g.closePath(); g.fill();
+  g.strokeStyle='rgba(79,195,255,.35)'; g.lineWidth=1.5;
+  g.beginPath(); g.moveTo(0,h); g.lineTo(w*0.18,y); g.moveTo(w,h); g.lineTo(w*0.82,y); g.stroke();
+  // 路面动态刻度
+  const off=(t*(40+speed*120))%36;
+  for(let i=0;i<14;i++){
+    const k=((i*36+off)%360)/360, yy=y+(h-y)*k*k, len=6+k*22;
+    g.strokeStyle='rgba(120,215,255,'+(0.10+k*0.35)+')'; g.lineWidth=1+k*2;
+    g.beginPath(); g.moveTo(w/2-len*1.6,yy); g.lineTo(w/2+len*1.6,yy); g.stroke();
+  }
+  // 终点旗
+  g.strokeStyle='#4fc3ff'; g.lineWidth=2; g.beginPath(); g.moveTo(w*0.82,y-46); g.lineTo(w*0.82,y); g.stroke();
+  g.fillStyle='#4fc3ff'; g.fillRect(w*0.82,y-46,18,12);
+  // 摩托（横向位置随进度，带轻微颠簸）
+  const mx=w*(0.16+0.66*p/100), my=h*0.60+Math.sin(t*9)*1.5;
+  g.save(); g.translate(mx,my);
+  g.strokeStyle='#8be0ff'; g.lineWidth=2;
+  for(const wx of [-17,17]){ g.beginPath(); g.arc(wx,14,10,0,Math.PI*2); g.stroke(); }
+  g.fillStyle='#2b8fc8'; g.beginPath(); g.roundRect(-24,-2,48,12,5); g.fill();
+  g.fillStyle='#4fc3ff'; g.beginPath(); g.moveTo(-4,-2); g.lineTo(10,-16); g.lineTo(22,-16); g.lineTo(18,-2); g.closePath(); g.fill();
+  g.strokeStyle='#ff9f43'; g.lineWidth=2; g.beginPath(); g.moveTo(-24,2); g.lineTo(-34,-8); g.stroke();
+  if((typeof mmMotor!=='undefined'&&mmMotor.run)&&speed>0.3){
+    g.strokeStyle='rgba(255,190,90,.55)'; g.lineWidth=1.5;
+    for(let i=0;i<3;i++){ g.beginPath(); g.moveTo(-28-i*8,-2+i*5); g.lineTo(-52-i*10,-2+i*5); g.stroke(); }
+  }
+  g.restore();
+  mmArtText(g,'进度 '+Math.round(p)+'%',24,26,'#4fc3ff',13,'left');
+  mmArtText(g,'专注 '+ (att==null?'--':Math.round(att)) +' · 速度 '+Math.round(speed*100)+'%',w-24,26,'#ff9f43',12,'right');
+  mmArtText(g,p>=100?'抵达终点！':('剩余 '+Math.round(100-p)+'%'),w/2,h-14,'#7fa3b3',11);
+}
+/* 3. 冥想图腾 + 曼陀罗：原版科技蓝同心环，随 8 频段 / 入定进度绽放 */
+function mmArtTotem(g,w,h,t){
+  mmArtBackdrop(g,w,h,t);
+  const cx=w/2, cy=h/2, R=Math.min(w,h)*0.40;
+  const cont=typeof mmTotem!=='undefined'?mmTotem.cont:0;
+  const pct=Math.min(1,cont/60);
+  const mt=typeof mmMedType!=='undefined'?mmMedType:0;
+  const bands=(typeof state!=='undefined'&&state.bands)?state.bands:null;
+  const med=(typeof state!=='undefined')?state.meditation:null;
+  let bal=0;
+  if(bands){
+    const avg=bands.reduce((a,b)=>a+b,0)/bands.length;
+    if(avg>0){ const v=bands.reduce((a,b)=>a+(b-avg)*(b-avg),0)/bands.length; bal=Math.max(0,100-Math.sqrt(v)/avg*100); }
+  }
+  // 外环：进度弧 + 旋转刻度
+  g.save(); g.translate(cx,cy);
+  g.strokeStyle='rgba(79,195,255,.22)'; g.lineWidth=8;
+  g.beginPath(); g.arc(0,0,R*1.12,0,Math.PI*2); g.stroke();
+  g.strokeStyle='#4fc3ff'; g.shadowColor='#4fc3ff'; g.shadowBlur=10+pct*12; g.lineWidth=8; g.lineCap='round';
+  g.beginPath(); g.arc(0,0,R*1.12,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(pct,0.02)); g.stroke();
+  g.shadowBlur=0; g.lineCap='butt';
+  g.rotate(t*0.14);
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24, r1=R*1.20, r2=r1+(i%4===0?9:4);
+    g.strokeStyle='rgba(79,195,255,'+(i%4===0?0.50:0.22)+')'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); g.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); g.stroke();
+  }
+  g.restore();
+  // 8 频段花瓣（所有法门共用的曼陀罗基底）
+  const petals=mt===1?12:(mt===2?6:8);
+  const base=R*(0.42+0.24*pct+0.10*bal/100);
+  const breathe=1+Math.sin(t*1.6)*0.035;
+  g.save(); g.translate(cx,cy); g.rotate(t*(mt===3?0.25:0.08));
+  for(let i=0;i<petals;i++){
+    const a=i*Math.PI*2/petals;
+    const band=bands?bands[i%8]/100:(0.38+0.10*Math.sin(t*1.1+i));
+    const len=base*(0.62+0.55*band)*breathe;
+    const wid=Math.PI/petals*0.82;
+    const hue=178+(i%8)*16+bal*0.12;
+    g.fillStyle='hsla('+hue+',85%,'+(52+pct*12)+'%,'+(0.10+0.22*pct+0.14*band)+')';
+    g.strokeStyle='hsla('+hue+',92%,68%,'+(0.35+0.45*pct)+')'; g.lineWidth=1.4;
+    g.beginPath(); g.moveTo(0,0);
+    g.quadraticCurveTo(Math.cos(a-wid)*len*0.72,Math.sin(a-wid)*len*0.72,Math.cos(a)*len,Math.sin(a)*len);
+    g.quadraticCurveTo(Math.cos(a+wid)*len*0.72,Math.sin(a+wid)*len*0.72,0,0);
+    g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+  // 法门特色纹样
+  g.save(); g.translate(cx,cy);
+  if(mt===0){ // 呼吸：扩散涟漪
+    for(let k=0;k<4;k++){
+      const ph=(t*0.35+k/4)%1, r=R*(0.18+0.82*ph);
+      g.strokeStyle='rgba(120,225,255,'+(1-ph)*0.45+')'; g.lineWidth=1.5;
+      g.beginPath(); g.arc(0,0,r,0,Math.PI*2); g.stroke();
+    }
+  }else if(mt===1){ // 声音：波形环
+    g.strokeStyle='rgba(140,235,255,.55)'; g.lineWidth=1.5; g.beginPath();
+    for(let i=0;i<=120;i++){
+      const a=i*Math.PI/60, r=R*0.66+Math.sin(a*8+t*4)*6;
+      i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    g.closePath(); g.stroke();
+  }else if(mt===2){ // 身体：莲花瓣
+    g.strokeStyle='rgba(255,190,120,.55)'; g.lineWidth=1.4;
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+t*0.06;
+      g.beginPath(); g.ellipse(Math.cos(a)*R*0.34,Math.sin(a)*R*0.34,R*0.20,R*0.09,a,0,Math.PI*2); g.stroke();
+    }
+  }else{ // 时空：阿基米德螺旋星轨
+    g.strokeStyle='rgba(160,150,255,.55)'; g.lineWidth=1.4; g.beginPath();
+    for(let i=0;i<160;i++){
+      const a=i*0.14+t*0.3, r=R*0.06+i*R*0.0047;
+      i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+    }
+    g.stroke();
+  }
+  // 中心核心
+  const core=g.createRadialGradient(0,0,2,0,0,R*0.22);
+  core.addColorStop(0,'rgba(140,235,255,'+(0.55+0.35*pct)+')');
+  core.addColorStop(1,'rgba(30,110,160,0)');
+  g.fillStyle=core; g.beginPath(); g.arc(0,0,R*0.22,0,Math.PI*2); g.fill();
+  g.restore();
+  mmArtText(g,'放松 '+(med==null?'--':Math.round(med))+' · 8 频段平衡 '+Math.round(bal)+'%',24,26,'#4fc3ff',12,'left');
+  mmArtText(g,MM_MED_NAMES[mt]+'冥想',w-24,26,'#8be0ff',12,'right');
+  mmArtText(g,pct>=1?'图腾已成 · 圆满':(pct>0?'入定 '+Math.round(cont)+'s · 图腾生长 '+Math.round(pct*100)+'%':'待入定 · 放松≥60 且信号≤50 唤醒图腾'),cx,h-14,'#7fa3b3',11);
+}
+function mmArtInit(){
+  if(!document.getElementById('mmTotemCanvas'))return;
+  const loop=ts=>{
+    const t=ts/1000;
+    try{
+      if(typeof mmTab!=='undefined'&&mmTab==='game'){
+        const cv=document.getElementById(
+          mmGame==='wrestle'?'mmWrestleCanvas':(mmGame==='motor'?'mmMotorCanvas':'mmTotemCanvas')
+        );
+        if(cv&&cv.offsetParent!==null){
+          const g=cv.getContext('2d');
+          if(mmGame==='wrestle') mmArtWrestle(g,cv.width,cv.height,t);
+          else if(mmGame==='motor') mmArtMotor(g,cv.width,cv.height,t);
+          else mmArtTotem(g,cv.width,cv.height,t);
+        }
+      }
+    }catch(e){}
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  window.__mmArtDebug={mode:()=>mmGame,setState:(att,med,sig,bands,cont)=>{state.attention=att;state.meditation=med;state.signal=sig;state.bands=bands;if(typeof mmTotem!=='undefined')mmTotem.cont=cont;},draw:(name,t)=>{
+    const cv=document.getElementById(name); if(!cv)return null;
+    const g=cv.getContext('2d');
+    (name==='mmWrestleCanvas'?mmArtWrestle:(name==='mmMotorCanvas'?mmArtMotor:mmArtTotem))(g,cv.width,cv.height,t||0);
+    const d=g.getImageData(0,0,cv.width,cv.height).data; let n=0;
+    for(let i=0;i<d.length;i+=40) if(d[i]+d[i+1]+d[i+2]>60)n++;
+    return n;
+  }};
+}
+
+/* ===== 前额叶翻转训练：青花压手茶盏双稳态视觉错觉 + 语音播报 + 脑波协同判据 =====
+ * 原理：旋转体绕 Y 轴匀速旋转，绕 X 轴倾斜后「正交投影」到 2D，
+ * 刻意剔除深度排序 / 明暗 / 透视 / 遮挡，使同一 2D 投影等价于
+ * 「正放 + 顺时针」与「倒扣 + 逆时针」两种 3D 解释（双稳态知觉）。
+ * 物理旋转方向全程不变，翻转发生在观察者的大脑解释里。
+ */
+const PF_STAGES = [
+  {name:'第1关 · 掉头 1 次', goal:1, cue:'arrow', tip:'第1关 · 盯住盏口青花弧线或金色箭头，先让方向掉头 1 次。',
+   speak:'第1关开始。盯住盏口的青花弧线或金色箭头，试着把旋转方向掉头一次。感觉翻转了，立刻按下方方向键。'},
+  {name:'第2关 · 倒扣仰视', goal:1, cue:'none', tip:'第2关 · 想象把茶盏倒扣在桌上，仰视盏底，再把它掰回来。',
+   speak:'第2关开始。想象把茶盏倒扣在桌上，从下方仰视盏底，再把它掰回来。感觉顺时针变成逆时针，就按翻转按钮。'},
+  {name:'终极关 · 连切 3 次', goal:3, cue:'none', tip:'终极关 · 全程不变色，顺逆自如连切 3 次算通关。',
+   speak:'终极关开始。全程不变色，顺逆自如连续切换三次算通关。准备好了就盯住盏口，开始吧。'}
+];
+const pf = {
+  running:false, stage:0, tLeft:30, flips:0, lastDir:null,
+  phase:0, omega:1.25, tilt:0.36, scale:132, fps:12, lastDraw:0, lastFrame:0,
+  cue:'arrow', voiceOn:true, autoOn:false, sens:1.2,
+  hist:[], pending:[], lastHint:0, speaks:0, tones:0, ctx:null, points:[], rim:[],
+  lastSample:0, startedAt:0, log:[]
+};
+function pfEl(id){ return document.getElementById(id); }
+function pfCtx(){
+  if(!pf.ctx){ try{ pf.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(pf.ctx.state==='suspended'){ try{ pf.ctx.resume(); }catch(e){} }
+  return pf.ctx;
+}
+function pfTone(kind){
+  const c=pfCtx(); if(!c) return;
+  const seq = kind==='flip'   ? [[523.25,0,.12],[659.25,.13,.12],[783.99,.26,.28]]
+            : kind==='pass'   ? [[659.25,0,.16],[880,.18,.16],[1046.5,.36,.34]]
+            : kind==='hint'   ? [[440,0,.18],[554.37,.20,.20]]
+            : [[523.25,0,.24]];
+  const now=c.currentTime;
+  seq.forEach(([f,delay,dur])=>{
+    const o=c.createOscillator(), g=c.createGain();
+    o.type=(kind==='hint')?'sine':'triangle';
+    o.frequency.setValueAtTime(f,now+delay);
+    g.gain.setValueAtTime(.0001,now+delay);
+    g.gain.exponentialRampToValueAtTime(.14,now+delay+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(now+delay); o.stop(now+delay+dur+.03);
+  });
+  pf.tones++;
+}
+function pfSpeak(text){
+  if(!pf.voiceOn) return;
+  pf.speaks++;
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN'; u.rate=.96; u.volume=.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){ pf.lastSpeakErr=String(e); }
+}
+function pfSay(text, kind, cls){
+  const el=pfEl('pfStatus'); if(el){ el.textContent=text; el.className='pf-caption'+(cls?' '+cls:''); }
+  if(kind) pfTone(kind);
+  pfSpeak(text);
+}
+function pfLog(text){
+  const t=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  pf.log.unshift('['+t+'] '+text);
+  if(pf.log.length>40) pf.log.length=40;
+  const box=pfEl('pfLog'); if(box) box.innerHTML=pf.log.map(x=>'<div>'+x+'</div>').join('');
+}
+
+/* ---------- 青花压手茶盏 3D 参数化点云（无深度线索） ---------- */
+function pfMulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function pfRadius(t){ return 0.40 + 0.60*Math.pow(Math.sin(t*Math.PI*0.5),0.72) + (t>0.92?0.035*(t-0.92)/0.08:0); }
+function pfBuildPoints(){
+  const rnd=pfMulberry32(20261228), pts=[];
+  for(let i=0;i<2800;i++){
+    const t=Math.pow(rnd(),0.62);                 // 向盏口略加权，面积近似均匀
+    const phi=rnd()*Math.PI*2;
+    const r=pfRadius(t), y=-0.72+1.44*t;
+    // 缠枝莲 + 回纹数字化青花：只由 (phi,t) 决定，与深度无关
+    const vine=Math.sin(phi*6 + t*7.5)*Math.sin(t*11.5);
+    const band=Math.abs(Math.sin(phi*3.0 - t*4.5))<0.085 && t>0.22 && t<0.92;
+    const rimDot=t>0.88 && Math.sin(phi*18)>0.55;
+    const lotus=Math.cos(phi*8)*Math.sin(t*14)>0.42 && t>0.30 && t<0.82;
+    const blue=vine>0.28 || band || rimDot || lotus;
+    pts.push({
+      x:r*Math.cos(phi), y:y, z:r*Math.sin(phi),
+      blue:blue,
+      tone:blue ? (rnd()<0.22?'#d6f2ff':'#4fb4f0') : (rnd()<0.5?'#8fd8f5':'#5c9ec0'),
+      sz:blue?1.45:1.0
+    });
+  }
+  pf.points=pts;
+  pf.rim=[];
+  for(let i=0;i<160;i++){
+    const phi=i/160*Math.PI*2, r=pfRadius(1);
+    pf.rim.push({x:r*Math.cos(phi), y:0.72, z:r*Math.sin(phi)});
+  }
+}
+function pfProject(p, cosP, sinP, cosT, sinT, cx, cy){
+  const x1=p.x*cosP + p.z*sinP;
+  const z1=-p.x*sinP + p.z*cosP;
+  const y2=p.y*cosT - z1*sinT;               // 正交投影：完全丢弃 z2
+  return [cx+x1*pf.scale, cy-y2*pf.scale];
+}
+function pfDraw(ts){
+  const cv=pfEl('pfCanvas'); if(!cv) return;
+  const g=cv.getContext('2d'), w=cv.width, h=cv.height, cx=w/2, cy=h/2+6;
+  if(!pf.points.length) pfBuildPoints();
+  const dt=pf.lastDraw?Math.min(0.1,(ts-pf.lastDraw)/1000):0;
+  pf.lastDraw=ts;
+  if(pf.running || pf.lastFrame===0){
+    pf.phase=(pf.phase+pf.omega*dt)%(Math.PI*2);
+    pf.lastFrame=ts;
+  }
+  // 按闪现帧率量化显示相位：交替闪现的二维剪影更能诱发双稳态，物理相位仍匀速连续
+  const step=pf.omega/pf.fps;
+  const shownPhase=Math.floor(pf.phase/step)*step;
+  const cosP=Math.cos(shownPhase), sinP=Math.sin(shownPhase);
+  const cosT=Math.cos(pf.tilt), sinT=Math.sin(pf.tilt);
+  g.fillStyle='#03080d'; g.fillRect(0,0,w,h);
+  // 极淡星尘底，避免纯黑死板，但不提供任何深度线索
+  g.fillStyle='rgba(32,86,120,.16)';
+  for(let i=0;i<70;i++){ const x=(i*97)%w, y=(i*61)%h; g.fillRect(x,y,1,1); }
+  // 盏身点云：所有点同尺寸同透明度，无深度排序、无遮挡
+  for(let i=0;i<pf.points.length;i++){
+    const p=pf.points[i], q=pfProject(p,cosP,sinP,cosT,sinT,cx,cy);
+    g.fillStyle=p.tone;
+    g.fillRect(q[0],q[1],p.sz,p.sz);
+  }
+  // 盏口完整椭圆（不隐藏后半圈）：可被读作上开口或下底面
+  g.strokeStyle='rgba(126,216,255,.72)'; g.lineWidth=1.25;
+  g.beginPath();
+  for(let i=0;i<pf.rim.length;i++){
+    const q=pfProject(pf.rim[i],cosP,sinP,cosT,sinT,cx,cy);
+    if(i===0) g.moveTo(q[0],q[1]); else g.lineTo(q[0],q[1]);
+  }
+  g.closePath(); g.stroke();
+  // 圈足椭圆（同样不遮挡）
+  g.strokeStyle='rgba(96,178,214,.35)'; g.lineWidth=1;
+  g.beginPath();
+  const foot=[];
+  for(let i=0;i<80;i++){ const phi=i/80*Math.PI*2, r=pfRadius(0); foot.push({x:r*Math.cos(phi),y:-0.72,z:r*Math.sin(phi)}); }
+  for(let i=0;i<foot.length;i++){
+    const q=pfProject(foot[i],cosP,sinP,cosT,sinT,cx,cy);
+    if(i===0) g.moveTo(q[0],q[1]); else g.lineTo(q[0],q[1]);
+  }
+  g.closePath(); g.stroke();
+  // 线索层：金色箭头 / 盏口弧线高亮 / 无
+  if(pf.cue==='arrow'){
+    const a0=shownPhase+0.75, r=pfRadius(1);
+    const p0={x:r*Math.cos(a0),y:0.72,z:r*Math.sin(a0)};
+    const p1={x:r*Math.cos(a0+0.16),y:0.72,z:r*Math.sin(a0+0.16)};
+    const p2={x:r*Math.cos(a0-0.16),y:0.72,z:r*Math.sin(a0-0.16)};
+    const q0=pfProject(p0,cosP,sinP,cosT,sinT,cx,cy);
+    const q1=pfProject(p1,cosP,sinP,cosT,sinT,cx,cy);
+    const q2=pfProject(p2,cosP,sinP,cosT,sinT,cx,cy);
+    g.strokeStyle='#ffd47a'; g.lineWidth=3; g.lineCap='round';
+    g.beginPath(); g.moveTo(q1[0],q1[1]); g.lineTo(q0[0],q0[1]); g.lineTo(q2[0],q2[1]); g.stroke();
+    g.fillStyle='#ffd47a'; g.beginPath(); g.arc(q0[0],q0[1],3.5,0,Math.PI*2); g.fill();
+  } else if(pf.cue==='arc'){
+    g.strokeStyle='#ffd47a'; g.lineWidth=3; g.beginPath();
+    for(let i=0;i<46;i++){
+      const phi=Math.PI*0.15+i/45*Math.PI*0.35, r=pfRadius(1);
+      const p={x:r*Math.cos(phi),y:0.72,z:r*Math.sin(phi)};
+      const q=pfProject(p,cosP,sinP,cosT,sinT,cx,cy);
+      if(i===0) g.moveTo(q[0],q[1]); else g.lineTo(q[0],q[1]);
+    }
+    g.stroke();
+  }
+  requestAnimationFrame(pfDraw);
+}
+
+/* ---------- 脑波采样与翻转前后协同变化判据 ---------- */
+function pfFeatures(){
+  const s=state, b=Array.isArray(s.bands)?s.bands:null;
+  if(s.attention==null && !b) return null;
+  const theta=b?b[1]:0, alpha=b?(b[2]+b[3])/2:0, beta=b?(b[4]+b[5])/2:0, gamma=b?(b[6]+b[7])/2:0;
+  return {
+    t:Date.now(), att:s.attention==null?0:s.attention, med:s.meditation==null?0:s.meditation,
+    sig:s.signal==null?200:s.signal,
+    theta:theta, alpha:alpha, beta:beta, gamma:gamma,
+    ba:beta/(alpha+1), at:alpha/(theta+1),
+    la:Math.log(alpha+1), lg:Math.log(gamma+1)
+  };
+}
+function pfOnData(){
+  const now=Date.now();
+  if(now-pf.lastSample<200) return;
+  pf.lastSample=now;
+  const f=pfFeatures(); if(!f) return;
+  pf.hist.push(f);
+  if(pf.hist.length>160) pf.hist.splice(0,pf.hist.length-160);
+  if(pf.running && pf.autoOn) pfAutoCheck(f);
+}
+function pfMean(arr,key){ return arr.reduce((a,x)=>a+x[key],0)/(arr.length||1); }
+function pfSD(arr,key){ const m=pfMean(arr,key); return Math.sqrt(arr.reduce((a,x)=>a+(x[key]-m)*(x[key]-m),0)/(arr.length||1)); }
+function pfScore(before, after){
+  if(!before.length || !after.length) return null;
+  const keys=['att','ba','la','lg'];
+  const floors={att:6,ba:0.14,la:0.18,lg:0.18};
+  const weights={att:.35,ba:.30,la:.20,lg:.15};
+  let score=0;
+  for(const k of keys){
+    const win=before.concat(after);
+    const sd=pfSD(win,k);
+    score += weights[k]*Math.abs(pfMean(after,k)-pfMean(before,k))/Math.max(floors[k],sd*0.8);
+  }
+  return score;
+}
+function pfWindow(t0,t1){
+  return pf.hist.filter(x=>x.t>=t0 && x.t<=t1);
+}
+function pfAutoCheck(f){
+  if(Date.now()-pf.lastHint<7000) return;
+  const now=f.t;
+  const recent=pfWindow(now-1800,now), base=pfWindow(now-6000,now-1800);
+  if(recent.length<5 || base.length<8) return;
+  const sc=pfScore(base,recent);
+  if(sc!=null && sc>=pf.sens*1.35){
+    pf.lastHint=now;
+    pfSay('脑波出现切换迹象，请确认你现在看到的是顺时针还是逆时针？', 'hint', 'flash');
+    pfLog('实验性脑波提示：变化指数 '+sc.toFixed(2)+'（仅提醒确认，不作方向断言）');
+    const cw=pfEl('pfDirCW'), ccw=pfEl('pfDirCCW');
+    if(cw) cw.classList.add('pulse'); if(ccw) ccw.classList.add('pulse');
+    setTimeout(()=>{ if(cw)cw.classList.remove('pulse'); if(ccw)ccw.classList.remove('pulse'); },4000);
+  }
+}
+function pfFlipEvent(source){
+  const now=Date.now();
+  const before=pfWindow(now-2500,now);
+  pf.pending.push({t:now, before:before, source:source});
+  pf.flips++;
+  const st=PF_STAGES[pf.stage];
+  pfSay('翻转已记录！正在对比前后 2.5 秒脑波变化……', 'flip', 'flash');
+  pfLog('主观翻转 #'+pf.flips+'（'+source+'）· 基线样本 '+before.length);
+  pfUpdateHUD();
+  setTimeout(pfEvalPending, 2600);
+}
+function pfEvalPending(){
+  const p=pf.pending.shift(); if(!p) return;
+  const after=pfWindow(p.t+100,p.t+2600);
+  const sc=pfScore(p.before,after);
+  const cap=pfEl('pfEegText');
+  let msg;
+  const validEeg=(state.attention!=null || (Array.isArray(state.bands) && state.bands.some(v=>v>0))) && (state.signal==null || state.signal<100);
+  if(!p.before.length || !after.length || !validEeg){
+    msg='未连接有效脑波（或信号质量差）：仅记录主观翻转 '+pf.flips+' 次';
+    pfSay('翻转成功！当前未收到有效脑波，仅记录你的主观翻转。', 'pass', 'ok');
+  } else if(sc==null){
+    msg='脑波样本不足，暂无法计算协同变化';
+    pfSay('翻转已记录，脑波样本不足。', 'pass', 'ok');
+  } else if(sc>=pf.sens){
+    msg='脑波协同变化明显 · 指数 '+sc.toFixed(2)+' ≥ '+pf.sens.toFixed(2)+'（Fp1 专注/β·α/α/γ 联合变化）';
+    pfSay('成功翻转！检测到脑波同步切换，保持这个状态。', 'pass', 'ok');
+  } else {
+    msg='主观翻转已记录 · 脑波变化指数 '+sc.toFixed(2)+' < '+pf.sens.toFixed(2)+'（未达协同阈值，属正常个体差异）';
+    pfSay('翻转成功！不过这一次的脑波变化不显著，继续放松盯着看。', 'pass', 'ok');
+  }
+  if(cap) cap.textContent=msg;
+  pfLog(msg);
+  if(pf.running && pf.flips>=PF_STAGES[pf.stage].goal){
+    pfEndStage(true);
+  }
+}
+function pfReportDir(dir){
+  if(!pf.running){
+    pfSay('请先点「开始训练」，再报告你看到的方向。', null, '');
+    return;
+  }
+  const prev=pf.lastDir;
+  pf.lastDir=dir;
+  if(prev && prev!==dir){
+    pfFlipEvent('方向报告 '+prev+' → '+dir);
+  } else {
+    const msg=prev?('已记录你看到「'+dir+'」· 盯住盏口，等方向自己掉头'):('已记录起始方向「'+dir+'」· 保持注视，等待它翻转');
+    pfSay(msg, null, '');
+    pfLog(msg);
+  }
+  pfUpdateHUD();
+}
+
+/* ---------- 三关流程 ---------- */
+function pfUpdateHUD(){
+  const st=PF_STAGES[pf.stage];
+  const timer=pfEl('pfTimer'), cnt=pfEl('pfFlipCount'), cue=pfEl('pfCue'), badge=pfEl('pfBadge');
+  if(timer) timer.textContent=pf.tLeft.toFixed(1)+'s';
+  if(cnt) cnt.textContent='翻转 '+pf.flips+' / '+st.goal;
+  const cueName=pf.cue==='arrow'?'线索：金色箭头':(pf.cue==='arc'?'线索：盏口弧线':'线索：无（不变色）');
+  if(cue) cue.textContent=cueName;
+  if(badge){ badge.textContent=!pf.running?(pf.flips>=st.goal?'本关通关':'待开始'):'训练中'; badge.className='pf-badge'+(pf.flips>=st.goal?' pass':(pf.running?' run':'')); }
+}
+function pfSelectStage(i){
+  pf.stage=i;
+  pf.flips=0; pf.lastDir=null; pf.tLeft=30; pf.pending=[];
+  pf.cue=PF_STAGES[i].cue;
+  const sel=pfEl('pfCueSel'); if(sel) sel.value=pf.cue;
+  const tip=pfEl('pfStageTip'); if(tip) tip.textContent=PF_STAGES[i].tip;
+  for(let k=0;k<3;k++){ const b=pfEl('pfStageBtn'+k); if(b) b.className='pf-stage'+(k===i?' active':''); }
+  pfSay(PF_STAGES[i].tip, null, '');
+  pfUpdateHUD();
+}
+function pfStartStage(){
+  const st=PF_STAGES[pf.stage];
+  if(typeof gdCtx==='function') gdCtx();
+  pfCtx();
+  pf.running=true; pf.tLeft=30; pf.flips=0; pf.lastDir=null; pf.pending=[]; pf.startedAt=Date.now();
+  pf.cue=(pfEl('pfCueSel')?pfEl('pfCueSel').value:st.cue);
+  pfSay(st.speak,'start','');
+  pfLog('开始 '+st.name+' · 目标翻转 '+st.goal+' 次');
+  pfUpdateHUD();
+}
+function pfStopStage(pass){
+  pf.running=false;
+  const st=PF_STAGES[pf.stage];
+  if(pass){
+    pfSay('本关通关！成功完成 '+pf.flips+' 次方向翻转，脑波记录已存档。','pass','ok');
+    pfLog('通关 '+st.name+' · 翻转 '+pf.flips+' 次');
+    try{ localStorage.setItem('pf_last_pass',JSON.stringify({t:Date.now(),stage:pf.stage,flips:pf.flips})); }catch(e){}
+  } else {
+    pfSay('训练已停止，随时可以重新开始。',null,'');
+  }
+  pfUpdateHUD();
+}
+function pfEndStage(pass){ pfStopStage(pass); }
+function pfTick(){
+  if(!pf.running) return;
+  pf.tLeft-=0.2;
+  if(pf.tLeft<=0){ pf.tLeft=0; pfEndStage(pf.flips>=PF_STAGES[pf.stage].goal); return; }
+  pfUpdateHUD();
+}
+
+function pfFloatInit(){
+  const box=pfEl('pfActions'), wrap=box&&box.parentElement, hd=pfEl('pfFloatHd'), fold=pfEl('pfFoldBtn');
+  if(!box||!wrap||!hd) return;
+  const clampPos=(x,y)=>{
+    const w=wrap.clientWidth, h=wrap.clientHeight, bw=box.offsetWidth, bh=box.offsetHeight;
+    return [Math.max(4,Math.min(w-bw-4,x)), Math.max(4,Math.min(h-bh-4,y))];
+  };
+  const setXY=(x,y)=>{ const p=clampPos(x,y); box.style.left=p[0]+'px'; box.style.top=p[1]+'px'; box.style.right='auto'; };
+  const reset=()=>{ box.classList.remove('folded'); box.style.left=''; box.style.top=''; box.style.right=''; if(fold) fold.textContent='－'; };
+  let dragging=false, sx=0, sy=0, ox=0, oy=0;
+  hd.addEventListener('pointerdown',e=>{
+    if(e.target===fold) return;
+    const r=box.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+    ox=r.left-wr.left; oy=r.top-wr.top; sx=e.clientX; sy=e.clientY; dragging=true;
+    try{ hd.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  hd.addEventListener('pointermove',e=>{
+    if(!dragging) return;
+    setXY(ox+e.clientX-sx, oy+e.clientY-sy);
+  });
+  hd.addEventListener('pointerup',()=>{ dragging=false; });
+  hd.addEventListener('pointercancel',()=>{ dragging=false; });
+  hd.addEventListener('dblclick',reset);
+  if(fold) fold.addEventListener('click',()=>{
+    box.classList.toggle('folded');
+    fold.textContent=box.classList.contains('folded')?'＋':'－';
+  });
+  window.__pfFloat={
+    pos:()=>{ const r=box.getBoundingClientRect(), w=wrap.getBoundingClientRect();
+      return {x:Math.round(r.left-w.left),y:Math.round(r.top-w.top),w:Math.round(r.width),h:Math.round(r.height),
+              cw:Math.round(w.width),ch:Math.round(w.height),folded:box.classList.contains('folded')}; },
+    move:setXY, reset:reset
+  };
+}
+
+function pfInit(){
+  if(!pfEl('pfCanvas')) return;
+  pfBuildPoints();
+  pfFloatInit();
+  const bind=(id,fn)=>{ const e=pfEl(id); if(e) e.addEventListener('click',fn); };
+  bind('pfStartBtn',pfStartStage);
+  bind('pfStopBtn',()=>pfStopStage(false));
+  bind('pfDirCW',()=>pfReportDir('顺时针'));
+  bind('pfDirCCW',()=>pfReportDir('逆时针'));
+  bind('pfFlipBtn',()=>{ if(!pf.running){ pfSay('请先点「开始训练」。',null,''); return; } pfFlipEvent('手动确认翻转'); });
+  for(let i=0;i<3;i++) bind('pfStageBtn'+i,()=>pfSelectStage(i));
+  const fps=pfEl('pfFps'), sens=pfEl('pfSens');
+  if(fps) fps.addEventListener('input',()=>{ pf.fps=+fps.value; const v=pfEl('pfFpsVal'); if(v)v.textContent=pf.fps; });
+  if(sens) sens.addEventListener('input',()=>{ pf.sens=(+sens.value)/10; const v=pfEl('pfSensVal'); if(v)v.textContent=pf.sens.toFixed(1); });
+  const voice=pfEl('pfVoiceOn'), auto=pfEl('pfAutoOn');
+  if(voice) voice.addEventListener('change',()=>{ pf.voiceOn=voice.checked; });
+  if(auto) auto.addEventListener('change',()=>{ pf.autoOn=auto.checked; pfLog('脑波自动提示（实验性）'+(pf.autoOn?'已开':'已关')); });
+  document.addEventListener('pointerdown',()=>pfCtx(),{once:true});
+  pfSelectStage(0);
+  setInterval(pfTick,200);
+  setInterval(pfOnData,200);
+  requestAnimationFrame(pfDraw);
+  window.__pfDebug={
+    get:()=>({running:pf.running,stage:pf.stage,tLeft:pf.tLeft,flips:pf.flips,lastDir:pf.lastDir,
+              cue:pf.cue,speaks:pf.speaks,tones:pf.tones,hist:pf.hist.length,pending:pf.pending.length,
+              phase:pf.phase,sens:pf.sens,auto:pf.autoOn,tts:('speechSynthesis' in window)}),
+    setState:(att,med,sig,bands)=>{ state.attention=att; state.meditation=med; state.signal=sig; state.bands=bands; pf.lastSample=0; pfOnData(); pf.lastSample=0; },
+    feed:(vec)=>{ const now=Date.now(); const f=Object.assign({t:now,att:0,med:0,sig:0,theta:0,alpha:0,beta:0,gamma:0,ba:0,at:0,la:0,lg:0},vec); f.t=now; f.la=Math.log(f.alpha+1); f.lg=Math.log(f.gamma+1); f.ba=f.beta/(f.alpha+1); pf.hist.push(f); if(pf.hist.length>160)pf.hist.shift(); },
+    clearHist:()=>{ pf.hist=[]; },
+    score:(a,b)=>pfScore(a,b),
+    flip:(src)=>pfFlipEvent(src||'QA'),
+    evalNow:()=>pfEvalPending(),
+    drawLit:()=>{ const cv=pfEl('pfCanvas'); const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=0;i<d.length;i+=16) if(d[i]+d[i+1]+d[i+2]>90) n++; return n; },
+    project:(x,y,z,phi,tilt)=>pfProject({x:x,y:y,z:z},Math.cos(phi),Math.sin(phi),Math.cos(tilt),Math.sin(tilt),0,0)
+  };
+}
+
+zaInit(); ebInit(); gdInit(); mmArtInit(); pfInit(); protoCheckInit();
 render();
 })();
+</script>
+<script>
+/* ---------- 手机 APK 启动器：主页 + 子功能 icon 路由（与网页共用同一蓝牙连接） ---------- */
+(function(){
+'use strict';
+const NATIVE = !!window.BrainLinkNative;
+const forced = /[?&]apk=1/.test(location.search) || /#apk=1/.test(location.hash) || !!window.__BL_FORCE_APK;
+const IS_APK = NATIVE || forced;
+if(!IS_APK){ window.__blLauncher={enabled:false}; return; }
+document.body.classList.add('bl-apk');
+
+const APPS = {
+  device:     {title:'设备与协议'},
+  monitor:    {title:'实时监测'},
+  guidance:   {title:'用功引导'},
+  zenart:     {title:'脑波作画'},
+  cosmic:     {title:'宇宙画廊'},
+  weave:      {title:'脑波织布机'},
+  prefrontal: {title:'青花盏训练'},
+  training:   {title:'专注训练'},
+  mindmesh:   {title:'脑能网'}
+};
+const $ = id => document.getElementById(id);
+const groups = Array.prototype.slice.call(document.querySelectorAll('.wrap > [data-bl-group]'));
+const home = $('blHome'), bar = $('blBar'), backFab = $('blBackFab');
+
+function currentApp(){
+  const h = decodeURIComponent(location.hash || '#/');
+  if(h === '#/all' || h.indexOf('#/all?') === 0) return 'all';
+  const m = h.match(/^#\/app\/([a-z]+)/);
+  return (m && APPS[m[1]]) ? m[1] : '';
+}
+function route(){
+  const app = currentApp();
+  document.body.setAttribute('data-bl-app', app || '');
+  groups.forEach(el=>{
+    const g = el.getAttribute('data-bl-group');
+    const show = (g === 'keep') || (g !== 'hidden' && ((app === 'all') || (!!app && g === app)));
+    el.classList.toggle('bl-hide', !show);
+  });
+  if(app && app !== 'all'){
+    const btn = document.querySelector('.bl-app[data-bl-app="'+app+'"]');
+    const ico = $('blBarIco');
+    if(btn && ico){
+      const src = btn.querySelector('.bl-ico');
+      ico.innerHTML = src ? src.innerHTML : '';
+      ico.setAttribute('style', src ? src.getAttribute('style') : '');
+    }
+    $('blBarTitle').textContent = APPS[app].title;
+  }
+  window.scrollTo(0,0);
+  syncStatus();
+}
+function go(app){ location.hash = app ? ('#/app/'+app) : '#/'; }
+
+function syncStatus(){
+  const st = $('statusText'), att = $('att'), med = $('med'), sig = $('sigVal');
+  const dot = $('dot'), disc = $('btnDisconnect');
+  const connected = !!(disc && !disc.disabled);
+  if(st) $('blStatusText').textContent = st.textContent || '未连接';
+  $('blDot').className = 'dot' + (dot && dot.className.indexOf(' on')>=0 ? ' on' : (dot && dot.className.indexOf(' err')>=0 ? ' err' : ''));
+  $('blAtt').textContent = att ? att.textContent : '--';
+  $('blMed').textContent = med ? med.textContent : '--';
+  $('blSig').textContent = sig ? sig.textContent : '--';
+  const cb = $('blConnectBtn');
+  cb.textContent = connected ? '断开脑环' : '连接脑环';
+  cb.classList.toggle('bl-disc', connected);
+  const live = $('blBarLive');
+  live.textContent = connected ? ('● '+(att?att.textContent:'--')+'/'+ (med?med.textContent:'--')) : '○ 未连接';
+  live.classList.toggle('on', connected);
+}
+
+// 主页连接按钮直接复用原生桥接的既有连接逻辑（元素隐藏亦可 .click()）
+$('blConnectBtn').addEventListener('click', ()=>{
+  const connected = !$('btnDisconnect').disabled;
+  const target = connected ? $('btnDisconnect') : $('btnConnect');
+  if(target) target.click();
+});
+document.querySelectorAll('.bl-app').forEach(btn=>{
+  btn.addEventListener('click', ()=>go(btn.getAttribute('data-bl-app')));
+});
+$('blBackBtn').addEventListener('click', ()=>go(''));
+backFab.addEventListener('click', ()=>go(''));
+$('blAllBtn').addEventListener('click', ()=>{ location.hash = '#/all'; });
+window.addEventListener('hashchange', route);
+setInterval(syncStatus, 300);
+
+if(!location.hash) location.replace('#/');
+route();
+window.__blLauncher = {
+  enabled:true, apps:Object.keys(APPS),
+  current:currentApp, go:go, syncStatus:syncStatus,
+  groups:groups.map(el=>({id:el.id||'', cls:el.className||'', group:el.getAttribute('data-bl-group')}))
+};
+})();
+
 </script>
 </body>
 </html>

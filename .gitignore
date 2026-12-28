@@ -2,7 +2,14 @@
 # 先全忽略，再显式放行白名单
 *
 !/.gitignore
+!/.gitattributes
 !/README.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/sign-release.yml
+!/tools/
+!/tools/**
+!/install_apk_adb.bat
 !/脑环实时脑波.apk
 !/brainlink.html
 !/zen_art_engine.js

@@ -1,0 +1,9 @@
+*.apk binary
+*.png binary
+*.webp binary
+*.yml text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.html text eol=lf
+*.bat text eol=crlf
