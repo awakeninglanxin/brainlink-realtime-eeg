@@ -53,8 +53,8 @@ jobs:
             --html brainlink.html \
             --key .sign/key.pem \
             --cert .sign/cert.pem \
-            --out "dist/脑环实时脑波.apk" \
-            --blank-out "dist/脑环_ADV签名空包_com.vivo.unsign.apk" \
+            --out "dist/brainlink-realtime-eeg.apk" \
+            --blank-out "dist/brainlink-adv-blank-com.vivo.unsign.apk" \
             --manifest dist/SHA256SUMS.txt
 
       - name: Cleanup private key
@@ -79,7 +79,7 @@ jobs:
             - 验收：`tools/verify_release.py` 24/24 PASS（正式包）+ 19/19 PASS（ADV 同签名空包）
             - 装机：优先用一键 `install_apk_adb.bat`（ADB 官方豁免通道）；ADV 实名未完成前，该包仍可能显示「未验证」提示，详见 README。
           files: |
-            dist/脑环实时脑波.apk
-            dist/脑环_ADV签名空包_com.vivo.unsign.apk
+            dist/brainlink-realtime-eeg.apk
+            dist/brainlink-adv-blank-com.vivo.unsign.apk
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true
