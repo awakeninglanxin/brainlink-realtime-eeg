@@ -22,6 +22,8 @@ from cryptography.hazmat.primitives.serialization import pkcs7
 CHUNK = 1 << 20
 V2_BLOCK_ID = 0x7109871A
 V2_MAGIC = b"APK Sig Block 42"
+# AOSP v2 算法表：0x0101=RSASSA-PSS SHA2-256；0x0103=RSASSA-PKCS1-v1_5 SHA2-256
+# 本脚本用 PKCS1v15 签名，故必须 0x0103（内容摘要 CHUNKED_SHA256）
 SIG_RSA_PKCS1_SHA256 = 0x0103
 PACKAGE = "com.yuanbao.brainlink"
 ADV_BLANK_PACKAGE = "com.vivo.unsign"
@@ -53,16 +55,21 @@ def apk_digest(sections):
 
 
 def build_v2_block(digest, cert, key):
-    digests = lp32(lp32(struct.pack("<I", SIG_RSA_PKCS1_SHA256) + lp32(digest)))
-    certs = lp32(lp32(cert.public_bytes(serialization.Encoding.DER)))
-    attrs = lp32(b"")
+    """AOSP v2 层级（每层只包一次长度前缀）：
+    v2_value = lp32(signer); signer = lp32(signed_data)+lp32(signatures)+lp32(pub_der)
+    signed_data = lp32(digests)+lp32(certs)+lp32(attrs)
+    digests = lp32(alg + lp32(digest)); certs = lp32(cert_der); attrs = b""
+    """
+    digests = lp32(struct.pack("<I", SIG_RSA_PKCS1_SHA256) + lp32(digest))
+    certs = lp32(cert.public_bytes(serialization.Encoding.DER))
+    attrs = b""
     signed_data = lp32(digests) + lp32(certs) + lp32(attrs)
     signature = key.sign(signed_data, padding.PKCS1v15(), hashes.SHA256())
-    signatures = lp32(lp32(struct.pack("<I", SIG_RSA_PKCS1_SHA256) + lp32(signature)))
+    signatures = lp32(struct.pack("<I", SIG_RSA_PKCS1_SHA256) + lp32(signature))
     pub_der = key.public_key().public_bytes(
         serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
     signer = lp32(signed_data) + lp32(signatures) + lp32(pub_der)
-    v2_value = lp32(lp32(signer))
+    v2_value = lp32(signer)
     pair = struct.pack("<Q", 4 + len(v2_value)) + struct.pack("<I", V2_BLOCK_ID) + v2_value
     block_size = len(pair) + 8 + len(V2_MAGIC)
     return struct.pack("<Q", block_size) + pair + struct.pack("<Q", block_size) + V2_MAGIC

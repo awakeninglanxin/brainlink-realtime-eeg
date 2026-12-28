@@ -27,15 +27,15 @@ def take_lp32(b, o):
     return b[o + 4:o + 4 + n], o + 4 + n
 
 
-def parse_lp_seq(b):
-    n = struct.unpack_from("<I", b, 0)[0]
-    o, end = 4, 4 + n
+def parse_lp_items(b):
+    """b 是 length-prefixed 字段的内容（拼接的 lp32 项），逐项拆出。"""
+    o, end = 0, len(b)
     out = []
     while o < end:
         item, o = take_lp32(b, o)
         out.append(item)
     assert o == end
-    return out, end
+    return out
 
 
 def content_digest(apk):
@@ -110,24 +110,23 @@ def main():
     ck("v2_block_id", pair_id == V2_BLOCK_ID and pair_len + 32 == block_size,
        (hex(pair_id), pair_len, block_size))
     v2_value = raw[sb_body + 12:sb_body + 8 + pair_len]
-    seq, _ = take_lp32(v2_value, 0)
-    signer, _ = take_lp32(seq, 0)
-    ck("v2_one_signer", len(seq) == 4 + len(signer))
+    signer, o_signer = take_lp32(v2_value, 0)
+    ck("v2_one_signer", o_signer == len(v2_value))
 
     signed_data, o = take_lp32(signer, 0)
-    seq, o = take_lp32(signer, o)
-    sigs, _ = parse_lp_seq(seq)
+    sigs_field, o = take_lp32(signer, o)
+    sigs = parse_lp_items(sigs_field)
     pub_der, o = take_lp32(signer, o)
     assert o == len(signer)
 
-    seq, o = take_lp32(signed_data, 0)
-    digests, _ = parse_lp_seq(seq)
-    certs_seq, o = take_lp32(signed_data, o)
-    cert_items, _ = parse_lp_seq(certs_seq)
+    digests_field, o = take_lp32(signed_data, 0)
+    digests = parse_lp_items(digests_field)
+    certs_field, o = take_lp32(signed_data, o)
+    cert_items = parse_lp_items(certs_field)
     assert len(cert_items) == 1 and cert_items[0][:2] == b"\x30\x82"
     cert_der = cert_items[0]
-    seq, o = take_lp32(signed_data, o)
-    attrs, _ = parse_lp_seq(seq)
+    attrs_field, o = take_lp32(signed_data, o)
+    attrs = parse_lp_items(attrs_field)
     assert o == len(signed_data)
 
     ck("v2_attrs_empty", len(attrs) == 0)
