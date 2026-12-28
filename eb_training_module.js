@@ -69,17 +69,26 @@ function ebRenderStats(){
     el.textContent=done?(avg.toFixed(1)+' ★ 平均'):'--';
   }
 }
+function ebSpeed(){ const att=ebAtt(); return att>=eb.thresh?(0.8+(att-eb.thresh)/40)*za.speed:0.08; }
 eb.drawObj=function(c,step){
-  const w=ebCanvas.width,h=ebCanvas.height;
+  // 横版跑酷统一约定：主角固定在左侧，障碍物从右向左移动并循环回收
+  const w=ebCanvas.width,h=ebCanvas.height, speed=ebSpeed();
   for(let i=0;i<eb.obj.length;i++){
     const o=eb.obj[i];
+    if(o.got){
+      o.x+=speed*180*step;
+      if(o.x>w+40){ o.x=w+24+(i*37)%80; o.y=h*(0.18+((i*29)%64)/100); o.got=false; }
+      continue;
+    }
+    o.x-=speed*(72+i*7)*step;
     o.y+=Math.sin(eb.t*1.5+i)*12*step;
-    if(o.got) continue;
+    if(o.x<-o.r-12){ o.x=w+30+(i*37)%90; o.y=h*(0.18+((i*29)%64)/100); o.got=false; }
     c.fillStyle=o.type?'rgba(255,122,122,.75)':'rgba(95,214,180,.65)';
     c.beginPath(); c.arc(o.x,o.y,o.r,0,Math.PI*2); c.fill();
     if(Math.abs(o.x-eb.px)<o.r+8 && Math.abs(o.y-eb.py)<o.r+8){
-      o.got=true; eb.score+=(o.type?8:20)*eb.mult;
-      if(o.type) ebSetStatus('避开雷云！保持专注');
+      o.got=true;
+      eb.score=Math.max(0,eb.score+(o.type?-15:20)*eb.mult);
+      ebSetStatus(o.type?'避开雷云！保持专注':'收集光环 +'+Math.round(20*eb.mult));
     }
   }
 };
@@ -139,11 +148,12 @@ function ebDrawFrame(dt){
   c.fillText(ok?'专注达标 · 推进中':'专注未达标 · 减速/暂停，请回到呼吸',12,18);
   c.fillStyle='#e8f4f1'; c.font='600 13px sans-serif';
   c.fillText('Score '+Math.round(eb.score)+'   x'+eb.mult+'   '+Math.ceil(eb.left)+'s',w-186,18);
-  const speed=ok?(0.8+(att-eb.thresh)/40)*za.speed:0.08;
+  const speed=ebSpeed();
   const step=dt/1000;
   if(eb.game==='drone'){
-    eb.vy+=((ok?-28:34)+Math.sin(eb.t*2)*8)*step; eb.vy*=0.96;
-    eb.py=zaClamp(eb.py+eb.vy*step,28,h-24); eb.px+=speed*42*step;
+    eb.px=w*0.18+Math.sin(eb.t*0.9)*(1-med/100)*10;
+    eb.vy+=((ok?-30:32)+Math.sin(eb.t*2)*8)*step; eb.vy*=0.94;
+    eb.py=zaClamp(eb.py+eb.vy*step,28,h-24);
     eb.drawObj(c,step);
     c.fillStyle='#7fb8ff'; c.beginPath(); c.arc(eb.px,eb.py,9,0,Math.PI*2); c.fill();
     c.fillStyle='#5fd6b4'; c.fillRect(eb.px-14,eb.py-3,7,6);
@@ -156,7 +166,7 @@ function ebDrawFrame(dt){
     c.beginPath(); c.ellipse(eb.px,eb.py,14,18,0,0,Math.PI*2); c.fill();
     c.strokeStyle='#8fb0ae'; c.beginPath(); c.moveTo(eb.px,eb.py+18); c.lineTo(eb.px,eb.py+34); c.stroke();
   } else if(eb.game==='city'){
-    eb.px=(eb.px+speed*130*step)%w;
+    eb.px=w*0.22+Math.sin(eb.t*0.5)*(1-med/100)*12;
     for(let i=0;i<7;i++){
       const o=eb.obj[i]; o.x-=speed*(70+i*9)*step;
       if(o.x<-30){ o.x=w+20; o.y=h*0.55+((i*53)%70); o.got=false; }
@@ -181,15 +191,20 @@ function ebDrawFrame(dt){
       else ebSetStatus('偏出：保持专注稳定再出手');
     }
   } else if(eb.game==='island'){
-    eb.px+=speed*95*step;
+    eb.px=w*0.22;
+    eb.vy+=(ok?-38:46)*step; eb.vy*=0.93;
+    eb.py=zaClamp(eb.py+eb.vy*step,h*0.3,h*0.8);
     for(let i=0;i<eb.obj.length;i++){
       const o=eb.obj[i]; o.x-=speed*(70+i*5)*step;
       if(o.x<-20){ o.x=w+30+i*35; o.got=false; }
+      const oy=h*0.78-o.type*28;
       c.fillStyle=o.type?'#ffc46b':'#4f8a76';
-      c.fillRect(o.x,h*0.78-o.type*28,14,o.type?44:16);
-      if(!o.got && Math.abs(o.x-eb.px)<18){ o.got=true; eb.score+=o.type?20*eb.mult:12*eb.mult; }
+      c.fillRect(o.x,oy,14,o.type?44:16);
+      if(!o.got && Math.abs(o.x-eb.px)<18 && Math.abs(oy-eb.py)<(o.type?28:14)){
+        o.got=true; eb.score+=o.type?20*eb.mult:12*eb.mult;
+      }
     }
-    c.fillStyle='#5fd6b4'; c.beginPath(); c.arc(w*0.22,eb.py,12,0,Math.PI*2); c.fill();
+    c.fillStyle='#5fd6b4'; c.beginPath(); c.arc(eb.px,eb.py,12,0,Math.PI*2); c.fill();
   } else if(eb.game==='ufo'){
     // Lift the Spaceship：注意力→升力，放松→稳定悬停；目标带内持续得分
     const bandY=h*0.42, bandH=34;
@@ -291,5 +306,13 @@ function ebInit(){
     $('ebHudToggle').textContent=eb.hudMode==='eeg'?'Raw EEG':'Brain Waves'; ebHUD(); };
   const loop=now=>{ try{ ebTick(now); }catch(e){} requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
+  // 只读/确定性步进测试钩子，供 CDP 模拟信号变化回归（不影响正常玩法）
+  window.__ebDebug={
+    get:()=>({game:eb.game,run:eb.run,px:eb.px,py:eb.py,vy:eb.vy,score:eb.score,thresh:eb.thresh,
+              obj:eb.obj.map(o=>({x:o.x,y:o.y,r:o.r,type:o.type,got:o.got}))}),
+    step:(ms,att,med)=>{ if(state.signal==null) state.signal=0;
+      if(att!=null) state.attention=att; if(med!=null) state.meditation=med;
+      eb.t+=ms/1000; ebDrawFrame(ms); }
+  };
   ebHUD(); ebSetStatus(EB_GAMES[$('ebSel').value].hint+'（点击游戏卡片或「开始训练」）');
 }

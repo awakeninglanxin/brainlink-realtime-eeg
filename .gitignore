@@ -9,9 +9,15 @@
 !/zen_art_section.html
 !/zen_art_style.css
 !/eb_training_module.js
+!/guidance_module.js
+!/guidance_section.html
+!/guidance_style.css
 !/seg_ufo.webp
 !/inject_upgrade.py
+!/inject_guidance.py
 !/qa_upgrade.py
+!/qa_guidance.py
+!/qa_drone_sim.py
 !/mindmesh_module.js
 !/mindmesh_section.html
 !/mindmesh_style.css

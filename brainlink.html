@@ -201,6 +201,30 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   .wrap{column-gap:24px}
   .wrap>.card{padding:16px}
 }
+/* 三态用功引导 · 大字幕与配色 */
+.gd-card{border-color:#2d5a63;box-shadow:0 0 0 1px rgba(95,214,180,.08) inset}
+.gd-stage{margin:10px 0 9px;padding:18px 12px 16px;border-radius:14px;text-align:center;
+  background:linear-gradient(180deg,#152a31,#0f1e24);border:1px solid var(--line);transition:.25s}
+.gd-stage[data-state="pickup"]{background:linear-gradient(180deg,#3b2b16,#1d1a12);border-color:#a87934}
+.gd-stage[data-state="release"]{background:linear-gradient(180deg,#163548,#0e202a);border-color:#4c8fc0}
+.gd-stage[data-state="loosen"]{background:linear-gradient(180deg,#153b31,#0e241e);border-color:#3da889}
+.gd-stage[data-state="signal"]{background:linear-gradient(180deg,#3b1d1d,#201212);border-color:#9c4a4a}
+.gd-word{font-size:38px;font-weight:800;letter-spacing:6px;line-height:1.2;color:var(--sub);transition:.2s}
+.gd-stage[data-state="pickup"] .gd-word{color:#ffd18a;text-shadow:0 0 18px rgba(255,193,107,.45)}
+.gd-stage[data-state="release"] .gd-word{color:#9dd4ff;text-shadow:0 0 18px rgba(127,184,255,.45)}
+.gd-stage[data-state="loosen"] .gd-word{color:#86f0cf;text-shadow:0 0 18px rgba(95,214,180,.45)}
+.gd-stage[data-state="signal"] .gd-word{color:#ffa5a5}
+.gd-desc{margin-top:8px;font-size:13px;color:var(--txt);opacity:.88;line-height:1.5}
+.gd-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--sub);margin-bottom:10px}
+.gd-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 14px}
+.gd-ctl{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--sub)}
+.gd-ctl span{flex:1}
+.gd-ctl input[type=range]{width:88px;accent-color:var(--accent)}
+.gd-ctl output{min-width:24px;text-align:right;color:var(--accent);font-weight:700}
+.gd-ctl select{background:var(--card2);color:var(--txt);border:1px solid var(--line);
+  border-radius:8px;padding:4px 6px;font-size:11px}
+.gd-hint{margin-top:9px;font-size:11px;color:var(--sub);line-height:1.6}
+.gd-hint b{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -236,6 +260,28 @@ footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-hei
   </div>
   <p class="hint" id="hint">Pro 走 <b>蓝牙 BLE（Nordic UART 透传）</b>。用 <b>Android Chrome</b> 打开本页（<b>https 或 localhost</b>），开蓝牙与定位权限，点一下上面的按钮即可。</p>
   <div class="log" id="nativeHint" style="display:none;margin-top:8px"></div>
+</div>
+
+<div class="card gd-card" id="gdCard">
+  <div class="between">
+    <b style="font-size:13px">🔔 用功引导 · 声音提示</b>
+    <button class="btn ghost sm" id="gdToggle">引导：开</button>
+  </div>
+  <div class="gd-stage" id="gdStage" data-state="wait">
+    <div class="gd-word" id="gdWord">等待脑波</div>
+    <div class="gd-desc" id="gdDesc">连接脑环并收到有效脑波后，按专注 / 放松自动提示「拿起 / 放下 / 松开」</div>
+  </div>
+  <div class="gd-meta">
+    <span id="gdMeta">专注 -- · 放松 -- · 信号 --</span>
+    <span id="gdCount">已播报 0 次</span>
+  </div>
+  <div class="gd-controls">
+    <div class="gd-ctl"><span>拿起阈值（专注低于）</span><input type="range" id="gdLo" min="15" max="70" value="45"><output id="gdLoV">45</output></div>
+    <div class="gd-ctl"><span>放下阈值（专注高于）</span><input type="range" id="gdHi" min="50" max="95" value="65"><output id="gdHiV">65</output></div>
+    <div class="gd-ctl"><span>稳定时间（秒）</span><input type="range" id="gdHold" min="1" max="8" value="2"><output id="gdHoldV">2</output></div>
+    <div class="gd-ctl"><span>反馈方式</span><select id="gdVoice"><option value="both">三音＋中文语音</option><option value="tone">仅三种提示音</option><option value="speech">仅中文语音</option></select></div>
+  </div>
+  <div class="gd-hint"><b>拿起</b>＝需要更专注一些（专注低于阈值或放松占优）；<b>放下</b>＝放轻放松一点（专注过高或紧绷）；<b>松开</b>＝专注与放松到位，松开用力、保持自然。状态需连续稳定后才播报，同指令有冷却防抖。</div>
 </div>
 
 <div class="card guide" id="guide">
@@ -706,6 +752,7 @@ function render(){
   $('zenSub').textContent='连续入定 '+calmTotal.toFixed(0)+' 秒 · 累计鸟鸣 '+$('zenSub').dataset.b;
   updateBD();
   if(typeof mmRender==='function') mmRender();
+  if(typeof gdOnData==='function') gdOnData();
 }
 $('zenSub').dataset.b='0'; let birdCount=0;
 function tickZen(){
@@ -1889,17 +1936,26 @@ function ebRenderStats(){
     el.textContent=done?(avg.toFixed(1)+' ★ 平均'):'--';
   }
 }
+function ebSpeed(){ const att=ebAtt(); return att>=eb.thresh?(0.8+(att-eb.thresh)/40)*za.speed:0.08; }
 eb.drawObj=function(c,step){
-  const w=ebCanvas.width,h=ebCanvas.height;
+  // 横版跑酷统一约定：主角固定在左侧，障碍物从右向左移动并循环回收
+  const w=ebCanvas.width,h=ebCanvas.height, speed=ebSpeed();
   for(let i=0;i<eb.obj.length;i++){
     const o=eb.obj[i];
+    if(o.got){
+      o.x+=speed*180*step;
+      if(o.x>w+40){ o.x=w+24+(i*37)%80; o.y=h*(0.18+((i*29)%64)/100); o.got=false; }
+      continue;
+    }
+    o.x-=speed*(72+i*7)*step;
     o.y+=Math.sin(eb.t*1.5+i)*12*step;
-    if(o.got) continue;
+    if(o.x<-o.r-12){ o.x=w+30+(i*37)%90; o.y=h*(0.18+((i*29)%64)/100); o.got=false; }
     c.fillStyle=o.type?'rgba(255,122,122,.75)':'rgba(95,214,180,.65)';
     c.beginPath(); c.arc(o.x,o.y,o.r,0,Math.PI*2); c.fill();
     if(Math.abs(o.x-eb.px)<o.r+8 && Math.abs(o.y-eb.py)<o.r+8){
-      o.got=true; eb.score+=(o.type?8:20)*eb.mult;
-      if(o.type) ebSetStatus('避开雷云！保持专注');
+      o.got=true;
+      eb.score=Math.max(0,eb.score+(o.type?-15:20)*eb.mult);
+      ebSetStatus(o.type?'避开雷云！保持专注':'收集光环 +'+Math.round(20*eb.mult));
     }
   }
 };
@@ -1959,11 +2015,12 @@ function ebDrawFrame(dt){
   c.fillText(ok?'专注达标 · 推进中':'专注未达标 · 减速/暂停，请回到呼吸',12,18);
   c.fillStyle='#e8f4f1'; c.font='600 13px sans-serif';
   c.fillText('Score '+Math.round(eb.score)+'   x'+eb.mult+'   '+Math.ceil(eb.left)+'s',w-186,18);
-  const speed=ok?(0.8+(att-eb.thresh)/40)*za.speed:0.08;
+  const speed=ebSpeed();
   const step=dt/1000;
   if(eb.game==='drone'){
-    eb.vy+=((ok?-28:34)+Math.sin(eb.t*2)*8)*step; eb.vy*=0.96;
-    eb.py=zaClamp(eb.py+eb.vy*step,28,h-24); eb.px+=speed*42*step;
+    eb.px=w*0.18+Math.sin(eb.t*0.9)*(1-med/100)*10;
+    eb.vy+=((ok?-30:32)+Math.sin(eb.t*2)*8)*step; eb.vy*=0.94;
+    eb.py=zaClamp(eb.py+eb.vy*step,28,h-24);
     eb.drawObj(c,step);
     c.fillStyle='#7fb8ff'; c.beginPath(); c.arc(eb.px,eb.py,9,0,Math.PI*2); c.fill();
     c.fillStyle='#5fd6b4'; c.fillRect(eb.px-14,eb.py-3,7,6);
@@ -1976,7 +2033,7 @@ function ebDrawFrame(dt){
     c.beginPath(); c.ellipse(eb.px,eb.py,14,18,0,0,Math.PI*2); c.fill();
     c.strokeStyle='#8fb0ae'; c.beginPath(); c.moveTo(eb.px,eb.py+18); c.lineTo(eb.px,eb.py+34); c.stroke();
   } else if(eb.game==='city'){
-    eb.px=(eb.px+speed*130*step)%w;
+    eb.px=w*0.22+Math.sin(eb.t*0.5)*(1-med/100)*12;
     for(let i=0;i<7;i++){
       const o=eb.obj[i]; o.x-=speed*(70+i*9)*step;
       if(o.x<-30){ o.x=w+20; o.y=h*0.55+((i*53)%70); o.got=false; }
@@ -2001,15 +2058,20 @@ function ebDrawFrame(dt){
       else ebSetStatus('偏出：保持专注稳定再出手');
     }
   } else if(eb.game==='island'){
-    eb.px+=speed*95*step;
+    eb.px=w*0.22;
+    eb.vy+=(ok?-38:46)*step; eb.vy*=0.93;
+    eb.py=zaClamp(eb.py+eb.vy*step,h*0.3,h*0.8);
     for(let i=0;i<eb.obj.length;i++){
       const o=eb.obj[i]; o.x-=speed*(70+i*5)*step;
       if(o.x<-20){ o.x=w+30+i*35; o.got=false; }
+      const oy=h*0.78-o.type*28;
       c.fillStyle=o.type?'#ffc46b':'#4f8a76';
-      c.fillRect(o.x,h*0.78-o.type*28,14,o.type?44:16);
-      if(!o.got && Math.abs(o.x-eb.px)<18){ o.got=true; eb.score+=o.type?20*eb.mult:12*eb.mult; }
+      c.fillRect(o.x,oy,14,o.type?44:16);
+      if(!o.got && Math.abs(o.x-eb.px)<18 && Math.abs(oy-eb.py)<(o.type?28:14)){
+        o.got=true; eb.score+=o.type?20*eb.mult:12*eb.mult;
+      }
     }
-    c.fillStyle='#5fd6b4'; c.beginPath(); c.arc(w*0.22,eb.py,12,0,Math.PI*2); c.fill();
+    c.fillStyle='#5fd6b4'; c.beginPath(); c.arc(eb.px,eb.py,12,0,Math.PI*2); c.fill();
   } else if(eb.game==='ufo'){
     // Lift the Spaceship：注意力→升力，放松→稳定悬停；目标带内持续得分
     const bandY=h*0.42, bandH=34;
@@ -2111,10 +2173,126 @@ function ebInit(){
     $('ebHudToggle').textContent=eb.hudMode==='eeg'?'Raw EEG':'Brain Waves'; ebHUD(); };
   const loop=now=>{ try{ ebTick(now); }catch(e){} requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
+  // 只读/确定性步进测试钩子，供 CDP 模拟信号变化回归（不影响正常玩法）
+  window.__ebDebug={
+    get:()=>({game:eb.game,run:eb.run,px:eb.px,py:eb.py,vy:eb.vy,score:eb.score,thresh:eb.thresh,
+              obj:eb.obj.map(o=>({x:o.x,y:o.y,r:o.r,type:o.type,got:o.got}))}),
+    step:(ms,att,med)=>{ if(state.signal==null) state.signal=0;
+      if(att!=null) state.attention=att; if(med!=null) state.meditation=med;
+      eb.t+=ms/1000; ebDrawFrame(ms); }
+  };
   ebHUD(); ebSetStatus(EB_GAMES[$('ebSel').value].hint+'（点击游戏卡片或「开始训练」）');
 }
 
-zaInit(); ebInit();
+/* ===== 三态用功引导：拿起 / 放下 / 松开（声音 + 中文语音 + 大字幕） ===== */
+const GD_WORDS = {
+  pickup:  { word:'拿起', desc:'需要更专注一些 · 把注意力轻轻收回来', speak:'拿起，需要更专注一些' },
+  release: { word:'放下', desc:'有点紧绷 · 放轻一点，让身心松下来', speak:'放下，放轻放松一点' },
+  loosen:  { word:'松开', desc:'专注与放松到位 · 松开用力，保持自然', speak:'松开，状态到位，保持自然' },
+  wait:    { word:'等待脑波', desc:'连接脑环并收到有效脑波后，按专注 / 放松自动提示', speak:'' },
+  signal:  { word:'调整电极', desc:'POOR_SIGNAL ≥ 100：重新贴合前额 Fp1 与耳部参考电极', speak:'' },
+  off:     { word:'引导已关', desc:'点右上「引导：开」重新启用声音提示', speak:'' }
+};
+const gd = {
+  enabled:true, state:'wait', cand:'wait', candSince:0,
+  lastSpoken:0, count:0, lo:45, hi:65, hold:2, voice:'both', ctx:null
+};
+function gdCtx(){
+  if(!gd.ctx){ try{ gd.ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(gd.ctx.state==='suspended'){ try{ gd.ctx.resume(); }catch(e){} }
+  return gd.ctx;
+}
+function gdUnlock(){ gdCtx(); }
+function gdTone(kind){
+  if(gd.voice==='speech') return;
+  const c=gdCtx(); if(!c) return;
+  const seq = kind==='pickup'  ? [[523.25,0,.16],[783.99,.18,.22]]   // 上行：提起专注
+            : kind==='release' ? [[783.99,0,.16],[523.25,.18,.22]]   // 下行：放下用力
+            : [[659.25,0,.36]];                                      // 柔和单音：松开保持
+  const now=c.currentTime;
+  seq.forEach(([f,delay,dur])=>{
+    const o=c.createOscillator(), g=c.createGain();
+    o.type=(kind==='loosen')?'sine':'triangle';
+    o.frequency.setValueAtTime(f,now+delay);
+    g.gain.setValueAtTime(.0001,now+delay);
+    g.gain.exponentialRampToValueAtTime(.16,now+delay+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,now+delay+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(now+delay); o.stop(now+delay+dur+.03);
+  });
+}
+function gdSpeak(kind){
+  if(gd.voice==='tone' || !GD_WORDS[kind].speak) return;
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(GD_WORDS[kind].speak);
+    u.lang='zh-CN'; u.rate=.95; u.volume=.9;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function gdAnnounce(kind){ gdTone(kind); gdSpeak(kind); }
+function gdShow(kind, speak){
+  const w=GD_WORDS[kind]||GD_WORDS.wait;
+  const st=$('gdStage'); if(st) st.dataset.state=kind;
+  const wd=$('gdWord'); if(wd) wd.textContent=w.word;
+  const ds=$('gdDesc'); if(ds) ds.textContent=w.desc;
+  if(speak){ gd.count++; gdAnnounce(kind); }
+  const ct=$('gdCount'); if(ct) ct.textContent='已播报 '+gd.count+' 次';
+}
+function gdDecide(){
+  const att=state.attention, med=state.meditation, sig=state.signal;
+  if(sig!=null && sig>=100) return 'signal';
+  if(att==null || med==null) return 'wait';
+  if(att<gd.lo || (med-att)>=18) return 'pickup';    // 专注不足 / 放松占优 → 拿起（更专注）
+  if(att>gd.hi || (att-med)>=25) return 'release';   // 过度紧绷 / 专注过高 → 放下（放轻）
+  return 'loosen';                                   // 双者到位 → 松开（保持自然）
+}
+function gdOnData(){
+  const att=state.attention, med=state.meditation, sig=state.signal;
+  const meta=$('gdMeta');
+  if(meta) meta.textContent='专注 '+(att==null?'--':att)+' · 放松 '+(med==null?'--':med)+' · 信号 '+(sig==null?'--':sig);
+  // 状态文案同步：修正「已连接 · 等待脑波」静态挂起
+  if(att!=null && $('statusText') && $('statusText').textContent==='已连接 · 等待脑波')
+    $('statusText').textContent='已连接 · 脑波正常';
+  if(!gd.enabled) return;
+  const target=gdDecide(), now=Date.now();
+  if(target==='wait' || target==='signal'){
+    if(gd.state!==target){ gd.state=target; gd.cand=target; gdShow(target,false); }
+    return;
+  }
+  if(target!==gd.cand){ gd.cand=target; gd.candSince=now; }
+  if(target===gd.state) return;
+  if(now-gd.candSince < gd.hold*1000) return;
+  if(now-gd.lastSpoken < 1200) return;
+  gd.state=target; gd.lastSpoken=now; gdShow(target,true);
+}
+function gdInit(){
+  const t=$('gdToggle');
+  if(t) t.onclick=()=>{
+    gd.enabled=!gd.enabled;
+    t.textContent=gd.enabled?'引导：开':'引导：关';
+    if(gd.enabled){ gdUnlock(); gd.state='wait'; gd.cand='wait'; gd.candSince=Date.now(); gdShow('wait',false); }
+    else { gdShow('off',false); }
+  };
+  const lo=$('gdLo'), hi=$('gdHi'), hold=$('gdHold'), voice=$('gdVoice');
+  if(lo) lo.oninput=e=>{ gd.lo=+e.target.value; $('gdLoV').textContent=gd.lo; };
+  if(hi) hi.oninput=e=>{ gd.hi=+e.target.value; $('gdHiV').textContent=gd.hi; };
+  if(hold) hold.oninput=e=>{ gd.hold=+e.target.value; $('gdHoldV').textContent=gd.hold; };
+  if(voice) voice.onchange=e=>{ gd.voice=e.target.value; };
+  document.addEventListener('pointerdown',gdUnlock,{once:true});
+  // 确定性信号测试钩子，供 CDP 回归验证三态与播报计数
+  window.__gdDebug={
+    set:(att,med,sig)=>{ if(att!=null) state.attention=att;
+      if(med!=null) state.meditation=med; if(sig!=null) state.signal=sig;
+      $('statusText').textContent='已连接 · 等待脑波'; render(); },
+    get:()=>({enabled:gd.enabled,state:gd.state,cand:gd.cand,count:gd.count,
+              lo:gd.lo,hi:gd.hi,hold:gd.hold,voice:gd.voice,word:$('gdWord').textContent})
+  };
+  gdShow('wait',false);
+}
+
+zaInit(); ebInit(); gdInit();
 render();
 })();
 </script>

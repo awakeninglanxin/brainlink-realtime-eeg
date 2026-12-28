@@ -1,0 +1,24 @@
+/* 三态用功引导 · 大字幕与配色 */
+.gd-card{border-color:#2d5a63;box-shadow:0 0 0 1px rgba(95,214,180,.08) inset}
+.gd-stage{margin:10px 0 9px;padding:18px 12px 16px;border-radius:14px;text-align:center;
+  background:linear-gradient(180deg,#152a31,#0f1e24);border:1px solid var(--line);transition:.25s}
+.gd-stage[data-state="pickup"]{background:linear-gradient(180deg,#3b2b16,#1d1a12);border-color:#a87934}
+.gd-stage[data-state="release"]{background:linear-gradient(180deg,#163548,#0e202a);border-color:#4c8fc0}
+.gd-stage[data-state="loosen"]{background:linear-gradient(180deg,#153b31,#0e241e);border-color:#3da889}
+.gd-stage[data-state="signal"]{background:linear-gradient(180deg,#3b1d1d,#201212);border-color:#9c4a4a}
+.gd-word{font-size:38px;font-weight:800;letter-spacing:6px;line-height:1.2;color:var(--sub);transition:.2s}
+.gd-stage[data-state="pickup"] .gd-word{color:#ffd18a;text-shadow:0 0 18px rgba(255,193,107,.45)}
+.gd-stage[data-state="release"] .gd-word{color:#9dd4ff;text-shadow:0 0 18px rgba(127,184,255,.45)}
+.gd-stage[data-state="loosen"] .gd-word{color:#86f0cf;text-shadow:0 0 18px rgba(95,214,180,.45)}
+.gd-stage[data-state="signal"] .gd-word{color:#ffa5a5}
+.gd-desc{margin-top:8px;font-size:13px;color:var(--txt);opacity:.88;line-height:1.5}
+.gd-meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--sub);margin-bottom:10px}
+.gd-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 14px}
+.gd-ctl{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--sub)}
+.gd-ctl span{flex:1}
+.gd-ctl input[type=range]{width:88px;accent-color:var(--accent)}
+.gd-ctl output{min-width:24px;text-align:right;color:var(--accent);font-weight:700}
+.gd-ctl select{background:var(--card2);color:var(--txt);border:1px solid var(--line);
+  border-radius:8px;padding:4px 6px;font-size:11px}
+.gd-hint{margin-top:9px;font-size:11px;color:var(--sub);line-height:1.6}
+.gd-hint b{color:var(--txt)}

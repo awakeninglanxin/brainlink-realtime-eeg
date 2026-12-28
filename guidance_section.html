@@ -1,0 +1,21 @@
+<div class="card gd-card" id="gdCard">
+  <div class="between">
+    <b style="font-size:13px">🔔 用功引导 · 声音提示</b>
+    <button class="btn ghost sm" id="gdToggle">引导：开</button>
+  </div>
+  <div class="gd-stage" id="gdStage" data-state="wait">
+    <div class="gd-word" id="gdWord">等待脑波</div>
+    <div class="gd-desc" id="gdDesc">连接脑环并收到有效脑波后，按专注 / 放松自动提示「拿起 / 放下 / 松开」</div>
+  </div>
+  <div class="gd-meta">
+    <span id="gdMeta">专注 -- · 放松 -- · 信号 --</span>
+    <span id="gdCount">已播报 0 次</span>
+  </div>
+  <div class="gd-controls">
+    <div class="gd-ctl"><span>拿起阈值（专注低于）</span><input type="range" id="gdLo" min="15" max="70" value="45"><output id="gdLoV">45</output></div>
+    <div class="gd-ctl"><span>放下阈值（专注高于）</span><input type="range" id="gdHi" min="50" max="95" value="65"><output id="gdHiV">65</output></div>
+    <div class="gd-ctl"><span>稳定时间（秒）</span><input type="range" id="gdHold" min="1" max="8" value="2"><output id="gdHoldV">2</output></div>
+    <div class="gd-ctl"><span>反馈方式</span><select id="gdVoice"><option value="both">三音＋中文语音</option><option value="tone">仅三种提示音</option><option value="speech">仅中文语音</option></select></div>
+  </div>
+  <div class="gd-hint"><b>拿起</b>＝需要更专注一些（专注低于阈值或放松占优）；<b>放下</b>＝放轻放松一点（专注过高或紧绷）；<b>松开</b>＝专注与放松到位，松开用力、保持自然。状态需连续稳定后才播报，同指令有冷却防抖。</div>
+</div>
