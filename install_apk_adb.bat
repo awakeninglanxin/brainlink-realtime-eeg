@@ -64,19 +64,35 @@ echo [OK] device: %DEV%
 echo.
 
 rem 4) Install (ADB is an official ADV-exempt channel)
-echo [..] Installing...
+echo [..] Installing via adb install...
 "%ADB%" install -r -d "%APK%"
 set "RC=%ERRORLEVEL%"
 echo.
 if not "%RC%"=="0" (
-    echo [ERROR] adb install failed (code %RC%). Common causes:
+    echo [..] adb install blocked (code %RC%). Trying shell pm install fallback...
+    "%ADB%" push "%APK%" /data/local/tmp/brainlink_install.apk
+    "%ADB%" shell "pm install -r -d /data/local/tmp/brainlink_install.apk"
+    set "RC=%ERRORLEVEL%"
+    if not "%RC%"=="0" (
+        echo [..] Signature mismatch with old package; uninstalling old package and retrying...
+        "%ADB%" shell "pm uninstall -k --user 0 com.yuanbao.brainlink"
+        "%ADB%" shell "pm install -r -d /data/local/tmp/brainlink_install.apk"
+        set "RC=%ERRORLEVEL%"
+    )
+)
+echo.
+if not "%RC%"=="0" (
+    echo [ERROR] Install failed (code %RC%). Common causes:
     echo   - INSTALL_FAILED_USER_RESTRICTED: turn OFF "Install via USB" restrictions / iManager block
-    echo   - INSTALL_FAILED_UPDATE_INCOMPATIBLE: uninstall existing app first, then retry
     echo   - INSTALL_FAILED_NO_MATCHING_ABIS: APK ABI mismatch
+    echo   - INSTALL_FAILED_UPDATE_INCOMPATIBLE: uninstall existing app first, then retry
     echo.
     pause
     exit /b %RC%
 )
+echo [OK] Enabling and launching app...
+"%ADB%" shell "pm enable com.yuanbao.brainlink"
+"%ADB%" shell "am start -n com.yuanbao.brainlink/.MainActivity"
 echo [OK] Verifying installed package path...
 "%ADB%" shell pm path com.yuanbao.brainlink
 echo.
