@@ -1,0 +1,35 @@
+# A33 / N299：新建仓库只推最终产物，优化过程垃圾零上传
+# 先全忽略，再显式放行白名单
+*
+!/.gitignore
+!/README.md
+!/脑环实时脑波.apk
+!/brainlink.html
+!/zen_art_engine.js
+!/zen_art_section.html
+!/zen_art_style.css
+!/eb_training_module.js
+!/seg_ufo.webp
+!/inject_upgrade.py
+!/qa_upgrade.py
+!/mindmesh_module.js
+!/mindmesh_section.html
+!/mindmesh_style.css
+!/inject_mindmesh.py
+
+# 显式硬挡过程垃圾
+_shots/
+tests/
+*.log
+qa_report.txt
+diag.mjs
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp.bak
+元宝聊天存档_*/
+*.json
+*.dump_*.txt
+*.apk.1
+mindMesh/

@@ -1,0 +1,167 @@
+<!-- ===== 脑能网 MindMesh 功能整合（增量，不改原有模块） ===== -->
+<div class="card mm" id="mmCard">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">脑能网 · MindMesh 检测台</b><span class="tag">功能移植</span>
+  </div>
+  <div class="mm-tabs" id="mmTabs">
+    <button data-mm="test" class="on">检测台</button>
+    <button data-mm="dev">设备状态</button>
+    <button data-mm="rank">排行榜</button>
+    <button data-mm="game">脑波竞技</button>
+    <button data-mm="report">报告存档</button>
+  </div>
+
+  <!-- 1. 检测台 -->
+  <div class="mm-panel on" id="mmPanelTest">
+    <div class="mm-dual">
+      <div class="mm-dial">
+        <div class="cap">放松度 MEDITATION</div>
+        <div class="mm-num med" id="mmMed">--</div>
+        <div class="mm-arc med"><i id="mmMedArc"></i></div>
+      </div>
+      <div class="mm-sep"></div>
+      <div class="mm-dial">
+        <div class="cap">专注度 ATTENTION</div>
+        <div class="mm-num att" id="mmAtt">--</div>
+        <div class="mm-arc att"><i id="mmAttArc"></i></div>
+      </div>
+    </div>
+    <div class="mm-clock" id="mmClock">00:00:00 · 等待开始</div>
+    <div class="mm-wear" id="mmWear">等待脑波数据 · 请确认头环已开机并正确佩戴（前额 Fp1 贴眉心上方无发区）</div>
+    <div class="mm-ctrl">
+      <button class="btn" id="mmStart">开始检测</button>
+      <button class="btn ghost" id="mmPause" disabled>暂停</button>
+      <button class="btn danger" id="mmEnd" disabled>结束并存档</button>
+    </div>
+    <div class="mm-win" id="mmWin">
+      <span>统计窗</span>
+      <button data-win="5" class="on">5s</button>
+      <button data-win="10">10s</button>
+      <button data-win="30">30s</button>
+      <button data-win="0">全程</button>
+    </div>
+    <canvas class="mm-trend" id="mmTrend" width="480" height="140"></canvas>
+    <div class="mm-legend">
+      <span><i style="background:#4fc3ff"></i>放松度趋势</span>
+      <span><i style="background:#ff9f43"></i>专注度趋势</span>
+      <span id="mmWindowInfo">窗口 5s</span>
+    </div>
+    <div class="mm-kv2" id="mmLiveKv">
+      <div><div class="k">窗口专注均值</div><div class="x" id="mmWinAtt">--</div></div>
+      <div><div class="k">窗口放松均值</div><div class="x" id="mmWinMed">--</div></div>
+      <div><div class="k">有效数据率</div><div class="x" id="mmValidRate">--</div></div>
+    </div>
+  </div>
+
+  <!-- 2. 设备状态 -->
+  <div class="mm-panel" id="mmPanelDev">
+    <div class="between" style="font-size:12px;margin-bottom:6px">
+      <b>设备状态 · Device Status</b><span id="mmOnline" class="tag">在线 0</span>
+    </div>
+    <div class="mm-kv2">
+      <div><div class="k">通道</div><div class="x" id="mmChan" style="font-size:12px">--</div></div>
+      <div><div class="k">信号质量</div><div class="x" id="mmSig">--</div></div>
+      <div><div class="k">电量</div><div class="x" id="mmBat">--</div></div>
+    </div>
+    <div id="mmSlots"></div>
+    <div class="mm-inp">
+      <input type="text" id="mmSlotName" placeholder="添加课堂学员槽位（姓名）">
+      <button id="mmAddSlot">添加</button>
+    </div>
+    <div class="mm-note">原版 MindMesh 通过 <b>Mesh 网关（USB 串口 / FTDI 驱动）</b>同时采集 20+ 个核心模块；本 APK 走手机<b>蓝牙直连</b>，仅 01 号槽位为真实实时设备，其余槽位用于课堂名单与手动/历史成绩录入，不会伪造在线状态。</div>
+  </div>
+
+  <!-- 3. 排行榜 -->
+  <div class="mm-panel" id="mmPanelRank">
+    <div class="mm-subtabs" id="mmRankTypes">
+      <button data-rt="att" class="on">专注榜</button>
+      <button data-rt="med">放松榜</button>
+      <button data-rt="total">综合榜</button>
+      <button data-rt="var">稳定榜</button>
+    </div>
+    <div class="mm-inp">
+      <input type="text" id="mmStuName" value="当前学员" placeholder="学员姓名">
+      <button id="mmSaveScore">记入成绩</button>
+    </div>
+    <div id="mmRankList"></div>
+    <div class="mm-kv2">
+      <div><div class="k">平均专注</div><div class="x" id="mmRankAttAvg">--</div></div>
+      <div><div class="k">平均放松</div><div class="x" id="mmRankMedAvg">--</div></div>
+      <div><div class="k">参评人数</div><div class="x" id="mmRankCnt">0</div></div>
+    </div>
+    <div class="mm-note">综合榜 = 专注均值 + 放松均值；稳定榜 = 100 − 方差（方差越小越稳定，对应原版 CalculateScoreByVariance）。</div>
+  </div>
+
+  <!-- 4. 脑波竞技 -->
+  <div class="mm-panel" id="mmPanelGame">
+    <div class="mm-subtabs" id="mmGameTabs">
+      <button data-gm="wrestle" class="on">掰手腕</button>
+      <button data-gm="motor">摩托赛</button>
+      <button data-gm="totem">冥想图腾</button>
+    </div>
+    <div id="mmGameWrestle" class="mm-gpanel">
+      <div class="mm-subtabs" id="mmWrestleMetric">
+        <button data-metric="att" class="on">专注对抗</button>
+        <button data-metric="med">放松对抗</button>
+      </div>
+      <div class="mm-vs">
+        <div class="mm-side a"><div class="t">A · 当前脑波</div><div class="v" id="mmWa">--</div><div class="b"><i id="mmWaBar"></i></div></div>
+        <div class="mid">VS</div>
+        <div class="mm-side b"><div class="t" id="mmWbTitle">B · 基准 50</div><div class="v" id="mmWb">50</div><div class="b"><i id="mmWbBar"></i></div></div>
+      </div>
+      <div class="mm-clock" id="mmWrestleState">3 局 2 胜 · A 0 : 0 B · 未开始</div>
+      <div class="mm-ctrl">
+        <button class="btn" id="mmWrestleStart">开始对抗</button>
+        <button class="btn ghost" id="mmWrestleBase">对手基准：50</button>
+      </div>
+      <div class="mm-note">单人直连时 B 方为可切换的自设基准（50 / 60 / 70 / 历史最佳），不伪装第二台设备。</div>
+    </div>
+    <div id="mmGameMotor" class="mm-gpanel" style="display:none">
+      <div class="between" style="font-size:12px"><b>摩托车竞赛 · MotorGame</b><span id="mmMotorTime" class="tag">60 秒</span></div>
+      <div class="mm-prog"><i id="mmMotorBar"></i></div>
+      <div class="mm-legend"><span>专注加速 / 放松稳定，目标 100%</span><span id="mmMotorPct">0%</span></div>
+      <div class="mm-ctrl"><button class="btn" id="mmMotorStart">开始比赛</button></div>
+    </div>
+    <div id="mmGameTotem" class="mm-gpanel" style="display:none">
+      <div class="mm-subtabs" id="mmMedTypes">
+        <button data-mt="0" class="on">呼吸冥想</button>
+        <button data-mt="1">声音冥想</button>
+        <button data-mt="2">身体冥想</button>
+        <button data-mt="3">时空冥想</button>
+      </div>
+      <div class="between" style="font-size:12px"><b>图腾进度</b><span id="mmTotemPct" class="tag">0%</span></div>
+      <div class="mm-prog"><i id="mmTotemBar"></i></div>
+      <div class="between" style="font-size:12px;margin-top:10px"><b>曼陀罗 · 8 频段平衡</b><span id="mmMandalaPct" class="tag">0%</span></div>
+      <div class="mm-prog"><i id="mmMandalaBar"></i></div>
+      <div class="mm-kv2">
+        <div><div class="k">连续入定</div><div class="x" id="mmTotemSec">0s</div></div>
+        <div><div class="k">能量点数</div><div class="x" id="mmEnergyPts">0</div></div>
+        <div><div class="k">当前法门</div><div class="x" id="mmMedName" style="font-size:12px">呼吸</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 报告与存档 -->
+  <div class="mm-panel" id="mmPanelReport">
+    <div class="between" style="margin-bottom:6px">
+      <b style="font-size:12px">本地检测库 · MindMesh.db</b><span id="mmRecCount" class="tag">0 条</span>
+    </div>
+    <div class="mm-kv2">
+      <div><div class="k">平均专注</div><div class="x" id="mmRepAtt">--</div></div>
+      <div><div class="k">平均放松</div><div class="x" id="mmRepMed">--</div></div>
+      <div><div class="k">最佳综合</div><div class="x" id="mmRepBest">--</div></div>
+    </div>
+    <div class="mm-subtabs" id="mmRepTypes">
+      <button data-rp="person" class="on">个人报告</button>
+      <button data-rp="team">团队汇总</button>
+    </div>
+    <div id="mmRepBody" style="font-size:11.5px;color:var(--sub);line-height:1.7">暂无记录。点击「检测台 → 开始检测 → 结束并存档」后生成报告。</div>
+    <div style="max-height:190px;overflow:auto"><table class="mm-tbl" id="mmRecTable"></table></div>
+    <div class="mm-ctrl">
+      <button class="btn ghost" id="mmExportCsv">导出 CSV</button>
+      <button class="btn ghost" id="mmPrintRep">打印报告</button>
+      <button class="btn danger" id="mmClearRec">清空存档</button>
+    </div>
+    <div class="mm-note">存档仅保存在本设备浏览器本地（对应原版 SQLite <code>MindMesh.db</code>），不上传服务器；原版激活码 / 老师账号 / 班级云端同步依赖 Mesh 网关与 <code>mesh.macrotellect.com</code>，本离线 APK 不伪冒登录。</div>
+  </div>
+</div>

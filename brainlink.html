@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1418">
+<title>脑环 · 网页版实时脑波</title>
+<style>
+:root{
+  --bg:#0b1418; --card:#122027; --card2:#162a31; --line:#24414a;
+  --txt:#e8f4f1; --sub:#8fb0ae; --accent:#5fd6b4; --accent2:#7fb8ff;
+  --warn:#ffc46b; --bad:#ff7a7a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 28px);
+  background:radial-gradient(1200px 600px at 50% -10%,#16323a 0%,var(--bg) 60%) fixed}
+.wrap{max-width:520px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 14px}
+h1{font-size:19px;margin:0;letter-spacing:.5px;font-weight:600}
+.ver{font-size:11px;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center}
+.btn{appearance:none;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:600;
+  background:var(--accent);color:#06231b;width:100%;cursor:pointer;transition:.2s}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:9px 13px;font-size:13px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.dot{width:9px;height:9px;border-radius:50%;background:#54707a;flex:none}
+.dot.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dot.err{background:var(--bad)}
+.hint{font-size:12px;color:var(--sub);line-height:1.7;margin:10px 2px 0}
+.hint b{color:var(--txt);font-weight:600}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;position:relative}
+.metric .label{font-size:12px;color:var(--sub);letter-spacing:1px}
+.ring{width:112px;height:112px;margin:6px auto 2px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:34px;font-weight:600;font-variant-numeric:tabular-nums}
+.ring .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:10px;color:var(--sub)}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px}
+.bar .n{width:76px;color:var(--sub);flex:none}
+.bar .track{flex:1;height:9px;background:#0d1c21;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#3f9f8a,var(--accent));transition:width .35s}
+.bar .v{width:62px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums;flex:none}
+canvas{width:100%;height:86px;display:block;background:#0c1a1f;border-radius:10px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kv div{background:var(--card2);border-radius:10px;padding:9px 6px;text-align:center}
+.kv .k{font-size:10px;color:var(--sub)}
+.kv .x{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.zen{margin-top:10px;border-radius:12px;padding:12px;text-align:center;font-size:13px;
+  background:linear-gradient(135deg,#12312c,#102530);border:1px solid var(--line);transition:.6s}
+.zen.deep{background:linear-gradient(135deg,#1d4a3c,#12404a);border-color:var(--accent)}
+.zen .big{font-size:22px;font-weight:600;margin:4px 0}
+.log{font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub);
+  max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:#0b181d;
+  border-radius:10px;padding:10px;margin-top:10px}
+details{margin-top:10px}
+summary{font-size:12px;color:var(--sub);cursor:pointer;padding:6px 0}
+input[type=text]{width:100%;background:#0b181d;border:1px solid var(--line);border-radius:10px;
+  color:var(--txt);padding:10px;font-size:12px;font-family:ui-monospace,monospace;margin-top:8px}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;background:var(--card2);
+  color:var(--sub);border:1px solid var(--line)}
+.err-box{background:#2a1618;border:1px solid #5b2b2f;color:#ffc9c9;border-radius:12px;
+  padding:12px;font-size:12px;line-height:1.7;margin-bottom:12px;display:none}
+.escape{background:#2a2416;border:1px solid #6b5a2b;color:#ffe6b8;border-radius:12px;
+  padding:12px;font-size:12px;line-height:1.7;margin-bottom:12px;display:none}
+.escape b{color:#fff2d4}
+.escape .row{margin-top:10px}
+.addr{font:10px/1.5 ui-monospace,monospace;word-break:break-all;color:#c9b98f;margin-top:8px;opacity:.85}
+.seg{display:flex;gap:6px;background:#0b181d;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;border-radius:9px;padding:9px;background:transparent;color:var(--sub);
+  font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--accent);color:#06231b}
+.seg small{display:block;font-weight:400;font-size:10px;opacity:.8;margin-top:2px}
+.guide{background:linear-gradient(160deg,#132830,#101e24);border-color:#2b5058}
+.guide .step{display:flex;gap:10px;margin:12px 0;font-size:12px;line-height:1.75;color:var(--sub)}
+.guide .step i{width:21px;height:21px;flex:none;border-radius:50%;background:var(--accent);color:#06231b;
+  font-style:normal;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.guide .step b,.gline b{color:var(--txt)}
+.guide code{background:#0b181d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+  font:11px ui-monospace,monospace;color:var(--accent)}
+.gtitle{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--accent);margin:16px 0 8px;
+  padding-top:12px;border-top:1px dashed var(--line)}
+.gline{font-size:11.5px;line-height:1.75;color:var(--sub);margin:7px 0}
+.gline span{display:inline-block;min-width:62px;color:var(--txt);font-weight:600}
+footer{text-align:center;font-size:11px;color:#5d7b80;margin:18px 0 4px;line-height:1.8}
+/* ===== 脑能网 MindMesh 功能整合样式（增量） ===== */
+.mm .mm-tabs{display:flex;gap:4px;background:#0b181d;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:12px;overflow-x:auto}
+.mm .mm-tabs button{flex:1;min-width:58px;border:0;border-radius:8px;padding:8px 6px;background:transparent;color:var(--sub);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.mm .mm-tabs button.on{background:#2378b8;color:#eaf6ff;box-shadow:0 0 12px rgba(35,120,184,.35)}
+.mm-panel{display:none}
+.mm-panel.on{display:block}
+.mm-dual{display:grid;grid-template-columns:1fr 38px 1fr;align-items:center;gap:4px;background:radial-gradient(circle at 50% 45%,#153144,#0a161e 72%);border:1px solid #2b5b78;border-radius:16px;padding:12px 8px;position:relative;overflow:hidden}
+.mm-dial{text-align:center;position:relative}
+.mm-dial .cap{font-size:11px;letter-spacing:1px;color:var(--sub)}
+.mm-dial .mm-num{font-size:42px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.mm-num.med{color:#4fc3ff;text-shadow:0 0 16px rgba(79,195,255,.45)}
+.mm-num.att{color:#ff9f43;text-shadow:0 0 16px rgba(255,159,67,.45)}
+.mm-arc{height:7px;background:#0a161e;border-radius:5px;overflow:hidden;margin:0 6px}
+.mm-arc i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s}
+.mm-arc.med i{background:linear-gradient(90deg,#1e6fa8,#4fc3ff)}
+.mm-arc.att i{background:linear-gradient(90deg,#b85f1c,#ff9f43)}
+.mm-clock{font:600 13px/1.4 ui-monospace,Menlo,monospace;color:#bfe6ff;text-align:center;margin-top:8px;letter-spacing:1px}
+.mm-sep{width:1px;height:76px;background:linear-gradient(180deg,transparent,#3a6e8c,transparent)}
+.mm-wear{font-size:11.5px;line-height:1.6;border-radius:9px;padding:7px 9px;margin-top:10px;background:#0d2029;border:1px solid var(--line);color:var(--sub)}
+.mm-wear.bad{background:#2c1719;border-color:#6a3238;color:#ffc2c2}
+.mm-wear.ok{background:#102c26;border-color:#2c6b57;color:#9ff0d3}
+.mm-ctrl{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.mm-ctrl .btn{flex:1;min-width:72px;padding:10px 8px;font-size:13px}
+.mm-win{display:flex;gap:4px;align-items:center;margin-top:8px}
+.mm-win span{font-size:11px;color:var(--sub);margin-right:4px}
+.mm-win button{flex:1;border:1px solid var(--line);background:#0d1c21;color:var(--sub);border-radius:8px;padding:6px;font-size:11px;cursor:pointer}
+.mm-win button.on{background:#1b4f70;border-color:#3c8fc0;color:#eaf6ff}
+.mm-trend{width:100%;height:140px;display:block;background:#09151c;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.mm-legend{display:flex;gap:14px;font-size:10.5px;color:var(--sub);margin-top:6px}
+.mm-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.mm-subtabs{display:flex;gap:5px;margin:8px 0}
+.mm-subtabs button{flex:1;border:1px solid var(--line);background:#0d1c21;color:var(--sub);border-radius:8px;padding:7px 4px;font-size:11px;cursor:pointer}
+.mm-subtabs button.on{background:#1b4f70;border-color:#3c8fc0;color:#eaf6ff}
+.mm-slot{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;background:#0d1c21;border:1px solid var(--line);margin-top:6px;font-size:11.5px}
+.mm-slot.on{background:linear-gradient(90deg,#123a52,#0d1c21);border-color:#3c8fc0}
+.mm-slot .no{width:26px;font:700 12px ui-monospace,monospace;color:#8fb0ae}
+.mm-slot .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-slot .st{font-size:10.5px;padding:2px 7px;border-radius:20px;background:#1b2b31;color:#7d9a9e}
+.mm-slot.on .st{background:#1d6fa5;color:#eaf6ff}
+.mm-slot .bat{font:10px ui-monospace,monospace;color:var(--sub)}
+.mm-rank{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;background:#0d1c21;border:1px solid var(--line);margin-top:6px;font-size:11.5px}
+.mm-rank.top{background:linear-gradient(90deg,#3b2b16,#0d1c21);border-color:#8a6a2f}
+.mm-rank .no{width:24px;font:700 14px ui-monospace,monospace;color:var(--warn)}
+.mm-rank .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-rank .sc{font:600 12px ui-monospace,monospace;color:var(--accent)}
+.mm-inp{display:flex;gap:6px;margin-top:8px}
+.mm-inp input{flex:1;min-width:0;margin:0;background:#0b181d;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px 9px;font-size:12px}
+.mm-inp button{width:auto;padding:8px 12px;font-size:11.5px;border:0;border-radius:9px;background:#2378b8;color:#eaf6ff;cursor:pointer}
+.mm-vs{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:6px;margin-top:10px}
+.mm-side{background:#0d1c21;border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center}
+.mm-side .t{font-size:11px;color:var(--sub)}
+.mm-side .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.mm-side .b{height:8px;background:#09151c;border-radius:5px;overflow:hidden;margin-top:6px}
+.mm-side .b i{display:block;height:100%;width:0;transition:width .3s}
+.mm-side.a .v{color:#4fc3ff}.mm-side.a .b i{background:#4fc3ff}
+.mm-side.b .v{color:#ff9f43}.mm-side.b .b i{background:#ff9f43}
+.mm-vs .mid{text-align:center;font-size:11px;color:var(--sub);font-weight:700}
+.mm-prog{height:14px;background:#09151c;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}
+.mm-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1e6fa8,#5fd6b4,#ff9f43);transition:width .3s}
+.mm-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:8px}
+.mm-tbl th,.mm-tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;color:var(--sub);white-space:nowrap}
+.mm-tbl th{color:var(--txt);font-weight:600}
+.mm-tbl td b{color:var(--txt)}
+.mm-tbl .op{border:0;background:none;color:var(--accent);cursor:pointer;font-size:11px}
+.mm-kv2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.mm-kv2 div{background:var(--card2);border-radius:9px;padding:8px 4px;text-align:center}
+.mm-kv2 .k{font-size:10px;color:var(--sub)}
+.mm-kv2 .x{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.mm-note{font-size:10.5px;line-height:1.65;color:var(--sub);margin-top:8px;padding:8px 9px;background:#0d1c21;border-left:2px solid #2378b8;border-radius:0 8px 8px 0}
+/* ZenArt v2 + Excellent Brain training styles */
+.za-ver{font-size:10px;color:var(--accent);font-weight:500;margin-left:3px}
+.za-chips{display:flex;flex-wrap:wrap;gap:5px}
+.za-chips button{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--sub);
+  border-radius:9px;padding:7px 10px;font-size:12px;cursor:pointer;flex:1;min-width:54px}
+.za-chips button.on{background:var(--accent);color:#06231b;border-color:var(--accent);font-weight:600}
+.za-chips.sm button{padding:5px 7px;font-size:11px;min-width:38px}
+.za-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.za-field{flex:1;min-width:120px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+.za-field b{color:var(--txt);font-variant-numeric:tabular-nums}
+.za-sel{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;
+  padding:6px 8px;font-size:12px;width:100%;appearance:none}
+.za-field input[type=range]{width:100%;accent-color:var(--accent);height:22px}
+.za-gallery{display:flex;gap:6px;margin-top:9px;align-items:flex-start}
+.eb-hud{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;padding:8px 10px}
+.eb-miniring{position:relative;width:54px;height:66px;text-align:center;flex:none}
+.eb-miniring svg{transform:rotate(-90deg)}
+.eb-miniring .eb-num{position:absolute;top:16px;left:0;right:0;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.eb-miniring .eb-cap{font-size:10px;color:var(--sub);margin-top:-4px}
+.eb-hud-right{flex:1;text-align:right;font-size:11px;color:var(--sub)}
+.eb-games{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.eb-games button{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--sub);
+  border-radius:9px;padding:7px 8px;font-size:11px;cursor:pointer;flex:1;min-width:88px}
+.eb-games button.on{background:#2378b8;color:#eaf6ff;border-color:#3c8fc0;font-weight:600}
+
+/* 电脑端宽屏：占满屏幕并分左右各半双列，手机端仍保持单列 */
+@media (min-width:900px){
+  body{padding:14px 22px 28px}
+  .wrap{max-width:none;width:100%;column-count:2;column-gap:18px;
+        column-rule:1px solid rgba(36,65,74,.55)}
+  .wrap>header,.wrap>footer{column-span:all}
+  .wrap>*{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+  .wrap>.card,.wrap>.zen,.wrap>.metrics{margin-bottom:14px}
+  header{margin:4px 2px 14px}
+  .metrics{grid-template-columns:1fr 1fr}
+}
+@media (min-width:1600px){
+  body{padding:16px 30px 32px}
+  .wrap{column-gap:24px}
+  .wrap>.card{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>脑环 · 实时脑波</h1><span class="ver">BrainLink Pro · 原生 APK</span></header>
+
+<div class="err-box" id="errbox"></div>
+
+<div class="escape" id="escapeBox">
+  <b>🚀 一键脱离预览框架</b><br>
+  Pro / Lite 只是换设备名和服务 UUID，<b>换不了页面运行环境</b>，所以两个模式必然一起失败。先让本页变成独立标签页，蓝牙才可能被允许。
+  <div class="row">
+    <button class="btn sm" id="btnEscape" style="flex:1">在独立标签页打开</button>
+    <button class="btn ghost sm" id="btnSave" style="flex:1">下载本网页文件</button>
+  </div>
+  <div class="addr" id="addrBox"></div>
+  <div class="hint" style="margin-top:8px">下载后的文件请用 <b>https 托管</b>或 <b>http://localhost</b> 打开；直接以 <code>file://</code> 双击打开仍会被 Chrome 拦下 GATT 连接。</div>
+</div>
+
+<div class="card">
+  <div class="seg" id="seg">
+    <button data-mode="pro" class="on">Pro<small>双模 · Nordic UART</small></button>
+    <button data-mode="lite">Lite<small>SPP / ISSC 透传</small></button>
+  </div>
+  <div class="between" style="margin-bottom:12px">
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">未连接</span></div>
+    <span class="tag" id="deviceTag">Pro</span>
+  </div>
+  <button class="btn" id="btnConnect">连接脑环</button>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost sm" id="btnDisconnect" disabled style="flex:1">断开</button>
+    <button class="btn ghost sm" id="btnDemo" style="flex:1">演示模式（模拟数据）</button>
+  </div>
+  <p class="hint" id="hint">Pro 走 <b>蓝牙 BLE（Nordic UART 透传）</b>。用 <b>Android Chrome</b> 打开本页（<b>https 或 localhost</b>），开蓝牙与定位权限，点一下上面的按钮即可。</p>
+  <div class="log" id="nativeHint" style="display:none;margin-top:8px"></div>
+</div>
+
+<div class="card guide" id="guide">
+  <div class="between">
+    <b style="font-size:13px">📖 第一次用 · 连接三步</b>
+    <button class="btn ghost sm" id="btnGuide">收起</button>
+  </div>
+  <div id="guideBody">
+    <div id="modelNote"></div>
+    <div class="step"><i>1</i><div><b>戴好，开机</b><br>按官方佩戴方式让前额 EEG 触点贴眉心上方无发区（Fp1），REF / GND 贴合耳部；开机后指示灯亮。若系统弹配对码，试 <code>0000</code>。</div></div>
+    <div class="step"><i>2</i><div><b>准备手机（最容易漏）</b><br>① 开蓝牙；② 下拉状态栏打开<b>「位置信息」总开关</b>；③ 应用信息 → 权限，把 Chrome 的 <b>「定位」和「附近的设备」都设为允许</b>（只开后者不够！）；④ 先退出官方 BrainLink App——脑环一次只能被一个主机占用。本页必须是 <code>https://</code> 或 <code>http://localhost</code>。</div></div>
+    <div class="step"><i>3</i><div><b>点「连接脑环」</b><br><span id="step3Text"></span></div></div>
+
+    <div class="gtitle">💡 看灯判断连没连上</div>
+    <div class="gline"><span>红蓝交替</span>＝<b>等待配对 / 还没连上</b>（官方说法）。闪得快时红+蓝看起来像紫色，不是第三种状态，别误以为在读脑波。</div>
+    <div class="gline"><span>只有蓝灯闪</span>＝<b>蓝牙已连接成功</b>。这时候网页数值应该开始动。</div>
+    <div class="gline"><span>红灯常亮</span>＝正在充电（充满熄灭）。</div>
+
+    <div class="gtitle">🔐 为什么要这些权限</div>
+    <div class="gline">BLE 扫描会收到附近设备的广播，这些广播能反推你的物理位置，所以 Android 把蓝牙扫描归进位置类权限；Android 12+ 才拆出「附近的设备」。Chrome 的 Web Bluetooth 在安卓上仍要求<b>定位权限 + 系统定位开关</b>同时就绪，网页只是借浏览器之手去扫描。</div>
+
+    <div class="gtitle">怎么操控</div>
+    <div class="gline"><span>🎯 练入定</span>放松度 ≥60 且信号良好 →「禅定反馈」开始计时；连续 5 秒给一声鸟鸣，走神会轻响提醒（先开「提示音」）。</div>
+    <div class="gline"><span>📶 看信号</span>POOR_SIGNAL：<b>0</b> 极佳、<b>&gt;50</b> 调电极、<b>200</b> 没戴好。数值不动先看这里。</div>
+    <div class="gline"><span>🔻 按钮</span><b>断开</b>释放脑环给官方 App；<b>演示模式</b>不连设备看界面（明确标模拟）；<b>HEX 日志</b>看原始字节；调试里可填额外 Service UUID。</div>
+
+    <details>
+      <summary>连不上？看这 5 条</summary>
+      <div class="gline"><b>弹窗里根本看不到 BrainLink_Pro</b>：扫描没起来 → 检查 Chrome「定位」是否允许、系统「位置信息」总开关、蓝牙是否开；再把系统蓝牙里两条配对都清掉重来。</div>
+      <div class="gline"><b>红蓝交替闪 / 像紫色</b>：还没连上。杀掉官方 App 后台 → 系统蓝牙里把两条 BrainLink_Pro 都断开或取消配对 → 回网页重点「连接脑环」。</div>
+      <div class="gline"><b>NetworkError</b>：另一条通道（🎧 SPP）或官方 App 还占着设备 → 全断开再来。</div>
+      <div class="gline"><b>NotFoundError</b>：只是取消了选择，重点一次就好。</div>
+      <div class="gline"><b>蓝灯常闪但没数据</b>：开 HEX 日志。有字节却解析不出包 → 把前几十字节发我；完全没字节 → 可能数据流只在 SPP 上，网页 BLE 直读走不通，需要换桥接方案。</div>
+    </details>
+  </div>
+</div>
+
+<div class="metrics">
+  <div class="metric">
+    <div class="label">专注度 ATTENTION</div>
+    <div class="ring">
+      <svg width="112" height="112" viewBox="0 0 112 112">
+        <circle cx="56" cy="56" r="47" fill="none" stroke="#1d353c" stroke-width="9"/>
+        <circle id="ringAtt" cx="56" cy="56" r="47" fill="none" stroke="#7fb8ff" stroke-width="9"
+          stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/>
+      </svg>
+      <div class="num" id="att">--</div><div class="cap">eSense 0–100</div>
+    </div>
+  </div>
+  <div class="metric">
+    <div class="label">放松度 MEDITATION</div>
+    <div class="ring">
+      <svg width="112" height="112" viewBox="0 0 112 112">
+        <circle cx="56" cy="56" r="47" fill="none" stroke="#1d353c" stroke-width="9"/>
+        <circle id="ringMed" cx="56" cy="56" r="47" fill="none" stroke="#5fd6b4" stroke-width="9"
+          stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/>
+      </svg>
+      <div class="num" id="med">--</div><div class="cap">eSense 0–100</div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="between"><b style="font-size:13px">信号质量</b><span id="sigText" style="font-size:12px;color:var(--sub)">等待数据</span></div>
+  <div class="bar"><span class="n">POOR_SIGNAL</span><div class="track"><div class="fill" id="sigBar" style="background:var(--warn)"></div></div><span class="v" id="sigVal">--</span></div>
+  <div class="kv">
+    <div><div class="k">眨眼强度</div><div class="x" id="blink">--</div></div>
+    <div><div class="k">原始采样 / 秒</div><div class="x" id="rawRate">0</div></div>
+    <div><div class="k">有效数据包 / 秒</div><div class="x" id="pktRate">0</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="between" style="margin-bottom:6px"><b style="font-size:13px">8 频段能量</b><span style="font-size:11px;color:var(--sub)">ASIC_EEG_POWER · 1Hz</span></div>
+  <div id="bands"></div>
+</div>
+
+<div class="card">
+  <div class="between" style="margin-bottom:8px"><b style="font-size:13px">原始脑电 RAW</b><span style="font-size:11px;color:var(--sub)">512 Hz · 最近 1 秒</span></div>
+  <canvas id="wave" width="600" height="172"></canvas>
+</div>
+
+<div class="zen" id="zen">
+  <div style="font-size:11px;color:var(--sub);letter-spacing:1px">禅定反馈</div>
+  <div class="big" id="zenText">等待脑波数据</div>
+  <div style="font-size:12px;color:var(--sub)" id="zenSub">连续入定 0 秒</div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="between" style="margin-bottom:8px"><b style="font-size:13px">基础检测 · BasicDetection</b><span style="font-size:11px;color:var(--sub)" id="bdTime">0 秒</span></div>
+  <div class="kv">
+    <div><div class="k">脑波状态</div><div class="x" id="bdState">--</div></div>
+    <div><div class="k">主导频段</div><div class="x" id="bdBand">--</div></div>
+    <div><div class="k">平均专注</div><div class="x" id="bdAtt">--</div></div>
+    <div><div class="k">平均放松</div><div class="x" id="bdMed">--</div></div>
+  </div>
+</div>
+
+<div class="card" id="zaCard">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">脑波作画 · 禅定花园 <span class="za-ver">v2</span></b>
+    <span id="zaLiveTag" style="font-size:11px;color:var(--warn)">○ 演示预览</span>
+  </div>
+  <div class="za-chips" id="zaModes">
+    <button data-za-mode="phyllotaxis" class="on">叶序</button>
+    <button data-za-mode="tree">花树</button>
+    <button data-za-mode="flow">流场</button>
+    <button data-za-mode="boids">群游</button>
+    <button data-za-mode="mandala">曼陀罗</button>
+  </div>
+  <div class="between" style="font-size:11px;color:var(--sub);margin:7px 0"><span id="zaAlgorithm"></span><span id="zaModeInfo"></span></div>
+  <canvas id="art" width="600" height="420" style="width:100%;height:auto;border-radius:12px;background:#0d1a20;border:1px solid var(--line)"></canvas>
+  <div id="zaStats" style="font-size:11px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums"></div>
+  <div id="zaBands" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:8px"></div>
+  <div class="za-row">
+    <div class="za-field"><span>场景</span><div class="za-chips sm" id="zaScenes">
+      <button data-za-scene="day">昼</button><button data-za-scene="night" class="on">夜</button><button data-za-scene="cosmos">星海</button>
+    </div></div>
+    <div class="za-field"><span>种子</span><select id="zaSeed" class="za-sel">
+      <option value="1">01 莲华</option><option value="2">02 昙花</option><option value="3">03 银杏</option><option value="4">04 青竹</option>
+      <option value="5">05 曼陀罗</option><option value="6">06 蒲公英</option><option value="7">07 星兰</option><option value="8">08 菩提</option>
+    </select></div>
+    <div class="za-field"><span>对称</span><select id="zaSym" class="za-sel">
+      <option value="auto">自动(α/θ)</option><option value="4">4 折</option><option value="6">6 折</option><option value="8">8 折</option><option value="12">12 折</option>
+    </select></div>
+  </div>
+  <div class="za-row">
+    <div class="za-field"><span>生长 <b id="zaSpeedV">1.2×</b></span><input id="zaSpeed" type="range" min="0.4" max="2.5" step="0.1" value="1.2"></div>
+    <div class="za-field"><span>密度 <b id="zaDensityV">1.0×</b></span><input id="zaDensity" type="range" min="0.4" max="2.0" step="0.1" value="1.0"></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn ghost sm" id="btnClearArt" style="flex:1">新画卷</button>
+    <button class="btn sm" id="btnSaveArt" style="flex:1">保存 2x 画作</button>
+  </div>
+  <div id="zaGallery" class="za-gallery"></div>
+  <div class="hint" style="margin-top:6px"><b>算法</b>：Vogel 叶序(NeuroPhyllotaxis)、L-System 生长、Zazen 流场、Khong Khro 色彩群游(β/θ)、谐波曼陀罗；<b>8 种子 / 昼夜星海</b>参照官方 ZenGarden2。未连接时自动演示预览，连接后切换真实脑波；全部本地离线生成。</div>
+</div>
+
+<div class="card" id="ebCard">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">专注训练 · Excellent Brain</b><span style="font-size:11px;color:var(--sub)" id="ebDone">0 次</span>
+  </div>
+  <!-- 统一底部 HUD：双环 + 信号格 + Raw EEG / Brain Waves 切换 -->
+  <div class="eb-hud">
+    <div class="eb-miniring"><svg viewBox="0 0 80 80" width="54" height="54"><circle cx="40" cy="40" r="36" fill="none" stroke="#24414a" stroke-width="6"/><circle id="ebRingAtt" cx="40" cy="40" r="36" fill="none" stroke="#7fb8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="113 226"/></svg><div class="eb-num" id="ebAttNum">--</div><div class="eb-cap">专注</div></div>
+    <div class="eb-miniring"><svg viewBox="0 0 80 80" width="54" height="54"><circle cx="40" cy="40" r="36" fill="none" stroke="#24414a" stroke-width="6"/><circle id="ebRingMed" cx="40" cy="40" r="36" fill="none" stroke="#5fd6b4" stroke-width="6" stroke-linecap="round" stroke-dasharray="113 226"/></svg><div class="eb-num" id="ebMedNum">--</div><div class="eb-cap">放松</div></div>
+    <div class="eb-hud-right">
+      <div id="ebSigBars"></div>
+      <button class="btn ghost sm" id="ebHudToggle" style="margin-top:6px;padding:5px 9px;font-size:11px">Raw EEG</button>
+    </div>
+  </div>
+  <div id="ebBandWrap" style="display:none;margin-top:8px"></div>
+  <div class="kv" style="grid-template-columns:repeat(4,1fr)">
+    <div><div class="k">累计活动</div><div class="x" id="ebDone2">0 次</div></div>
+    <div><div class="k">累计时长</div><div class="x" id="ebMins">0 分</div></div>
+    <div><div class="k">平均星级</div><div class="x" id="ebStars">--</div></div>
+    <div><div class="k">自适应协议</div><div class="x" id="ebLevel" style="font-size:13px">L1 · 阈值 55</div></div>
+  </div>
+  <div id="ebProgress" style="font-size:11px;color:var(--sub);margin-top:8px"></div>
+  <div class="eb-games" id="ebGames">
+    <button data-eb-game="drone" class="on">起飞无人机</button>
+    <button data-eb-game="balloon">气球升空</button>
+    <button data-eb-game="city">城市巡游</button>
+    <button data-eb-game="basket">投篮挑战</button>
+    <button data-eb-game="island">恐龙岛</button>
+    <button data-eb-game="ufo">悬浮飞碟</button>
+  </div>
+  <div class="between" style="margin-top:8px;font-size:12px">
+    <span id="ebGameName" style="font-weight:600">起飞无人机 · Lift the Drone</span>
+    <span style="color:var(--sub);font-variant-numeric:tabular-nums"><b id="ebScore">0</b> · <b id="ebMult">x1</b> · <b id="ebLeft">120s</b></span>
+  </div>
+  <canvas id="ebGame" width="600" height="220" style="width:100%;height:auto;border-radius:10px;margin-top:6px"></canvas>
+  <div id="ebMsg" style="font-size:11px;color:var(--sub);margin-top:6px;min-height:16px"></div>
+  <div class="row" style="margin-top:8px">
+    <select id="ebSel" class="za-sel" style="flex:1">
+      <option value="drone">起飞无人机</option><option value="balloon">气球升空</option>
+      <option value="city">城市巡游</option><option value="basket">投篮挑战</option><option value="island">恐龙岛</option>
+      <option value="ufo">悬浮飞碟</option>
+    </select>
+    <select id="ebDur" class="za-sel" style="width:96px">
+      <option value="30">30 秒</option><option value="60">60 秒</option>
+      <option value="120" selected>2 分钟</option><option value="1200">20 分钟</option>
+    </select>
+  </div>
+  <div class="za-field" id="ebUfoSkinWrap" style="display:none;margin-top:8px"><span>飞碟外观</span>
+    <select id="ebUfoSkin" class="za-sel"><option value="seg">SEG 三明治飞碟（IGV 整机）</option><option value="classic">经典 UFO 简笔</option></select>
+  </div>
+  <button class="btn" id="ebPlay" style="margin-top:8px">开始训练</button>
+  <div id="ebSurvey" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>
+  <div class="hint">依据 Excellent Brain 协议：<b>~20 分钟/节 · 10 活动 · 每周 2 次 · 30 次疗程</b>（10–15 次常见见效）。注意力达标才推进并给 x1–x4 倍率与星级，阈值随表现自适应升降；成绩自动并入 mindMesh 本地报告，不联网、不校验付费License。</div>
+</div>
+
+
+<!-- ===== 脑能网 MindMesh 功能整合（增量，不改原有模块） ===== -->
+<div class="card mm" id="mmCard">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">脑能网 · MindMesh 检测台</b><span class="tag">功能移植</span>
+  </div>
+  <div class="mm-tabs" id="mmTabs">
+    <button data-mm="test" class="on">检测台</button>
+    <button data-mm="dev">设备状态</button>
+    <button data-mm="rank">排行榜</button>
+    <button data-mm="game">脑波竞技</button>
+    <button data-mm="report">报告存档</button>
+  </div>
+
+  <!-- 1. 检测台 -->
+  <div class="mm-panel on" id="mmPanelTest">
+    <div class="mm-dual">
+      <div class="mm-dial">
+        <div class="cap">放松度 MEDITATION</div>
+        <div class="mm-num med" id="mmMed">--</div>
+        <div class="mm-arc med"><i id="mmMedArc"></i></div>
+      </div>
+      <div class="mm-sep"></div>
+      <div class="mm-dial">
+        <div class="cap">专注度 ATTENTION</div>
+        <div class="mm-num att" id="mmAtt">--</div>
+        <div class="mm-arc att"><i id="mmAttArc"></i></div>
+      </div>
+    </div>
+    <div class="mm-clock" id="mmClock">00:00:00 · 等待开始</div>
+    <div class="mm-wear" id="mmWear">等待脑波数据 · 请确认头环已开机并正确佩戴（前额 Fp1 贴眉心上方无发区）</div>
+    <div class="mm-ctrl">
+      <button class="btn" id="mmStart">开始检测</button>
+      <button class="btn ghost" id="mmPause" disabled>暂停</button>
+      <button class="btn danger" id="mmEnd" disabled>结束并存档</button>
+    </div>
+    <div class="mm-win" id="mmWin">
+      <span>统计窗</span>
+      <button data-win="5" class="on">5s</button>
+      <button data-win="10">10s</button>
+      <button data-win="30">30s</button>
+      <button data-win="0">全程</button>
+    </div>
+    <canvas class="mm-trend" id="mmTrend" width="480" height="140"></canvas>
+    <div class="mm-legend">
+      <span><i style="background:#4fc3ff"></i>放松度趋势</span>
+      <span><i style="background:#ff9f43"></i>专注度趋势</span>
+      <span id="mmWindowInfo">窗口 5s</span>
+    </div>
+    <div class="mm-kv2" id="mmLiveKv">
+      <div><div class="k">窗口专注均值</div><div class="x" id="mmWinAtt">--</div></div>
+      <div><div class="k">窗口放松均值</div><div class="x" id="mmWinMed">--</div></div>
+      <div><div class="k">有效数据率</div><div class="x" id="mmValidRate">--</div></div>
+    </div>
+  </div>
+
+  <!-- 2. 设备状态 -->
+  <div class="mm-panel" id="mmPanelDev">
+    <div class="between" style="font-size:12px;margin-bottom:6px">
+      <b>设备状态 · Device Status</b><span id="mmOnline" class="tag">在线 0</span>
+    </div>
+    <div class="mm-kv2">
+      <div><div class="k">通道</div><div class="x" id="mmChan" style="font-size:12px">--</div></div>
+      <div><div class="k">信号质量</div><div class="x" id="mmSig">--</div></div>
+      <div><div class="k">电量</div><div class="x" id="mmBat">--</div></div>
+    </div>
+    <div id="mmSlots"></div>
+    <div class="mm-inp">
+      <input type="text" id="mmSlotName" placeholder="添加课堂学员槽位（姓名）">
+      <button id="mmAddSlot">添加</button>
+    </div>
+    <div class="mm-note">原版 MindMesh 通过 <b>Mesh 网关（USB 串口 / FTDI 驱动）</b>同时采集 20+ 个核心模块；本 APK 走手机<b>蓝牙直连</b>，仅 01 号槽位为真实实时设备，其余槽位用于课堂名单与手动/历史成绩录入，不会伪造在线状态。</div>
+  </div>
+
+  <!-- 3. 排行榜 -->
+  <div class="mm-panel" id="mmPanelRank">
+    <div class="mm-subtabs" id="mmRankTypes">
+      <button data-rt="att" class="on">专注榜</button>
+      <button data-rt="med">放松榜</button>
+      <button data-rt="total">综合榜</button>
+      <button data-rt="var">稳定榜</button>
+    </div>
+    <div class="mm-inp">
+      <input type="text" id="mmStuName" value="当前学员" placeholder="学员姓名">
+      <button id="mmSaveScore">记入成绩</button>
+    </div>
+    <div id="mmRankList"></div>
+    <div class="mm-kv2">
+      <div><div class="k">平均专注</div><div class="x" id="mmRankAttAvg">--</div></div>
+      <div><div class="k">平均放松</div><div class="x" id="mmRankMedAvg">--</div></div>
+      <div><div class="k">参评人数</div><div class="x" id="mmRankCnt">0</div></div>
+    </div>
+    <div class="mm-note">综合榜 = 专注均值 + 放松均值；稳定榜 = 100 − 方差（方差越小越稳定，对应原版 CalculateScoreByVariance）。</div>
+  </div>
+
+  <!-- 4. 脑波竞技 -->
+  <div class="mm-panel" id="mmPanelGame">
+    <div class="mm-subtabs" id="mmGameTabs">
+      <button data-gm="wrestle" class="on">掰手腕</button>
+      <button data-gm="motor">摩托赛</button>
+      <button data-gm="totem">冥想图腾</button>
+    </div>
+    <div id="mmGameWrestle" class="mm-gpanel">
+      <div class="mm-subtabs" id="mmWrestleMetric">
+        <button data-metric="att" class="on">专注对抗</button>
+        <button data-metric="med">放松对抗</button>
+      </div>
+      <div class="mm-vs">
+        <div class="mm-side a"><div class="t">A · 当前脑波</div><div class="v" id="mmWa">--</div><div class="b"><i id="mmWaBar"></i></div></div>
+        <div class="mid">VS</div>
+        <div class="mm-side b"><div class="t" id="mmWbTitle">B · 基准 50</div><div class="v" id="mmWb">50</div><div class="b"><i id="mmWbBar"></i></div></div>
+      </div>
+      <div class="mm-clock" id="mmWrestleState">3 局 2 胜 · A 0 : 0 B · 未开始</div>
+      <div class="mm-ctrl">
+        <button class="btn" id="mmWrestleStart">开始对抗</button>
+        <button class="btn ghost" id="mmWrestleBase">对手基准：50</button>
+      </div>
+      <div class="mm-note">单人直连时 B 方为可切换的自设基准（50 / 60 / 70 / 历史最佳），不伪装第二台设备。</div>
+    </div>
+    <div id="mmGameMotor" class="mm-gpanel" style="display:none">
+      <div class="between" style="font-size:12px"><b>摩托车竞赛 · MotorGame</b><span id="mmMotorTime" class="tag">60 秒</span></div>
+      <div class="mm-prog"><i id="mmMotorBar"></i></div>
+      <div class="mm-legend"><span>专注加速 / 放松稳定，目标 100%</span><span id="mmMotorPct">0%</span></div>
+      <div class="mm-ctrl"><button class="btn" id="mmMotorStart">开始比赛</button></div>
+    </div>
+    <div id="mmGameTotem" class="mm-gpanel" style="display:none">
+      <div class="mm-subtabs" id="mmMedTypes">
+        <button data-mt="0" class="on">呼吸冥想</button>
+        <button data-mt="1">声音冥想</button>
+        <button data-mt="2">身体冥想</button>
+        <button data-mt="3">时空冥想</button>
+      </div>
+      <div class="between" style="font-size:12px"><b>图腾进度</b><span id="mmTotemPct" class="tag">0%</span></div>
+      <div class="mm-prog"><i id="mmTotemBar"></i></div>
+      <div class="between" style="font-size:12px;margin-top:10px"><b>曼陀罗 · 8 频段平衡</b><span id="mmMandalaPct" class="tag">0%</span></div>
+      <div class="mm-prog"><i id="mmMandalaBar"></i></div>
+      <div class="mm-kv2">
+        <div><div class="k">连续入定</div><div class="x" id="mmTotemSec">0s</div></div>
+        <div><div class="k">能量点数</div><div class="x" id="mmEnergyPts">0</div></div>
+        <div><div class="k">当前法门</div><div class="x" id="mmMedName" style="font-size:12px">呼吸</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 报告与存档 -->
+  <div class="mm-panel" id="mmPanelReport">
+    <div class="between" style="margin-bottom:6px">
+      <b style="font-size:12px">本地检测库 · MindMesh.db</b><span id="mmRecCount" class="tag">0 条</span>
+    </div>
+    <div class="mm-kv2">
+      <div><div class="k">平均专注</div><div class="x" id="mmRepAtt">--</div></div>
+      <div><div class="k">平均放松</div><div class="x" id="mmRepMed">--</div></div>
+      <div><div class="k">最佳综合</div><div class="x" id="mmRepBest">--</div></div>
+    </div>
+    <div class="mm-subtabs" id="mmRepTypes">
+      <button data-rp="person" class="on">个人报告</button>
+      <button data-rp="team">团队汇总</button>
+    </div>
+    <div id="mmRepBody" style="font-size:11.5px;color:var(--sub);line-height:1.7">暂无记录。点击「检测台 → 开始检测 → 结束并存档」后生成报告。</div>
+    <div style="max-height:190px;overflow:auto"><table class="mm-tbl" id="mmRecTable"></table></div>
+    <div class="mm-ctrl">
+      <button class="btn ghost" id="mmExportCsv">导出 CSV</button>
+      <button class="btn ghost" id="mmPrintRep">打印报告</button>
+      <button class="btn danger" id="mmClearRec">清空存档</button>
+    </div>
+    <div class="mm-note">存档仅保存在本设备浏览器本地（对应原版 SQLite <code>MindMesh.db</code>），不上传服务器；原版激活码 / 老师账号 / 班级云端同步依赖 Mesh 网关与 <code>mesh.macrotellect.com</code>，本离线 APK 不伪冒登录。</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <details>
+    <summary>调试 / 协议适配（点开）</summary>
+    <p class="hint" style="margin-top:8px">默认自动枚举所有可访问的 BLE 服务并订阅 notify/indicate 特征。若日志出现 <b>Blocked service</b> 或收不到数据，把 128 位 UUID 填进下面再重连。</p>
+    <input type="text" id="extraUuid" placeholder="额外 Service UUID，如 49535343-FE7D-4AE5-8FA9-9FAFD205E455">
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost sm" id="btnHex" style="flex:1">HEX 日志：关</button>
+      <button class="btn ghost sm" id="btnAudio" style="flex:1">提示音：关</button>
+    </div>
+    <div class="log" id="log">— 日志 —</div>
+  </details>
+</div>
+
+<footer>个人用途的网页版数据读取原型 · 非官方应用<br>不上传任何数据，全部在本机浏览器内处理</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ===== 原生 APK 桥接：字节流由 Java 侧读蓝牙后推给网页 ===== */
+const NATIVE = !!window.BrainLinkNative;
+window.onNativeB64 = function(b64){
+  try{ const s=atob(b64); const a=new Uint8Array(s.length);
+       for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i);
+       onBytes(a); }catch(e){}
+};
+window.onNativeStatus = function(st,msg){
+  try{ setStatus(st, /已连接/.test(st)?'on':(/失败|被拒|断开|无数据|未开/.test(st)?'err':''));
+       if(/SPP/.test(msg||'')) $('deviceTag').textContent='SPP';
+       else if(/GATT|BLE/.test(msg||'')) $('deviceTag').textContent='BLE';
+       else if(/失败/.test(st)) $('deviceTag').textContent='检查日志';
+       if(msg) log('[原生] '+msg); }catch(e){}
+};
+window.onNativeLog = function(m){ try{ log('[原生] '+m); }catch(e){} };
+window.onNativeReady = function(ok){
+  try{ if(ok) log('[原生] 蓝牙权限就绪，可点「连接脑环」');
+       else log('[原生] 权限未齐，请在弹窗中允许'); }catch(e){}
+};
+const $ = id => document.getElementById(id);
+const C = 2 * Math.PI * 47;
+const BANDS = ['Delta 1-3','Theta 4-7','Low Alpha','High Alpha','Low Beta','High Beta','Low Gamma','Mid Gamma'];
+let device=null, server=null, notifChars=[], parser=null, demoTimer=null;
+let hexMode=false, audioOn=false, audioCtx=null;
+let pktCount=0, rawCount=0, lastRate=Date.now();
+let calmStart=0, calmTotal=0, lastBird=0, lastAlert=0;
+const waveBuf = new Int16Array(600); let waveIdx=0, waveFilled=0;
+
+/* ---------- UI ---------- */
+const bandEls = BANDS.map(n=>{
+  const d=document.createElement('div'); d.className='bar';
+  d.innerHTML='<span class="n">'+n+'</span><div class="track"><div class="fill"></div></div><span class="v">--</span>';
+  $('bands').appendChild(d);
+  return {fill:d.querySelector('.fill'), val:d.querySelector('.v')};
+});
+let nativeLines=[];
+function log(s){
+  const el=$('log'); const t=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  el.textContent = '['+t+'] '+s+'\n'+el.textContent.slice(0,4000);
+  if(NATIVE){ nativeLines.unshift('['+t+'] '+s); nativeLines=nativeLines.slice(0,4);
+    const nh=$('nativeHint'); if(nh){ nh.style.display='block'; nh.textContent=nativeLines.join('\n'); } }
+}
+function setStatus(txt, kind){
+  $('statusText').textContent=txt;
+  $('dot').className='dot'+(kind?' '+kind:'');
+}
+function err(msg){ $('errbox').style.display='block'; $('errbox').innerHTML=msg; }
+function clearErr(){ $('errbox').style.display='none'; }
+function ring(id,v){
+  const ok = typeof v==='number';
+  $(id).style.strokeDashoffset = C - C*(ok?v:0)/100;
+  return ok ? v : '--';
+}
+function sigLabel(v){
+  if(v==null) return ['等待数据','var(--sub)'];
+  if(v===0) return ['极佳 · 电极贴合','var(--accent)'];
+  if(v<=25) return ['良好','var(--accent)'];
+  if(v<=50) return ['一般，调整额前电极','var(--warn)'];
+  if(v<=100) return ['较差','var(--warn)'];
+  if(v===200) return ['未佩戴 / 信号丢失','var(--bad)'];
+  return ['信号弱','var(--warn)'];
+}
+function render(){
+  const d = state;
+  $('att').textContent = ring('ringAtt', d.attention);
+  $('med').textContent = ring('ringMed', d.meditation);
+  if(d.signal!=null){
+    $('sigVal').textContent=d.signal; $('sigBar').style.width=Math.min(100,d.signal/2)+'%';
+    const [txt,col]=sigLabel(d.signal); $('sigText').textContent=txt; $('sigText').style.color=col;
+  }
+  if(d.blink!=null){ $('blink').textContent=d.blink; }
+  if(d.bands){
+    let max=1; d.bands.forEach(v=>{if(v>max)max=v;});
+    const den=Math.log10(max+1)||1;
+    d.bands.forEach((v,i)=>{
+      bandEls[i].fill.style.width=(Math.log10(v+1)/den*100).toFixed(1)+'%';
+      bandEls[i].val.textContent=v>99999?(v/1000).toFixed(0)+'k':v;
+    });
+  }
+  // 禅定反馈
+  const deep = d.meditation!=null && d.meditation>=60 && d.signal!=null && d.signal<=50;
+  $('zen').className='zen'+(deep?' deep':'');
+  if(d.meditation==null){ $('zenText').textContent='等待脑波数据'; }
+  else if(d.signal!=null && d.signal>=100){ $('zenText').textContent='先调整电极贴合'; }
+  else if(deep){ $('zenText').textContent='入定 · 保持'; }
+  else if(d.attention!=null && d.attention>=75){ $('zenText').textContent='专注中，可放松一点'; }
+  else { $('zenText').textContent='觉察觉察，回到呼吸'; }
+  $('zenSub').textContent='连续入定 '+calmTotal.toFixed(0)+' 秒 · 累计鸟鸣 '+$('zenSub').dataset.b;
+  updateBD();
+  if(typeof mmRender==='function') mmRender();
+}
+$('zenSub').dataset.b='0'; let birdCount=0;
+function tickZen(){
+  const deep = state.meditation!=null && state.meditation>=60 && state.signal!=null && state.signal<=50;
+  const now=Date.now();
+  if(deep){ if(!calmStart)calmStart=now; calmTotal=(now-calmStart)/1000;
+    if(calmTotal>5 && now-lastBird>6000){ lastBird=now; birdCount++; $('zenSub').dataset.b=birdCount; chirp(); }
+  } else { calmStart=0; calmTotal=0;
+    if(state.attention!=null && state.attention>=80 && now-lastAlert>9000){ lastAlert=now; softDing(); }
+  }
+  $('zenSub').textContent='连续入定 '+calmTotal.toFixed(0)+' 秒 · 累计鸟鸣 '+birdCount;
+}
+setInterval(tickZen,500);
+
+/* ---------- 基础检测 + 脑波作画（整合官方 BasicDetection / ZenGarden2） ---------- */
+const bd={attS:0,attN:0,medS:0,medN:0,start:0,petal:0};
+/* legacy paintArt retired: replaced by ZenArt v2 engine */
+function updateBD(){
+  if(!bd.start && (state.attention!=null||state.meditation!=null)) bd.start=Date.now();
+  if(state.attention!=null){ bd.attS+=state.attention; bd.attN++; }
+  if(state.meditation!=null){ bd.medS+=state.meditation; bd.medN++; }
+  $('bdTime').textContent=bd.start?Math.round((Date.now()-bd.start)/1000)+' 秒':'0 秒';
+  $('bdAtt').textContent=bd.attN?Math.round(bd.attS/bd.attN):'--';
+  $('bdMed').textContent=bd.medN?Math.round(bd.medS/bd.medN):'--';
+  let st='--';
+  if(state.signal!=null && state.signal>=100) st='电极接触差';
+  else if(state.attention!=null && state.meditation!=null){
+    if(state.attention>=65 && state.meditation>=65) st='专注且放松';
+    else if(state.attention>=65) st='高专注';
+    else if(state.meditation>=65) st='深放松';
+    else st='平衡待定';
+  }
+  $('bdState').textContent=st;
+  if(state.bands){ let mi=0; for(let i=1;i<8;i++) if(state.bands[i]>state.bands[mi]) mi=i; $('bdBand').textContent=BANDS[mi].split(' ')[0]; }
+  else $('bdBand').textContent='--';
+  if(typeof zaOnData==='function') zaOnData();
+}
+/* btnSaveArt bound in zaInit() */
+
+/* ---------- 声音反馈（Web Audio 合成，无外部资源） ---------- */
+function ac(){ if(!audioOn)return null; if(!audioCtx){ try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} }
+  if(audioCtx.state==='suspended')audioCtx.resume(); return audioCtx; }
+function chirp(){
+  const c=ac(); if(!c)return; const t=c.currentTime;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(1400,t); o.frequency.exponentialRampToValueAtTime(2300,t+.09);
+  o.frequency.exponentialRampToValueAtTime(1750,t+.20);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.055,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+.3);
+}
+function softDing(){
+  const c=ac(); if(!c)return; const t=c.currentTime;
+  const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=660;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.035,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+.55);
+}
+
+/* ---------- ThinkGear 串口流解析器 ---------- */
+const state={signal:null,attention:null,meditation:null,blink:null,bands:null,raw:0};
+function Parser(){
+  let buf=[];
+  return {
+    push(bytes){
+      for(const b of bytes) buf.push(b);
+      if(buf.length>4096) buf=buf.slice(-2048);
+      let guard=0;
+      while(buf.length>=4 && guard++<400){
+        // 找同步头 AA AA
+        let i=-1;
+        for(let k=0;k<buf.length-1;k++){ if(buf[k]===0xAA && buf[k+1]===0xAA){ i=k; break; } }
+        if(i<0){ buf=buf.slice(-1); return; }
+        if(i>0) buf=buf.slice(i);
+        if(buf.length<3) return;
+        const len=buf[2];
+        if(len>169){ buf.shift(); buf.shift(); continue; }
+        if(buf.length < 3+len+1) return;
+        const payload=buf.slice(3,3+len), chk=buf[3+len];
+        buf=buf.slice(3+len+1);
+        let sum=0; for(const p of payload) sum=(sum+p)&0xFF;
+        if(((~sum)&0xFF)!==chk){ log('校验失败 len='+len); continue; }
+        pktCount++; parsePayload(payload);
+      }
+    }
+  };
+}
+function parsePayload(p){
+  let i=0;
+  while(i<p.length){
+    const code=p[i++];
+    if(code<0x80){
+      if(i>=p.length)break; const v=p[i++];
+      switch(code){
+        case 0x02: state.signal=v; break;
+        case 0x04: state.attention=v; break;
+        case 0x05: state.meditation=v; break;
+        case 0x16: state.blink=v; break;
+      }
+    }else{
+      if(i>=p.length)break; const n=p[i++];
+      if(i+n>p.length)break;
+      const d=p.slice(i,i+n); i+=n;
+      switch(code){
+        case 0x80: if(n>=2){ let r=(d[0]<<8)|d[1]; if(r&0x8000)r-=65536; state.raw=r;
+            waveBuf[waveIdx]=r; waveIdx=(waveIdx+1)%waveBuf.length; waveFilled=Math.min(waveFilled+1,waveBuf.length); rawCount++; } break;
+        case 0x83: if(n>=24){ const b=[]; for(let k=0;k<8;k++) b.push((d[k*3]<<16)|(d[k*3+1]<<8)|d[k*3+2]); state.bands=b; } break;
+        case 0xD0: log('头戴已连接'); break;
+        case 0xD1: log('未找到头戴'); break;
+        case 0xD2: log('头戴断开'); break;
+        case 0xD4: log('待机/扫描'); break;
+      }
+    }
+  }
+  render();
+}
+function onBytes(u8){
+  if(hexMode && u8.length) log('HEX '+Array.from(u8).map(x=>x.toString(16).padStart(2,'0')).join(' '));
+  if(parser) parser.push(u8);
+}
+
+/* ---------- 波形 ---------- */
+const cv=$('wave'), cx=cv.getContext('2d');
+function drawWave(){
+  const w=cv.width,h=cv.height; cx.clearRect(0,0,w,h);
+  cx.strokeStyle='#1c3840'; cx.lineWidth=1; cx.beginPath(); cx.moveTo(0,h/2); cx.lineTo(w,h/2); cx.stroke();
+  if(waveFilled<2)return;
+  let amp=1; for(let k=0;k<waveFilled;k++){ const v=Math.abs(waveBuf[k]); if(v>amp)amp=v; }
+  amp=Math.max(amp,64);
+  cx.strokeStyle='#5fd6b4'; cx.lineWidth=1.4; cx.beginPath();
+  const start=(waveIdx-waveFilled+waveBuf.length)%waveBuf.length;
+  for(let k=0;k<waveFilled;k++){
+    const x=k/(waveBuf.length-1)*w, y=h/2-(waveBuf[(start+k)%waveBuf.length]/amp)*(h/2-8);
+    k?cx.lineTo(x,y):cx.moveTo(x,y);
+  }
+  cx.stroke();
+}
+setInterval(()=>{ drawWave();
+  if(typeof mmTick==='function') mmTick();
+  const now=Date.now(), dt=(now-lastRate)/1000;
+  if(dt>=1){ $('rawRate').textContent=Math.round(rawCount/dt); $('pktRate').textContent=Math.round(pktCount/dt);
+    rawCount=0;pktCount=0;lastRate=now; }
+},80);
+
+/* ---------- Web Bluetooth ---------- */
+// Nordic UART 透传（Pro 的 BLE 数据通道）
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+// 常见透传 / 标准服务。注意 0x1800 / 0x1801 属于 Web Bluetooth 黑名单，不能放进 optionalServices
+const COMMON = [
+  0x180a,0x180f,
+  '0000ffe0-0000-1000-8000-00805f9b34fb',
+  '0000fff0-0000-1000-8000-00805f9b34fb',
+  '0000ffb0-0000-1000-8000-00805f9b34fb',
+  'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+  '0000fee0-0000-1000-8000-00805f9b34fb',
+  '0000fee9-0000-1000-8000-00805f9b34fb',
+  // 官方 BasicDetection / ZenGarden2 白名单中的透传服务 UUID
+  '0000c800-0000-1000-8000-00805f9b34fb',
+  'f000ffc0-0451-4000-b000-000000000000'
+];
+const ISSC = '49535343-fe7d-4ae5-8fa9-9fafd205e455';   // iSSC 透传，Lite/早期固件常见
+const OFFICIAL_NAMES = ['BrainLink_Pro','BrainLink_Lite','BrainLink','BrainLink_Lite_P','Brainlink_Lite','ROYWOS'];
+const MODES = {
+  pro:  { name:'Pro',  devName:'BrainLink_Pro',  services:[NUS_SERVICE, ...COMMON, ISSC], fast:{svc:NUS_SERVICE, ch:NUS_TX} },
+  lite: { name:'Lite', devName:'BrainLink_Lite', services:[ISSC, ...COMMON, NUS_SERVICE], fast:null }
+};
+let mode = 'pro';
+function opts(){
+  const extra=$('extraUuid').value.trim();
+  const s=MODES[mode].services.slice(); if(extra) s.push(extra.toLowerCase());
+  return {acceptAllDevices:true, optionalServices:s};
+}
+async function connect(){
+  clearErr();
+  if(NATIVE){ stopDemo(); $('deviceTag').textContent='原生 '+mode.toUpperCase();
+    setStatus('正在连接…',''); log('调用原生蓝牙桥 connect('+mode+') · SPP(Insecure)+BLE 双通道');
+    try{ BrainLinkNative.connect(mode); }catch(e){ err('原生桥调用失败：'+e); }
+    return; }
+  if(!navigator.bluetooth){ err('当前浏览器没有 Web Bluetooth。<br>请用 <b>Android 上的 Chrome / Edge</b>，或 iOS 上装 <b>Bluefy / WebBLE</b> 这类支持 Web Bluetooth 的第三方浏览器再打开本页。'); return; }
+  if(!window.isSecureContext){ err('页面不是安全上下文。<br>Web Bluetooth 只接受 <b>https://</b> 或 <b>http://localhost</b>；直接以 file:// 打开、或用局域网 IP 的 http 打开都不行。'); return; }
+  stopDemo();
+  try{
+    setStatus('正在选择设备…',''); log('模式='+mode+' · 找 '+MODES[mode].devName+' · requestDevice…');
+    device = await navigator.bluetooth.requestDevice(opts());
+    $('deviceTag').textContent = device.name || 'BLE 设备';
+    device.addEventListener('gattserverdisconnected', onDisconnected);
+    setStatus('连接 GATT…','');
+    server = await device.gatt.connect();
+    log('GATT 已连接');
+    parser = Parser(); notifChars=[];
+    const subscribed = new Set();
+    function listen(ch){
+      ch.addEventListener('characteristicvaluechanged', e=>onBytes(new Uint8Array(e.target.value.buffer)));
+      notifChars.push(ch); subscribed.add(ch.uuid);
+      log('  ✔ 已订阅 '+ch.uuid);
+    }
+    // 按型号尝试已知快速通道；Lite 无确定特征 UUID，直接全枚举
+    const fast = MODES[mode].fast;
+    if(fast){
+      try{
+        const s = await server.getPrimaryService(fast.svc);
+        const ch = await s.getCharacteristic(fast.ch);
+        await ch.startNotifications(); listen(ch);
+        log(mode+' 快速通道命中 ✔');
+      }catch(e){ log(mode+' 快速通道未命中（'+e.name+'），改用全枚举'); }
+    }else{ log('Lite：无预设特征，全枚举找 notify（已把 '+ISSC.slice(0,8)+' 列入 optionalServices）'); }
+    // 全枚举兜底，跳过已订阅特征
+    const services = await server.getPrimaryServices();
+    log('可见服务 '+services.length+' 个');
+    for(const s of services){
+      let chars=[];
+      try{ chars = await s.getCharacteristics(); }catch(e){ log('读取特征失败 '+s.uuid); continue; }
+      for(const ch of chars){
+        const p=ch.properties;
+        log('  '+s.uuid.slice(0,8)+' / '+ch.uuid.slice(0,8)+' ['+Object.keys(p).filter(k=>p[k]).join(',')+']');
+        if((p.notify || p.indicate) && !subscribed.has(ch.uuid)){
+          try{ await ch.startNotifications(); listen(ch); }
+          catch(e){ log('  订阅失败 '+e); }
+        }
+      }
+    }
+    if(!notifChars.length){
+      err('连上了，但没找到可订阅的 notify 特征。<br>多半是服务被浏览器隐藏：用 nRF Connect 看一眼 Service UUID，填进「调试」里的输入框再重连。');
+      setStatus('无数据流','err'); return;
+    }
+    setStatus('已连接 · 等待脑波','on');
+    $('btnConnect').disabled=true; $('btnDisconnect').disabled=false;
+    log('开始接收字节流，等待 AA AA 同步头…');
+    setTimeout(()=>{ if(pktCount===0 && !demoTimer) log('仍未解析到有效包：开 HEX 日志看有无字节；若有字节但不是 AA AA 开头，说明固件帧格式不同，按字节适配即可'); },6000);
+  }catch(e){
+    log('连接异常 '+e.name+': '+e.message);
+    if(e.name==='NotFoundError'){ setStatus('已取消选择',''); }
+    else if(e.name==='SecurityError'){
+      const m=(e.message||'').toLowerCase();
+      let why;
+      if(window.self!==window.top || /policy|not allowed|permission.*block|blocked/.test(m)){
+        why='<b>页面被嵌在预览框架里，蓝牙权限被浏览器策略挡住了</b>（改系统权限也没用）。<br>点 Chrome 右上角 ⋮ →「在浏览器中打开 / 打开链接」，或把本文件放到 https 托管后用 Chrome 直接访问，让它成为独立标签页。';
+        setStatus('预览框架内被禁','err');
+      }else if(/gesture|activation/.test(m)){
+        why='缺少「用户手势」：必须由你亲手点一次按钮触发，刷新页面后重点「连接脑环」。';
+        setStatus('权限被拒','err');
+      }else if(/blacklist|blocklist|uuid|service/.test(m)){
+        why='请求的服务 UUID 被浏览器列入黑名单。打开调试面板清空「额外 Service UUID」再试。';
+        setStatus('权限被拒','err');
+      }else{
+        why='Android 的扫描权限没就绪：请确认 ① Chrome「定位」= 允许 ②「附近的设备」= 允许 ③ 下拉状态栏「位置信息」总开关已开 ④ 系统蓝牙已开。';
+        setStatus('权限被拒','err');
+      }
+      err(why+'<br><span style="opacity:.7;font-size:11px">原始错误：'+e.name+' — '+e.message+'</span>');
+    }
+    else if(e.name==='NetworkError'){ err('GATT 连接失败：脑环可能已被官方 App 占用，或距离过远。<b>先关掉官方 App / 断开系统蓝牙里的设备</b>，再试一次。'); setStatus('连接失败','err'); }
+    else { err('连接失败：'+e.name+' — '+e.message); setStatus('连接失败','err'); }
+  }
+}
+function onDisconnected(){
+  log('GATT 断开'); setStatus('已断开','err');
+  $('btnConnect').disabled=false; $('btnDisconnect').disabled=true;
+  notifChars=[]; server=null;
+}
+async function disconnect(){
+  if(NATIVE){ stopDemo(); try{ BrainLinkNative.disconnect(); }catch(e){}
+    setStatus('已断开','err'); $('btnConnect').disabled=false; $('btnDisconnect').disabled=true; return; }
+  stopDemo();
+  try{ if(device && device.gatt.connected) device.gatt.disconnect(); }catch(e){}
+  onDisconnected();
+}
+
+/* ---------- 演示模式 ---------- */
+let dt=0;
+function stopDemo(){ if(demoTimer){clearInterval(demoTimer); demoTimer=null;} }
+function startDemo(){
+  if(demoTimer){ stopDemo(); $('btnDemo').textContent='演示模式（模拟数据）'; setStatus('演示已停止',''); return; }
+  if(device && device.gatt && device.gatt.connected) disconnect();
+  clearErr(); parser=null; $('deviceTag').textContent='DEMO';
+  $('btnDemo').textContent='停止演示'; setStatus('演示模式（非真实设备）','on');
+  log('⚠ 演示模式：以下数值为本地生成，与脑环无关');
+  demoTimer=setInterval(()=>{
+    dt+=.1;
+    state.signal=0;
+    state.attention=Math.round(50+26*Math.sin(dt/4)+8*Math.sin(dt*.7));
+    state.meditation=Math.round(52+30*Math.sin(dt/7+1)+6*Math.sin(dt*1.3));
+    state.attention=Math.max(0,Math.min(100,state.attention));
+    state.meditation=Math.max(0,Math.min(100,state.meditation));
+    state.blink=Math.random()<.03?Math.round(20+Math.random()*80):state.blink;
+    state.bands=BANDS.map((_,i)=>Math.round(2000+9000*Math.abs(Math.sin(dt/5+i))+Math.random()*600));
+    for(let k=0;k<51;k++){ const r=Math.round(320*Math.sin(dt*22+k*.31)+90*Math.sin(dt*61+k*.8)+(Math.random()-.5)*60);
+      waveBuf[waveIdx]=r; waveIdx=(waveIdx+1)%waveBuf.length; waveFilled=Math.min(waveFilled+1,waveBuf.length); rawCount++; }
+    pktCount+=3; render();
+  },100);
+}
+
+/* ---------- 型号切换 ---------- */
+const NOTES = {
+  pro:`<div class="gline"><span>🔵 Pro 模式</span>核心模块是银白面板 + 蓝色 ∞ 标志那块，<b>可分离换头带</b>；黑头带只是配件，不代表变 Lite。</div>
+       <div class="gline"><span>通道</span>双模蓝牙：🎧 SPP 经典蓝牙（官方 App 传数据，本 APK 已对齐官方 Insecure RFCOMM）+ ✱ BLE（Nordic UART 透传，作兜底）。</div>
+       <div class="gline"><span>灯语</span>红蓝交替＝等待配对（快闪像紫色）；只有蓝灯闪＝连接成功；红灯常亮＝充电中。</div>`,
+  lite:`<div class="gline"><span>🟢 Lite 模式</span>优先按 <b>iSSC 透传</b> + 常见 FFE0/FFF0 服务枚举；弹窗里找 <b>BrainLink_Lite</b>。</div>
+       <div class="gline"><span>⚠ 重要</span>Lite 常见为<b>经典蓝牙 SPP 串口</b>（Linux 下 rfcomm 读出的就是 AA AA 帧），而 Web Bluetooth <b>只能连 BLE，不能连 SPP</b>。若弹窗看不到设备或看不到字节，属协议限制，不是权限问题，需换桥接方案。</div>
+       <div class="gline"><span>灯语</span>同系列口径：红蓝交替＝等待配对、只有蓝灯闪＝已连接、红灯常亮＝充电；以随机手册为准。</div>`
+};
+const STEP3 = {
+  pro:'系统弹窗里选 <b>BrainLink Pro</b>。Pro 会刷出<b>两条同名</b>：🎧 耳机图标＝SPP，✱ 蓝牙图标＝BLE。<b>网页选不带耳机图标的那条</b> → 状态变「已连接 · 等待脑波」，几秒后数值开始跳。',
+  lite:'系统弹窗里选 <b>BrainLink_Lite</b>（或含 Lite 的那条）。若列表里只有 🎧 耳机图标那条，说明它只广播经典蓝牙 SPP，网页 BLE 连不了 → 看上面 ⚠ 提示。'
+};
+function setMode(m){
+  mode=m;
+  if(NATIVE){ try{ BrainLinkNative.setMode(m); }catch(e){} }
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on', b.dataset.mode===m));
+  $('deviceTag').textContent=MODES[m].name;
+  $('modelNote').innerHTML=NOTES[m];
+  $('step3Text').innerHTML=STEP3[m];
+  $('hint').innerHTML=MODES[m].name+' 模式 · 用 <b>Android Chrome</b> 打开本页（<b>https 或 localhost</b>），开蓝牙 + 定位 + 附近的设备权限，点上面按钮。找 <b>'+MODES[m].devName+'</b>。';
+  log('已切换到 '+MODES[m].name+' 模式');
+}
+$('seg').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-mode]'); if(!b)return;
+  if(device && device.gatt && device.gatt.connected){ disconnect(); }
+  setMode(b.dataset.mode); clearErr();
+});
+setMode('pro');
+
+/* ---------- 脱离预览框架 ---------- */
+const IN_FRAME = window.self!==window.top;
+function escapeFrame(){
+  const url=location.href;
+  if(/^https?:\/\//i.test(url)){
+    // 用户手势内打开新标签：新标签是顶层浏览上下文，Permissions-Policy 默认 self 允许 bluetooth
+    const w=window.open(url,'_blank','noopener');
+    if(w){ log('已在新标签页打开 '+url); err('<b>✅ 已请求打开独立标签页</b><br>请切到刚弹出的新标签页，在那里点「连接脑环」；本标签页可以关掉。'); }
+    else{ err('浏览器拦截了新标签页。请允许本站点弹出窗口后重试，或用「下载本网页文件」自行 https 托管。'); }
+  }else{
+    err('<b>本页内容由父页面直接注入（srcdoc / about:srcdoc），没有独立网址可跳出。</b><br>请点「下载本网页文件」保存到手机，再按下面三条路径之一打开：① https 静态托管 ② 手机起 <b>http://localhost</b> 服务 ③ 换支持 Web Bluetooth 的独立浏览器。');
+  }
+}
+function saveFile(){
+  try{
+    const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    const b=new Blob([html],{type:'text/html;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='brainlink_pro_web.html'; document.body.appendChild(a); a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    log('已生成下载：brainlink_pro_web.html');
+  }catch(e){ err('下载被框架沙箱拦住了：请改用「在独立标签页打开」，或到保存附件的入口下载 html 文件。'); }
+}
+$('btnEscape').addEventListener('click',escapeFrame);
+$('btnSave').addEventListener('click',saveFile);
+
+/* ---------- 绑定 ---------- */
+$('btnGuide').addEventListener('click',()=>{
+  const b=$('guideBody'), open=b.style.display!=='none';
+  b.style.display=open?'none':'block'; $('btnGuide').textContent=open?'展开教程':'收起';
+});
+$('btnConnect').addEventListener('click',connect);
+$('btnDisconnect').addEventListener('click',disconnect);
+$('btnDemo').addEventListener('click',startDemo);
+$('btnHex').addEventListener('click',()=>{ hexMode=!hexMode; $('btnHex').textContent='HEX 日志：'+(hexMode?'开':'关'); });
+$('btnAudio').addEventListener('click',()=>{ audioOn=!audioOn; $('btnAudio').textContent='提示音：'+(audioOn?'开':'关'); if(audioOn)ac(); });
+
+if(NATIVE){
+  $('escapeBox').style.display='none';
+  $('deviceTag').textContent='原生 '+MODES.pro.name;
+  $('hint').innerHTML='<b>原生 APK 模式（官方同款 Insecure SPP 优先 / BLE 兜底）</b>：蓝牙由本应用直接读取，不上传任何数据。连不上按顺序排查：① 杀掉官方 BrainLink App 后台 ② 系统蓝牙里把两条 BrainLink_Pro 都「取消配对」 ③ 应用信息→权限允许「附近的设备 / 定位」 ④ 脑环开机戴好、灯红蓝交替。下方「检查日志」会显示原生每一步。';
+  log('✔ 原生桥就绪，Web Bluetooth 未使用');
+}else if(IN_FRAME){
+  $('escapeBox').style.display='block';
+  $('addrBox').textContent='本页地址：'+location.href;
+  $('btnConnect').textContent='① 先脱离预览框架';
+  $('btnConnect').removeEventListener('click',connect);
+  $('btnConnect').addEventListener('click',escapeFrame);
+  $('deviceTag').textContent='框架内';
+  setStatus('预览框架内被禁','err');
+  err('<b>⚠ 页面嵌在预览框架里，蓝牙被 Permissions Policy 挡住</b><br>Web Bluetooth 的 <code>bluetooth</code> 策略默认白名单是 <code>self</code>，跨源 iframe 需要 <code>allow="bluetooth"</code> 才放行；顶层标签页默认允许。切 Pro/Lite 只改 JS 变量，改不了 iframe 策略，所以两个模式都会报同一个 SecurityError。<b>在这里反复改系统权限没有用。</b>');
+}else if(!navigator.bluetooth){
+  err('当前浏览器不支持 Web Bluetooth。<br>Android 请用 <b>Chrome / Edge</b>；iOS Safari 全系不支持，可改用 <b>Bluefy / WebBLE</b> 打开本页。<br>桌面 Chrome / Edge 也可以用。');
+  $('hint').innerHTML='<b>当前环境无法直连蓝牙</b>，但可以先点「演示模式」查看界面效果。';
+}else if(!window.isSecureContext){
+  err('页面不是 HTTPS / localhost，Web Bluetooth 会被禁用。<br>把本文件放到任意 <b>https 静态托管</b>（GitHub Pages、Netlify、Cloudflare Pages 等），或在手机 Termux 里起本地服务后访问 <b>http://localhost:8000</b>。');
+}
+/* ===== 脑能网 MindMesh 功能移植（增量模块，数据来自现有 ThinkGear state） ===== */
+const MM_KEY='brainlink_mindmesh_v1', MM_MED_NAMES=['呼吸','声音','身体','时空'];
+let mmTab='test', mmRankType='att', mmGame='wrestle', mmWMetric='att', mmMedType=0, mmRepType='person';
+let mmWin=5000, mmRecs=[], mmSlots=[], mmRankExtra=[], mmRec=null;
+let mmTrend=[], mmLastSample=0, mmSelectedRec=null;
+const mmW={run:false,a:0,b:0,round:0,scoreA:0,scoreB:0,base:50,lastAt:0};
+const mmMotor={run:false,start:0,prog:0};
+const mmTotem={start:0,cont:0,pts:0,maxCont:0};
+try{
+  const raw=localStorage.getItem(MM_KEY);
+  if(raw){ const o=JSON.parse(raw); mmRecs=o.recs||[]; mmSlots=o.slots||[]; mmRankExtra=o.extra||[]; }
+}catch(e){}
+function mmSave(){ try{ localStorage.setItem(MM_KEY,JSON.stringify({recs:mmRecs,slots:mmSlots,extra:mmRankExtra})); }catch(e){} }
+function mmFmt(ms){ const s=Math.max(0,Math.floor(ms/1000));
+  return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function mmAvg(arr){ return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null; }
+function mmVar(arr){ if(arr.length<2)return 0; const m=mmAvg(arr); return arr.reduce((a,b)=>a+(b-m)*(b-m),0)/arr.length; }
+function mmAnchor(){ return $('mmCard'); }
+
+function mmStartRec(){
+  const now=Date.now();
+  mmRec={start:now,pauseAt:0,pausedMs:0,name:($('mmStuName').value||'当前学员').trim(),
+    attS:0,attN:0,medS:0,medN:0,bandS:[0,0,0,0,0,0,0,0],bandN:0,
+    valid:0,total:0,peakAtt:0,peakMed:0,samples:[]};
+  mmTrend=[]; mmLastSample=0;
+  $('mmStart').disabled=true; $('mmPause').disabled=false; $('mmEnd').disabled=false;
+  $('mmPause').textContent='暂停';
+  log('[MindMesh] 开始检测 · 学员 '+mmRec.name);
+  mmRender();
+}
+function mmPauseRec(){
+  if(!mmRec)return;
+  if(mmRec.pauseAt){ mmRec.pausedMs+=Date.now()-mmRec.pauseAt; mmRec.pauseAt=0; $('mmPause').textContent='暂停'; log('[MindMesh] 继续检测'); }
+  else{ mmRec.pauseAt=Date.now(); $('mmPause').textContent='继续'; log('[MindMesh] 已暂停'); }
+}
+function mmEndRec(){
+  if(!mmRec)return;
+  const r=mmRec, end=Date.now();
+  const dur=end-r.start-r.pausedMs-(r.pauseAt?end-r.pauseAt:0);
+  const attAvg=r.attN?r.attS/r.attN:null, medAvg=r.medN?r.medS/r.medN:null;
+  if(r.total>=3 && (attAvg!=null||medAvg!=null)){
+    const rec={id:end,name:r.name,time:new Date(end).toISOString(),dur:Math.round(dur/1000),
+      att:attAvg==null?null:Math.round(attAvg),med:medAvg==null?null:Math.round(medAvg),
+      peakAtt:r.peakAtt,peakMed:r.peakMed,valid:r.valid,total:r.total,
+      rate:Math.round(r.valid/r.total*100),bands:r.bandN?r.bandS.map(v=>Math.round(v/r.bandN)):null,
+      attVar:Math.round(mmVar(r.samples.map(s=>s.att))*10)/10,
+      medVar:Math.round(mmVar(r.samples.map(s=>s.med))*10)/10};
+    mmRecs.unshift(rec); mmRecs=mmRecs.slice(0,300); mmSelectedRec=rec.id; mmSave();
+    log('[MindMesh] 检测结束并存档：专注 '+rec.att+' / 放松 '+rec.med+' · 有效率 '+rec.rate+'%');
+  }else{ log('[MindMesh] 有效数据不足，未存档'); }
+  mmRec=null; $('mmStart').disabled=false; $('mmPause').disabled=true; $('mmEnd').disabled=true;
+  mmRender(); mmRenderRank(); mmRenderReport();
+}
+function mmWindow(){
+  const arr=mmTrend, now=Date.now();
+  return mmWin?arr.filter(s=>now-s.t<=mmWin):arr;
+}
+function mmDrawTrend(){
+  const cv=$('mmTrend'), g=cv.getContext('2d'), w=cv.width, h=cv.height;
+  g.clearRect(0,0,w,h);
+  g.strokeStyle='#1b3540'; g.lineWidth=1;
+  for(let i=1;i<4;i++){ const y=h*i/4; g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+  g.fillStyle='#5b7c82'; g.font='10px ui-monospace,monospace'; g.fillText('100',4,12); g.fillText('0',4,h-5);
+  const arr=mmTrend.slice(-120); if(arr.length<2)return;
+  const step=w/119;
+  function line(key,color){
+    g.strokeStyle=color; g.lineWidth=2; g.beginPath();
+    arr.forEach((s,i)=>{ const x=w-arr.length*step+i*step+step, y=h-8-(s[key]/100)*(h-20);
+      i?g.lineTo(x,y):g.moveTo(x,y); });
+    g.stroke();
+  }
+  line('med','#4fc3ff'); line('att','#ff9f43');
+}
+function mmRender(){
+  const d=state;
+  $('mmMed').textContent=d.meditation==null?'--':Math.round(d.meditation);
+  $('mmAtt').textContent=d.attention==null?'--':Math.round(d.attention);
+  $('mmMedArc').style.width=(d.meditation==null?0:d.meditation)+'%';
+  $('mmAttArc').style.width=(d.attention==null?0:d.attention)+'%';
+  const w=mmWindow(), wa=mmAvg(w.map(s=>s.att).filter(v=>v!=null)), wm=mmAvg(w.map(s=>s.med).filter(v=>v!=null));
+  $('mmWinAtt').textContent=wa==null?'--':Math.round(wa);
+  $('mmWinMed').textContent=wm==null?'--':Math.round(wm);
+  $('mmValidRate').textContent=mmRec&&mmRec.total?Math.round(mmRec.valid/mmRec.total*100)+'%':'--';
+  $('mmClock').textContent=mmRec?mmFmt(Date.now()-mmRec.start-mmRec.pausedMs-(mmRec.pauseAt?Date.now()-mmRec.pauseAt:0))+' · '+(mmRec.pauseAt?'已暂停':'检测中'):'00:00:00 · 等待开始';
+  const wear=$('mmWear');
+  if(d.signal==null){ wear.className='mm-wear'; wear.textContent='等待脑波数据 · 请确认头环已开机并正确佩戴（前额 Fp1 贴眉心上方无发区）'; }
+  else if(d.signal>=100){ wear.className='mm-wear bad'; wear.textContent='佩戴不正确 / 无有效脑波数据（POOR_SIGNAL='+d.signal+'）· 请重新贴合前额与耳部电极'; }
+  else if(d.signal>50){ wear.className='mm-wear'; wear.textContent='信号一般（POOR_SIGNAL='+d.signal+'）· 建议调整额前电极'; }
+  else{ wear.className='mm-wear ok'; wear.textContent='电极贴合良好（POOR_SIGNAL='+d.signal+'）· 脑波数据有效'; }
+  $('mmSig').textContent=d.signal==null?'--':d.signal;
+  $('mmChan').textContent=(/SPP/.test($('deviceTag').textContent||'')?'SPP':(/BLE/.test($('deviceTag').textContent||'')?'BLE':'--'));
+  $('mmBat').textContent='--';
+  $('mmOnline').textContent=(d.attention!=null||d.meditation!=null)?'在线 1':'在线 0';
+  mmDrawTrend();
+}
+function mmTick(){
+  const d=state, now=Date.now();
+  if(mmRec && !mmRec.pauseAt && (d.attention!=null||d.meditation!=null)){
+    mmRec.total++;
+    if(d.signal!=null && d.signal<=50) mmRec.valid++;
+    if(d.attention!=null){ mmRec.attS+=d.attention; mmRec.attN++; if(d.attention>mmRec.peakAtt)mmRec.peakAtt=d.attention; }
+    if(d.meditation!=null){ mmRec.medS+=d.meditation; mmRec.medN++; if(d.meditation>mmRec.peakMed)mmRec.peakMed=d.meditation; }
+    if(d.bands){ d.bands.forEach((v,i)=>{ mmRec.bandS[i]+=v; }); mmRec.bandN++; }
+    if(d.attention!=null&&d.meditation!=null) mmRec.samples.push({t:now,att:d.attention,med:d.meditation});
+  }
+  if(now-mmLastSample>=500 && (d.attention!=null||d.meditation!=null)){
+    mmLastSample=now;
+    mmTrend.push({t:now,att:d.attention,med:d.meditation});
+    if(mmTrend.length>240) mmTrend=mmTrend.slice(-240);
+    mmDrawTrend(); mmTickGames(now);
+  }
+  if(mmRec) mmRender();
+}
+function mmTickGames(now){
+  const d=state;
+  // 掰手腕：每 500ms 判定 A/B 一次，分差达 ±10 记一局
+  const wKey=mmWMetric==='att'?'attention':'meditation';
+  if(mmW.run && (d[wKey]!=null)){
+    const a=d[wKey], b=mmW.base;
+    mmW.a=a; mmW.b=b;
+    if(mmW.lastAt){
+      if(a>b) mmW.scoreA++; else if(a<b) mmW.scoreB++;
+      if(Math.abs(mmW.scoreA-mmW.scoreB)>=10){
+        const aWin=mmW.scoreA>mmW.scoreB;
+        if(aWin) mmW.round++;
+        $('mmWrestleState').textContent='第 '+mmW.round+' 局 '+(aWin?'A 胜':'B 胜')+' · 局分 A '+(mmW.round)+' : '+mmW.scoreB+' · 3 局 2 胜';
+        mmW.scoreA=0; mmW.scoreB=0;
+        if(mmW.round>=2){ mmW.run=false; $('mmWrestleStart').textContent='再来一局'; log('[MindMesh] 掰手腕：A 获胜'); }
+      }
+    }
+    mmW.lastAt=now;
+    $('mmWa').textContent=Math.round(a); $('mmWaBar').style.width=a+'%';
+    $('mmWb').textContent=b; $('mmWbBar').style.width=b+'%';
+    if(mmW.run) $('mmWrestleState').textContent='对抗中 · A '+mmW.scoreA+' : '+mmW.scoreB+' B · 已胜 '+mmW.round+' 局';
+  }
+  // 摩托赛：60 秒，专注驱动加速、放松稳定
+  if(mmMotor.run){
+    const el=now-mmMotor.start;
+    if(d.attention!=null&&d.meditation!=null) mmMotor.prog+=Math.max(0,(d.attention*0.6+d.meditation*0.4-25))*0.018;
+    if(mmMotor.prog>=100){ mmMotor.prog=100; mmMotor.run=false; $('mmMotorStart').textContent='再跑一次'; log('[MindMesh] 摩托赛到达终点'); }
+    if(el>=60000){ mmMotor.run=false; $('mmMotorStart').textContent='再跑一次'; }
+    $('mmMotorBar').style.width=Math.min(100,mmMotor.prog).toFixed(1)+'%';
+    $('mmMotorPct').textContent=Math.min(100,Math.round(mmMotor.prog))+'%';
+    $('mmMotorTime').textContent='剩余 '+Math.max(0,Math.ceil((60000-el)/1000))+' 秒';
+  }
+  // 冥想图腾：放松>=60 且信号<=50 连续累积；曼陀罗按 8 频段均衡度
+  const deep=d.meditation!=null && d.meditation>=60 && d.signal!=null && d.signal<=50;
+  if(deep){ if(!mmTotem.start)mmTotem.start=now; mmTotem.cont=(now-mmTotem.start)/1000;
+    mmTotem.pts+=Math.round(d.meditation/10); if(mmTotem.cont>mmTotem.maxCont)mmTotem.maxCont=mmTotem.cont; }
+  else{ mmTotem.start=0; mmTotem.cont=0; }
+  const pct=Math.min(100,mmTotem.cont/60*100);
+  $('mmTotemBar').style.width=pct.toFixed(1)+'%'; $('mmTotemPct').textContent=Math.round(pct)+'%';
+  $('mmTotemSec').textContent=Math.round(mmTotem.cont)+'s'; $('mmEnergyPts').textContent=mmTotem.pts;
+  $('mmMedName').textContent=MM_MED_NAMES[mmMedType];
+  let bal=0;
+  if(d.bands){ const avg=mmAvg(d.bands); if(avg>0) bal=Math.max(0,100-Math.sqrt(mmVar(d.bands))/avg*100); }
+  $('mmMandalaBar').style.width=bal.toFixed(1)+'%'; $('mmMandalaPct').textContent=Math.round(bal)+'%';
+}
+function mmRenderSlots(){
+  const box=$('mmSlots'); box.innerHTML='';
+  const d=state, live=(d.attention!=null||d.meditation!=null);
+  const first=document.createElement('div'); first.className='mm-slot'+(live?' on':'');
+  first.innerHTML='<span class="no">01</span><span class="nm">当前脑环 · '+($('mmStuName').value||'当前学员')+'</span>'+
+    '<span class="bat">'+(d.signal==null?'--':'SIG '+d.signal)+'</span><span class="st">'+(live?'Connected':'OFF')+'</span>';
+  box.appendChild(first);
+  mmSlots.forEach((nm,i)=>{
+    const e=document.createElement('div'); e.className='mm-slot';
+    e.innerHTML='<span class="no">'+String(i+2).padStart(2,'0')+'</span><span class="nm">'+nm.replace(/</g,'&lt;')+'</span>'+
+      '<span class="bat">--</span><span class="st">OFF</span>';
+    box.appendChild(e);
+  });
+}
+function mmRenderRank(){
+  const rows=mmRecs.map(r=>({name:r.name,att:r.att,med:r.med,var:r.attVar,medVar:r.medVar,time:r.time,dur:r.dur}))
+    .concat(mmRankExtra);
+  const key=mmRankType==='var'?'var':(mmRankType==='med'?'med':'att');
+  const sc=v=>{
+    if(mmRankType==='var') return typeof v.var==='number'?Math.round(Math.max(0,100-v.var)):null;
+    if(mmRankType==='total') return (v.att!=null&&v.med!=null)?v.att+v.med:null;
+    return v[key]!=null?v[key]:null;
+  };
+  const sorted=rows.filter(v=>sc(v)!=null).sort((a,b)=>sc(b)-sc(a)).slice(0,10);
+  const box=$('mmRankList'); box.innerHTML='';
+  if(!sorted.length){ box.innerHTML='<div class="mm-wear">暂无成绩。结束一次检测并存档，或点「记入成绩」录入。</div>'; }
+  sorted.forEach((v,i)=>{
+    const e=document.createElement('div'); e.className='mm-rank'+(i<3?' top':'');
+    const lbl=mmRankType==='var'?('稳定 '+(sc(v))):(mmRankType==='total'?('综合 '+sc(v)):(mmRankType==='med'?('放松 '+v.med):('专注 '+v.att)));
+    e.innerHTML='<span class="no">'+(i+1)+'</span><span class="nm">'+String(v.name||'学员').replace(/</g,'&lt;')+'</span>'+
+      '<span class="sc">'+lbl+'</span><span style="color:var(--sub);font-size:10px">'+(v.att!=null&&v.med!=null?('A'+v.att+' M'+v.med):'')+'</span>';
+    box.appendChild(e);
+  });
+  const aa=mmAvg(rows.map(v=>v.att).filter(v=>v!=null)), am=mmAvg(rows.map(v=>v.med).filter(v=>v!=null));
+  $('mmRankAttAvg').textContent=aa==null?'--':Math.round(aa);
+  $('mmRankMedAvg').textContent=am==null?'--':Math.round(am);
+  $('mmRankCnt').textContent=rows.length;
+}
+function mmRenderReport(){
+  $('mmRecCount').textContent=mmRecs.length+' 条';
+  const aa=mmAvg(mmRecs.map(r=>r.att).filter(v=>v!=null)), am=mmAvg(mmRecs.map(r=>r.med).filter(v=>v!=null));
+  const best=mmRecs.map(r=>(r.att||0)+(r.med||0)).sort((a,b)=>b-a)[0];
+  $('mmRepAtt').textContent=aa==null?'--':Math.round(aa);
+  $('mmRepMed').textContent=am==null?'--':Math.round(am);
+  $('mmRepBest').textContent=best==null?'--':best;
+  const body=$('mmRepBody'), tb=$('mmRecTable');
+  tb.innerHTML='<tr><th>时间</th><th>学员</th><th>时长</th><th>专注</th><th>放松</th><th>有效率</th><th>操作</th></tr>';
+  mmRecs.slice(0,30).forEach(r=>{
+    const tr=document.createElement('tr');
+    const t=new Date(r.time).toLocaleString('zh-CN',{hour12:false});
+    tr.innerHTML='<td>'+t.slice(5)+'</td><td>'+String(r.name||'').replace(/</g,'&lt;')+'</td><td>'+r.dur+'s</td>'+
+      '<td><b>'+(r.att==null?'--':r.att)+'</b></td><td><b>'+(r.med==null?'--':r.med)+'</b></td><td>'+r.rate+'%</td>'+
+      '<td><button class="op" data-id="'+r.id+'">查看</button></td>';
+    tb.appendChild(tr);
+  });
+  if(!mmRecs.length){ body.innerHTML='暂无记录。点击「检测台 → 开始检测 → 结束并存档」后生成报告。'; return; }
+  if(mmRepType==='team'){
+    const map={}; mmRecs.forEach(r=>{ const k=r.name||'未命名'; if(!map[k])map[k]={n:0,attS:0,attN:0,medS:0,medN:0,dur:0};
+      const o=map[k]; o.n++; o.dur+=r.dur; if(r.att!=null){o.attS+=r.att;o.attN++;} if(r.med!=null){o.medS+=r.med;o.medN++;} });
+    body.innerHTML='<b>团队汇总报告</b>（共 '+mmRecs.length+' 次 / '+Object.keys(map).length+' 人）<br>'+
+      Object.keys(map).map(k=>{ const o=map[k]; return '· '+k.replace(/</g,'&lt;')+'：'+o.n+' 次 · 时长 '+o.dur+'s · 平均专注 '+
+        (o.attN?Math.round(o.attS/o.attN):'--')+' · 平均放松 '+(o.medN?Math.round(o.medS/o.medN):'--'); }).join('<br>');
+  }else{
+    const r=mmRecs.find(x=>x.id===mmSelectedRec)||mmRecs[0];
+    const bands=(r.bands||[]).map((v,i)=>BANDS[i].split(' ')[0]+' '+v).join(' / ');
+    body.innerHTML='<b>个人脑波报告 · '+String(r.name||'当前学员').replace(/</g,'&lt;')+'</b><br>'+
+      '时间：'+new Date(r.time).toLocaleString('zh-CN',{hour12:false})+' · 时长：'+r.dur+' 秒 · 有效率：'+r.rate+'%<br>'+
+      '专注度：均值 '+(r.att==null?'--':r.att)+' / 峰值 '+r.peakAtt+' / 方差 '+r.attVar+'<br>'+
+      '放松度：均值 '+(r.med==null?'--':r.med)+' / 峰值 '+r.peakMed+' / 方差 '+r.medVar+'<br>'+
+      '8 频段均值：'+(bands||'--');
+  }
+}
+/* ---------- MindMesh 事件绑定 ---------- */
+$('mmTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-mm]'); if(!b)return;
+  mmTab=b.dataset.mm;
+  document.querySelectorAll('#mmTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.mm-panel').forEach(p=>p.classList.toggle('on',p.id==='mmPanel'+mmTab.charAt(0).toUpperCase()+mmTab.slice(1)));
+  if(mmTab==='dev') mmRenderSlots();
+  if(mmTab==='rank') mmRenderRank();
+  if(mmTab==='report') mmRenderReport();
+});
+$('mmStart').addEventListener('click',mmStartRec);
+$('mmPause').addEventListener('click',mmPauseRec);
+$('mmEnd').addEventListener('click',mmEndRec);
+$('mmWin').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-win]'); if(!b)return;
+  mmWin=Number(b.dataset.win)*1000;
+  document.querySelectorAll('#mmWin button').forEach(x=>x.classList.toggle('on',x===b));
+  $('mmWindowInfo').textContent='窗口 '+(mmWin?b.dataset.win+'s':'全程');
+  mmRender();
+});
+$('mmAddSlot').addEventListener('click',()=>{
+  const v=$('mmSlotName').value.trim(); if(!v)return;
+  mmSlots.push(v); mmSlots=mmSlots.slice(0,24); $('mmSlotName').value=''; mmSave(); mmRenderSlots();
+});
+$('mmSaveScore').addEventListener('click',()=>{
+  const nm=($('mmStuName').value||'当前学员').trim();
+  const att=state.attention==null?null:Math.round(state.attention);
+  const med=state.meditation==null?null:Math.round(state.meditation);
+  if(att==null && med==null){ log('[MindMesh] 暂无实时脑波，无法记入成绩'); return; }
+  mmRankExtra.push({name:nm,att:att,med:med,var:0,time:new Date().toISOString()}); mmRankExtra=mmRankExtra.slice(-100);
+  mmSave(); mmRenderRank(); $('mmRankTypes').querySelector('[data-rt="total"]').click();
+  log('[MindMesh] 已记入 '+nm+'：专注 '+att+' / 放松 '+med);
+});
+$('mmRankTypes').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rt]'); if(!b)return; mmRankType=b.dataset.rt;
+  document.querySelectorAll('#mmRankTypes button').forEach(x=>x.classList.toggle('on',x===b)); mmRenderRank();
+});
+$('mmGameTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-gm]'); if(!b)return; mmGame=b.dataset.gm;
+  document.querySelectorAll('#mmGameTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['Wrestle','Motor','Totem'].forEach(k=>$('mmGame'+k).style.display=(k.toLowerCase()===mmGame?'block':'none'));
+});
+$('mmWrestleMetric').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-metric]'); if(!b)return; mmWMetric=b.dataset.metric;
+  document.querySelectorAll('#mmWrestleMetric button').forEach(x=>x.classList.toggle('on',x===b));
+  $('mmWbTitle').textContent='B · 基准 '+mmW.base+'（'+(mmWMetric==='att'?'专注':'放松')+'）';
+});
+$('mmWrestleBase').addEventListener('click',()=>{
+  const best=Math.round(mmAvg(mmRecs.map(r=>r[mmWMetric]).filter(v=>v!=null))||0); // r.att / r.med 存档键名
+  const seq=[50,60,70,best||50]; const i=(seq.indexOf(mmW.base)+1)%seq.length; mmW.base=seq[i];
+  $('mmWrestleBase').textContent='对手基准：'+(mmW.base)+(mmW.base===best&&best?'（历史均值）':'');
+  $('mmWbTitle').textContent='B · 基准 '+mmW.base+'（'+(mmWMetric==='att'?'专注':'放松')+'）';
+});
+$('mmWrestleStart').addEventListener('click',()=>{
+  mmW.run=true; mmW.round=0; mmW.scoreA=0; mmW.scoreB=0; mmW.lastAt=0;
+  $('mmWrestleStart').textContent='重新开局'; $('mmWrestleState').textContent='对抗中 · A 0 : 0 B · 3 局 2 胜';
+});
+$('mmMotorStart').addEventListener('click',()=>{
+  mmMotor.run=true; mmMotor.start=Date.now(); mmMotor.prog=0; $('mmMotorStart').textContent='重新比赛';
+});
+$('mmMedTypes').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-mt]'); if(!b)return; mmMedType=Number(b.dataset.mt);
+  document.querySelectorAll('#mmMedTypes button').forEach(x=>x.classList.toggle('on',x===b));
+});
+$('mmRepTypes').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rp]'); if(!b)return; mmRepType=b.dataset.rp;
+  document.querySelectorAll('#mmRepTypes button').forEach(x=>x.classList.toggle('on',x===b)); mmRenderReport();
+});
+$('mmRecTable').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-id]'); if(!b)return;
+  mmSelectedRec=Number(b.dataset.id); $('mmRepTypes').querySelector('[data-rp="person"]').click();
+});
+$('mmExportCsv').addEventListener('click',()=>{
+  const head='time,name,duration_s,attention_avg,meditation_avg,attention_peak,meditation_peak,valid_rate,attention_var,meditation_var';
+  const lines=mmRecs.map(r=>[r.time,r.name,r.dur,r.att,r.med,r.peakAtt,r.peakMed,r.rate,r.attVar,r.medVar].join(','));
+  const blob=new Blob(['\ufeff'+head+'\n'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='MindMesh_脑波检测记录.csv';
+  document.body.appendChild(a); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+});
+$('mmPrintRep').addEventListener('click',()=>{ try{ window.print(); }catch(e){} });
+$('mmClearRec').addEventListener('click',()=>{
+  if(!confirm('确认清空全部本地检测记录？此操作不可撤销。'))return;
+  mmRecs=[]; mmRankExtra=[]; mmSelectedRec=null; mmSave(); mmRenderRank(); mmRenderReport();
+});
+mmRenderSlots(); mmRenderRank(); mmRenderReport();
+
+/* ===== 脑波作画引擎 ZenArt v2 =====
+ * 算法依据（外网前沿 + 官方 ZenGarden2）：
+ *  1) NeuroPhyllotaxis (ICAROB 2020/2021, Lin/Rajapakse/Tokuyama): Vogel 叶序 φ=n·α, r=c√n；注意力→发散角，冥想→色彩
+ *  2) 官方 ZenGarden2 (Macrotellect): 8 种子 / 昼·夜·链接场景 / GROW_FACTOR 生长 / 8 频段驱动
+ *  3) Zazen Flow Field (LNICST 2026, Azevedo 等): θ/α 作为流场“颜料”与形态
+ *  4) Neural Resonance (Zenodo 2026, Onay/Turgut): α 幅度→分形流演化与粒子尺寸 + 镜像对称
+ *  5) Khong Khro (ACM C&C 2022, Mosher): RGB 空间固定网格 Reynolds boids，β/θ 比→对齐/分离
+ *  6) Alhambra Mandalas (Borg 2012) / Visualise Your Mind (Rui 2015): 极坐标谐波 + 曼陀罗对称
+ * 全部纯 Canvas2D 离线实现，不上传任何数据。
+ */
+const za = {
+  mode:'phyllotaxis', scene:'night', seed:1, sym:'auto', speed:1.2, density:1.0,
+  att:50, med:50, sig:0, bands:[1000,1000,1000,1000,1000,1000,1000,1000],
+  attE:50, medE:50, bE:[1000,1000,1000,1000,1000,1000,1000,1000],
+  alphaTheta:1, betaTheta:1, growth:0, t:0, n:0, strokes:0, frames:0,
+  lastFrame:0, live:false, badSignal:false,
+  particles:[], grid:[], gallery:[], wash:0, seedName:'',
+};
+const ZA_MODE_NAMES = {
+  phyllotaxis:'Vogel 叶序 · NeuroPhyllotaxis',
+  tree:'禅定花树 · L-System 生长',
+  flow:'脑波流场 · Zazen / Neural Resonance',
+  boids:'色彩群游 · Khong Khro Boids',
+  mandala:'谐波曼陀罗 · Alhambra'
+};
+const ZA_SCENES = {
+  day:   {bg0:'#12333a', bg1:'#0c2228', hue:168, sat:62, light:58, glow:'rgba(255,214,140,.18)', ink:'#ffe3ae'},
+  night: {bg0:'#0e1f2c', bg1:'#09141d', hue:220, sat:68, light:62, glow:'rgba(110,190,255,.14)', ink:'#a9d8ff'},
+  cosmos:{bg0:'#17142b', bg1:'#0a0a18', hue:278, sat:72, light:64, glow:'rgba(196,140,255,.16)', ink:'#e0c4ff'}
+};
+const ZA_SEEDS = ['莲华','昙花','银杏','青竹','曼陀罗','蒲公英','星兰','菩提'];
+const ZA_GKEY = 'brainlink_zenart_gallery_v2';
+let zaCanvas=null, zaCtx=null, zaHue=200;
+
+function zaClamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function zaSmooth(a,b,k){ return a+(b-a)*k; }
+function zaRand(seed){ let x=Math.sin(seed*127.1+za.seed*31.7+za.t*0.017)*43758.5453; return x-Math.floor(x); }
+function zaBandNorm(i){
+  const v=za.bE[i]||1000;
+  return zaClamp((Math.log10(v+10)-2.0)/3.2,0,1);
+}
+function zaPalette(k){
+  const sc=ZA_SCENES[za.scene];
+  return (sc.hue + (za.medE-za.attE)*1.1 + k*19 + 360)%360;
+}
+function zaLoadGallery(){
+  try{ const g=JSON.parse(localStorage.getItem(ZA_GKEY)||'[]'); if(Array.isArray(g)) za.gallery=g.slice(0,12); }catch(e){ za.gallery=[]; }
+}
+function zaSaveGallery(item){
+  za.gallery.unshift(item); za.gallery=za.gallery.slice(0,12);
+  try{ localStorage.setItem(ZA_GKEY,JSON.stringify(za.gallery)); }catch(e){}
+  zaRenderGallery();
+}
+function zaRenderGallery(){
+  const el=$('zaGallery'); if(!el) return;
+  if(!za.gallery.length){ el.innerHTML='<span style="font-size:11px;color:var(--sub)">暂无本地画廊，点「保存画作」后在此回看</span>'; return; }
+  el.innerHTML=za.gallery.slice(0,4).map((g,i)=>
+    '<div style="flex:1;min-width:0;text-align:center"><img src="'+g.thumb+'" alt="画作'+i+'" data-za-g="'+i+'" style="width:100%;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer">'+
+    '<div style="font-size:10px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px">'+g.mode+' · '+g.time+'</div></div>').join('');
+  el.querySelectorAll('[data-za-g]').forEach(img=>{
+    img.onclick=()=>{ const g=za.gallery[+img.dataset.zaG]; if(!g)return;
+      const a=document.createElement('a'); a.href=g.full||g.thumb; a.download='brainlink_zen_'+g.time.replace(/[: ]/g,'-')+'.png'; a.click(); };
+  });
+}
+function zaBackground(soft, fade){
+  const w=zaCanvas.width,h=zaCanvas.height, sc=ZA_SCENES[za.scene];
+  const g=zaCtx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,sc.bg0); g.addColorStop(1,sc.bg1);
+  zaCtx.globalAlpha=soft?(fade||0.055):1;
+  zaCtx.fillStyle=g; zaCtx.fillRect(0,0,w,h);
+  zaCtx.globalAlpha=1;
+}
+function zaInitParticles(){
+  za.particles=[];
+  const N=Math.round(150*za.density);
+  for(let i=0;i<N;i++) za.particles.push({
+    x:zaRand(i+1)*zaCanvas.width, y:zaRand(i+99)*zaCanvas.height,
+    life:zaRand(i+7)*160+60, band:i%8, w:0.6+zaRand(i+3)*1.6
+  });
+}
+function zaInitGrid(){
+  za.grid=[];
+  for(let j=0;j<16;j++) for(let i=0;i<24;i++){
+    za.grid.push({h:(zaPalette(i+j)+zaRand(i*37+j)*36)%360, s:55+zaRand(i+j*13)*25, l:46+zaRand(i*7+j)*18});
+  }
+}
+function zaClear(){
+  za.n=0; za.strokes=0; za.growth=0; za.wash=0;
+  zaBackground(false);
+  // 场景底光
+  const sc=ZA_SCENES[za.scene], w=zaCanvas.width, h=zaCanvas.height;
+  const rg=zaCtx.createRadialGradient(w/2,h*0.42,10,w/2,h*0.42,Math.min(w,h)*0.62);
+  rg.addColorStop(0,sc.glow); rg.addColorStop(1,'rgba(0,0,0,0)');
+  zaCtx.fillStyle=rg; zaCtx.fillRect(0,0,w,h);
+  zaInitParticles(); zaInitGrid();
+  zaSetStatus();
+}
+function zaSetStatus(){
+  const tag=$('zaLiveTag'), nm=$('zaAlgorithm'), st=$('zaStats');
+  if(tag){ tag.textContent=(za.live?'● 实时脑波':'○ 演示预览')+' · '+ZA_SEEDS[za.seed-1];
+    tag.style.color=za.live?'var(--accent)':'var(--warn)'; }
+  if(nm) nm.textContent=ZA_MODE_NAMES[za.mode];
+  if(st) st.textContent='专注 '+Math.round(za.attE)+' · 放松 '+Math.round(za.medE)+
+    ' · α/θ '+za.alphaTheta.toFixed(2)+' · β/θ '+za.betaTheta.toFixed(2)+
+    ' · 生长 '+za.n+' / 笔触 '+za.strokes;
+}
+function zaOnData(){
+  if(state.attention!=null) za.att=state.attention;
+  if(state.meditation!=null) za.med=state.meditation;
+  if(state.signal!=null) za.sig=state.signal;
+  if(state.bands) za.bands=state.bands.slice(0,8);
+  za.live=(!demoTimer)&&(state.attention!=null||state.bands!=null);
+  za.badSignal=za.sig>=100;
+}
+function zaSynthetic(){
+  // 未连接/演示态：多频段呼吸式合成波，保证画布始终有生命感，并显式标“演示预览”
+  const t=za.t;
+  za.att=zaClamp(52+22*Math.sin(t*0.19)+8*Math.sin(t*0.61),8,96);
+  za.med=zaClamp(56+20*Math.sin(t*0.13+1.4)+7*Math.cos(t*0.43),8,96);
+  za.bands=za.bands.map((_,i)=>Math.round(1400+5200*(0.5+0.5*Math.sin(t*(0.35+i*0.08)+i*1.1))));
+  za.live=false; za.badSignal=false; za.sig=0;
+}
+function zaUpdateMetrics(){
+  const k=za.live?0.14:0.08;
+  za.attE=zaSmooth(za.attE,za.att,k);
+  za.medE=zaSmooth(za.medE,za.med,k);
+  for(let i=0;i<8;i++) za.bE[i]=zaSmooth(za.bE[i],za.bands[i]||1000,0.12);
+  const th=Math.max(100,za.bE[1]), al=Math.max(100,(za.bE[2]+za.bE[3])/2),
+        be=Math.max(100,(za.bE[4]+za.bE[5])/2);
+  za.alphaTheta=zaSmooth(za.alphaTheta,al/th,0.06);
+  za.betaTheta=zaSmooth(za.betaTheta,be/th,0.06);
+  zaHue=zaPalette(0);
+  const sc=ZA_SCENES[za.scene];
+  document.documentElement.style.setProperty('--zaHue',String(sc.hue));
+}
+
+/* 模式 1：Vogel 叶序（NeuroPhyllotaxis），注意力→发散角、冥想→生长与配色 */
+function zaPhyllotaxis(){
+  const c=zaCtx,w=zaCanvas.width,h=zaCanvas.height,cx=w/2,cy=h/2;
+  const att=za.attE, med=za.medE;
+  // 7 档注意力区间映射到发散角 137.3°..137.9°，跨档时螺旋家族发生可见相变
+  const tier=Math.floor(zaClamp(att,0,100)/100*6.999);
+  const alphaDeg=137.30+tier*0.10+(att/100-0.5)*0.06;
+  const alpha=alphaDeg*Math.PI/180;
+  const symOrder=za.sym==='auto'?Math.max(3,Math.min(6,Math.round(3+za.alphaTheta*1.4))):Math.min(6,+za.sym);
+  const add=Math.max(1,Math.round((0.35+med/70)*za.speed*1.1));
+  zaBackground(true, 0.008); // 缓慢淡出旧花瓣，形成活的长卷，避免过曝成白斑
+  c.save();
+  for(let s=0;s<add;s++){
+    const n=za.n++, r=(Math.min(w,h)*0.024)*Math.sqrt(n+1);
+    if(r>Math.min(w,h)*0.45){ za.n=Math.min(za.n,220); continue; }
+    const phi=n*alpha+za.seed*0.19;
+    const band=zaBandNorm(n%8);
+    const sz=(2.6+band*5.4+med*0.025)*(0.8+za.seed*0.03);
+    const hue=(zaPalette((n%8)*4)+360)%360;
+    const petals=4+(za.seed%4)+Math.round(band*2);
+    for(let k=0;k<symOrder;k++){
+      const ang=phi+k*Math.PI*2/symOrder;
+      const x=cx+Math.cos(ang)*r, y=cy+Math.sin(ang)*r;
+      c.save(); c.translate(x,y); c.rotate(ang+Math.PI/2);
+      const g=c.createRadialGradient(0,0,0,0,0,sz*1.5);
+      g.addColorStop(0,'hsla('+hue+',92%,76%,.68)');
+      g.addColorStop(0.55,'hsla('+hue+',78%,'+(48+band*12)+'%,.30)');
+      g.addColorStop(1,'hsla('+hue+',70%,42%,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(0,0,sz*1.5,0,Math.PI*2); c.fill();
+      c.beginPath();
+      for(let p=0;p<petals;p++){
+        const pa=p*Math.PI*2/petals, px=Math.cos(pa)*sz, py=Math.sin(pa)*sz;
+        if(p===0) c.moveTo(px,py); else c.lineTo(px,py);
+      }
+      c.closePath();
+      c.strokeStyle='hsla('+((hue+22)%360)+',88%,72%,.26)'; c.lineWidth=0.65; c.stroke();
+      c.restore();
+    }
+    za.strokes+=symOrder;
+  }
+  c.restore();
+  za.growth+=0.006*(0.5+med/60)*za.speed;
+  zaSetStatus();
+}
+
+/* 模式 2：官方 ZenGarden2 风格 L-System 花树，GROW_FACTOR + 8 频段花朵 */
+function zaTree(){
+  const c=zaCtx,w=zaCanvas.width,h=zaCanvas.height,sc=ZA_SCENES[za.scene];
+  zaBackground(true);
+  const ground=h*0.86;
+  c.save();
+  c.strokeStyle='rgba(130,210,195,.16)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(0,ground); c.lineTo(w,ground); c.stroke();
+  const baseLen=(h*0.14)*(0.72+za.growth*0.32)*(0.8+za.seed*0.04);
+  const branchAng=(16+za.seed*3.1+(za.attE-50)*0.28)*Math.PI/180;
+  const sway=Math.sin(za.t*0.7)*(0.02+za.betaTheta*0.018);
+  const depth=5+(za.seed%2);
+  function branch(x,y,len,ang,d,idx){
+    if(d<=0||len<3) return;
+    const x2=x+Math.cos(ang)*len, y2=y+Math.sin(ang)*len;
+    const b=zaBandNorm((idx+d)%8);
+    c.strokeStyle='hsla('+(sc.hue+20+d*8)+',42%,'+(38+d*4)+'%,.78)';
+    c.lineWidth=Math.max(0.7,d*1.15); c.lineCap='round';
+    c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo((x+x2)/2+sway*len,(y+y2)/2,x2,y2); c.stroke();
+    if(d<=2){
+      const hue=zaPalette(idx%8), rr=(2.0+b*3.8)*(1+za.medE*0.005);
+      const g=c.createRadialGradient(x2,y2,0,x2,y2,rr*1.7);
+      g.addColorStop(0,'hsla('+hue+',92%,76%,.55)');
+      g.addColorStop(0.5,'hsla('+hue+',78%,56%,.22)');
+      g.addColorStop(1,'hsla('+hue+',76%,48%,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(x2,y2,rr*1.7,0,Math.PI*2); c.fill();
+      const np=5+(za.seed%3);
+      c.fillStyle='hsla('+hue+',88%,78%,.48)';
+      c.beginPath();
+      for(let p=0;p<np;p++){ const pa=p*Math.PI*2/np+za.t*0.15;
+        c.moveTo(x2,y2); c.arc(x2+Math.cos(pa)*rr*0.68,y2+Math.sin(pa)*rr*0.68,rr*0.44,0,Math.PI*2); }
+      c.fill();
+      za.strokes++;
+    }
+    const spread=branchAng*(0.85+b*0.45);
+    branch(x2,y2,len*(0.72+b*0.08),ang-spread+sway*0.4,d-1,idx+1);
+    branch(x2,y2,len*(0.72+b*0.08),ang+spread+sway*0.4,d-1,idx+2);
+    if(d>=4 && za.seed>=5) branch(x2,y2,len*0.62,ang+sway*0.2,d-2,idx+3);
+  }
+  const trees=za.sym==='auto'?3:(+za.sym>=8?5:3);
+  for(let t=0;t<trees;t++){
+    const x=w*(t+1)/(trees+1), y=ground+4;
+    branch(x,y,baseLen*(0.82+0.3*zaRand(t+2)),-Math.PI/2+(t-(trees-1)/2)*0.04,depth,t*7);
+  }
+  c.restore();
+  za.growth=zaClamp(za.growth+0.0012*(0.4+za.medE/60)*za.speed,0,1.6);
+  za.n=Math.round(za.growth*100);
+  zaSetStatus();
+}
+
+/* 模式 3：Zazen 流场 + Neural Resonance 粒子（θ/α 定流场，α 定粒子尺寸） */
+function zaFlow(){
+  const c=zaCtx,w=zaCanvas.width,h=zaCanvas.height;
+  zaBackground(true);
+  const th=zaClamp(za.alphaTheta,0.3,3.0), al=zaBandNorm(2)+zaBandNorm(3);
+  const curl=(0.7+th*0.9)*(za.seed*0.12+0.6);
+  const step=(2.4+al*4.2)*za.speed;
+  c.save(); c.globalCompositeOperation='lighter';
+  function field(x,y){
+    const u=x*0.0085,v=y*0.0085,t=za.t*0.22;
+    return Math.sin(u*curl+t)*Math.cos(v*1.2-t*0.7)*2.1
+         + Math.sin(v*curl*1.6-t*0.5+u*0.7)*1.4
+         + Math.cos((u+v)*0.6+t*0.3)*0.8;
+  }
+  for(let i=0;i<za.particles.length;i++){
+    const p=za.particles[i];
+    const ang=field(p.x,p.y)*Math.PI;
+    const nx=p.x+Math.cos(ang)*step, ny=p.y+Math.sin(ang)*step;
+    const hue=zaPalette(p.band), b=zaBandNorm(p.band);
+    c.strokeStyle='hsla('+hue+',88%,'+(58+b*20)+'%,'+(0.10+b*0.20)+')';
+    c.lineWidth=p.w*(0.7+al*1.4);
+    c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(nx,ny); c.stroke();
+    p.x=nx; p.y=ny; p.life-=1;
+    if(p.life<=0||p.x<0||p.x>w||p.y<0||p.y>h){
+      p.x=zaRand(i+za.frames)*w; p.y=zaRand(i*3+za.frames)*h; p.life=90+zaRand(i+9)*140;
+    }
+    za.strokes++;
+  }
+  c.restore();
+}
+
+/* 模式 4：Khong Khro (ACM C&C 2022) — RGB/HSL 色彩空间固定网格 boids
+ * β/θ 高 → 对齐(alignment)强、分离(separation)弱 → 色场趋于统一单色（专注）
+ * β/θ 低 → 对齐弱、分离强 → 色场分裂为斑驳多色（分心）
+ */
+function zaBoids(){
+  const c=zaCtx,w=zaCanvas.width,h=zaCanvas.height;
+  const cols=24, rows=16, cw=w/cols, ch=h/rows;
+  const bt=zaClamp((za.betaTheta-0.4)/2.2,0,1);
+  const align=0.04+bt*0.34, sep=0.30*(1-bt)+0.02;
+  const targetHue=zaPalette(0);
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+    const idx=j*cols+i, b=za.grid[idx];
+    // 邻域平均色（对齐）+ 与邻域的色差放大（分离）
+    let hs=0,ss=0,ls=0,cnt=0;
+    for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){
+      const ni=i+di,nj=j+dj; if(ni<0||ni>=cols||nj<0||nj>=rows)continue;
+      const nb=za.grid[nj*cols+ni]; hs+=nb.h; ss+=nb.s; ls+=nb.l; cnt++;
+    }
+    hs/=cnt; ss/=cnt; ls/=cnt;
+    const band=zaBandNorm(idx%8);
+    const dh=((b.h-hs+540)%360)-180;
+    b.h=(b.h + dh*align + (dh>=0?1:-1)*sep*(1+band*3) + (targetHue-b.h)*bt*0.025 + 360)%360;
+    b.s=zaClamp(b.s+(ss-b.s)*align + (1-bt)*band*0.8 - 8,18,72);
+    b.l=zaClamp(b.l+(ls-b.l)*align + (band-0.5)*1.8,22,68);
+    c.fillStyle='hsl('+b.h.toFixed(0)+','+b.s.toFixed(0)+'%,'+b.l.toFixed(0)+'%)';
+    c.fillRect(i*cw+1,j*ch+1,cw-2,ch-2);
+  }
+  za.strokes+=cols*rows; za.n=cols*rows;
+  zaSetStatus();
+}
+
+/* 模式 5：极坐标谐波曼陀罗（Alhambra Mandalas / Visualise Your Mind） */
+function zaMandala(){
+  const c=zaCtx,w=zaCanvas.width,h=zaCanvas.height,cx=w/2,cy=h/2;
+  zaBackground(true);
+  const R=Math.min(w,h)*0.42;
+  const symOrder=za.sym==='auto'?Math.max(6,Math.min(16,Math.round(6+za.attE*0.09))):+za.sym;
+  const med=za.medE/100;
+  c.save(); c.translate(cx,cy);
+  for(let layer=0;layer<3;layer++){
+    const rr=R*(0.42+layer*0.25)*(0.75+med*0.35);
+    c.beginPath();
+    for(let k=0;k<=480;k++){
+      const th=k*Math.PI/240;
+      let rad=rr;
+      for(let b=0;b<8;b++){
+        const w8=zaBandNorm(b);
+        rad+=w8*rr*0.055*Math.cos((b+1)*symOrder*th + za.t*(0.3+b*0.06)+b);
+      }
+      const x=Math.cos(th)*rad, y=Math.sin(th)*rad;
+      if(k===0)c.moveTo(x,y); else c.lineTo(x,y);
+    }
+    c.closePath();
+    const hue=zaPalette(layer*5);
+    c.strokeStyle='hsla('+hue+',82%,'+(52+layer*5)+'%,'+(0.30+med*0.18)+')';
+    c.lineWidth=1.0+zaBandNorm(layer*2)*1.4;
+    c.stroke(); za.strokes++;
+  }
+  // 中心花蕊 + 8 频段放射花瓣
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4+za.t*0.08, b=zaBandNorm(i), len=R*(0.18+b*0.38);
+    c.save(); c.rotate(a);
+    const g=c.createLinearGradient(0,0,len,0);
+    const hue=zaPalette(i);
+    g.addColorStop(0,'hsla('+hue+',84%,70%,.34)'); g.addColorStop(1,'hsla('+hue+',80%,52%,0)');
+    c.fillStyle=g; c.beginPath(); c.moveTo(0,0);
+    c.quadraticCurveTo(len*0.5,-len*0.16,len,0);
+    c.quadraticCurveTo(len*0.5,len*0.16,0,0); c.fill();
+    c.restore(); za.strokes++;
+  }
+  c.restore(); za.n+=3;
+  zaSetStatus();
+}
+
+function zaStep(now){
+  const dt=now-za.lastFrame;
+  if(dt<33) return; // 约 30fps，兼顾 Android WebView 性能
+  za.lastFrame=now; za.frames++; za.t+=dt/1000;
+  zaOnData();
+  if(!za.live && !demoTimer && state.attention==null && !state.bands) zaSynthetic();
+  if(za.live && !demoTimer && state.attention==null && state.bands==null) zaSynthetic();
+  zaUpdateMetrics();
+  if(za.badSignal){
+    const st=$('zaStats'); if(st) st.textContent='电极接触差（POOR_SIGNAL≥100），已暂停生长，请调整贴合';
+    return;
+  }
+  if(za.mode==='phyllotaxis') zaPhyllotaxis();
+  else if(za.mode==='tree') zaTree();
+  else if(za.mode==='flow') zaFlow();
+  else if(za.mode==='boids') zaBoids();
+  else zaMandala();
+  if(za.frames%10===0) zaRenderBands();
+}
+function zaRenderBands(targetId){
+  const el=$(targetId||'zaBands'); if(!el) return;
+  el.innerHTML=BANDS.map((n,i)=>{
+    const v=zaBandNorm(i), hue=(zaPalette(i*5)+360)%360;
+    return '<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--sub)">'+
+      '<span style="width:58px;flex:none">'+n.split(' ')[0]+'</span>'+
+      '<span style="flex:1;height:6px;border-radius:4px;background:#0d1c21;overflow:hidden;display:block">'+
+      '<i style="display:block;height:100%;width:'+Math.round(v*100)+'%;background:hsl('+hue+',80%,62%)"></i></span>'+
+      '<span style="width:34px;text-align:right;font-variant-numeric:tabular-nums">'+Math.round(za.bands[i]||0)+'</span></div>';
+  }).join('');
+}
+function zaSave(){
+  const w=zaCanvas.width,h=zaCanvas.height, out=document.createElement('canvas');
+  out.width=w*2; out.height=h*2+88;
+  const c=out.getContext('2d');
+  c.fillStyle='#081216'; c.fillRect(0,0,out.width,out.height);
+  c.drawImage(zaCanvas,0,0,out.width,h*2);
+  c.fillStyle='#0d1d23'; c.fillRect(0,h*2,out.width,88);
+  c.fillStyle='#e8f4f1'; c.font='600 22px sans-serif';
+  c.fillText('脑环 · 脑波作画 | '+ZA_MODE_NAMES[za.mode],24,h*2+32);
+  c.fillStyle='#8fb0ae'; c.font='16px sans-serif';
+  const dt=new Date().toLocaleString('zh-CN',{hour12:false});
+  c.fillText(dt+'  ·  种子 '+ZA_SEEDS[za.seed-1]+'  ·  专注 '+Math.round(za.attE)+' 放松 '+Math.round(za.medE)+
+    '  ·  α/θ '+za.alphaTheta.toFixed(2)+' β/θ '+za.betaTheta.toFixed(2)+
+    '  ·  '+(za.live?'实时脑波':'演示预览')+'  ·  本地离线生成',24,h*2+64);
+  try{
+    const full=out.toDataURL('image/png');
+    const th=document.createElement('canvas'); th.width=240; th.height=168;
+    th.getContext('2d').drawImage(out,0,0,240,168);
+    zaSaveGallery({time:new Date().toLocaleTimeString('zh-CN',{hour12:false}),
+      mode:za.mode, seed:ZA_SEEDS[za.seed-1], thumb:th.toDataURL('image/jpeg',0.72), full:full});
+    const a=document.createElement('a'); a.href=full;
+    a.download='brainlink_zenart_'+za.mode+'_'+Date.now()+'.png'; a.click();
+    log('画作已保存（2x 高清 PNG，含脑波元数据）');
+  }catch(e){ log('保存画作失败：'+e); }
+}
+function zaInit(){
+  zaCanvas=$('art'); if(!zaCanvas) return;
+  zaCtx=zaCanvas.getContext('2d');
+  zaLoadGallery(); zaRenderGallery();
+  const modeBtns=document.querySelectorAll('[data-za-mode]');
+  modeBtns.forEach(b=>b.onclick=()=>{
+    za.mode=b.dataset.zaMode;
+    modeBtns.forEach(x=>x.classList.toggle('on',x===b));
+    zaClear(); zaSetStatus(); log('脑波作画切换：'+ZA_MODE_NAMES[za.mode]);
+  });
+  const sceneBtns=document.querySelectorAll('[data-za-scene]');
+  sceneBtns.forEach(b=>b.onclick=()=>{
+    za.scene=b.dataset.zaScene;
+    sceneBtns.forEach(x=>x.classList.toggle('on',x===b));
+    zaClear();
+  });
+  $('zaSeed').onchange=e=>{ za.seed=+e.target.value; zaClear(); };
+  $('zaSym').onchange=e=>{ za.sym=e.target.value; zaClear(); };
+  $('zaSpeed').oninput=e=>{ za.speed=+e.target.value; $('zaSpeedV').textContent=za.speed.toFixed(1)+'×'; };
+  $('zaDensity').oninput=e=>{ za.density=+e.target.value; $('zaDensityV').textContent=za.density.toFixed(1)+'×'; zaInitParticles(); };
+  $('btnClearArt').onclick=()=>{ zaClear(); log('已开新画卷'); };
+  $('btnSaveArt').onclick=zaSave;
+  $('zaModeInfo').textContent='Vogel 叶序（注意力→发散角 / 冥想→生长配色）';
+  zaClear();
+  const loop=now=>{ try{ zaStep(now); }catch(e){} requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+/* ===== 专注训练模块 · Excellent Brain 协议移植 =====
+ * 依据 excellent-brain.com 与 Google Play com.ExcellentBrain.ebandroid 实证：
+ *  - 硬件同源 Macrotellect BrainLink Lite / TGAM；~20 min/节，10 活动/节，每周 2 次，30 次疗程，10–15 次见效果
+ *  - 注意力达标→游戏推进/加速/奖励；注意力下降→减速或暂停（达标才推进）
+ *  - 活动后分数与星级、升级图表、分步问卷、传感器连接稳定性
+ *  - 小游戏：Lift the Drone / Inflate The Ball / A Tour in the City / Basketball / Dinosaur Island
+ * 纯离线，localStorage 存档，可接入 mindMesh 报告存档。
+ */
+const eb = {
+  run:false, game:null, dur:120, left:120, score:0, mult:1, stars:0,
+  thresh:55, level:1, last:0, t:0, obj:[], px:0, py:0, vx:0, vy:0,
+  hit:0, attempt:0, sessions:[], survey:{sleep:3,mood:3,focus:3}, surveyStep:0,
+  hudMode:'eeg', log:[], ufoSkin:'seg'
+};
+const EB_UFO_SRC = "data:image/webp;base64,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";
+const EB_UFO_IMG = new Image();
+EB_UFO_IMG.src = EB_UFO_SRC;
+const EB_GAMES = {
+  drone:  {name:'起飞无人机 · Lift the Drone', hint:'专注达标上升，收集光环，避开雷云'},
+  balloon:{name:'气球升空 · Inflate The Ball', hint:'专注充气上升，放松让气球平稳穿圈'},
+  city:   {name:'城市巡游 · A Tour in the City', hint:'专注维持车速与倍率，低专注自动减速'},
+  basket: {name:'投篮挑战 · Basketball', hint:'专注稳定度决定命中率，连中加倍率'},
+  island: {name:'恐龙岛 · Dinosaur Island', hint:'专注持续奔跑，放松积攒跳跃能量'},
+  ufo:    {name:'悬浮飞碟 · Lift the Spaceship', hint:'专注产生升力把飞碟托在绿色目标带，放松稳定悬停，收集能量环'}
+};
+const EB_KEY='brainlink_eb_training_v1';
+function ebLoad(){ try{ const o=JSON.parse(localStorage.getItem(EB_KEY)||'{}');
+  eb.sessions=Array.isArray(o.sessions)?o.sessions:[]; eb.thresh=o.thresh||55; eb.level=o.level||1;
+  if(o.survey) eb.survey=o.survey;
+}catch(e){ eb.sessions=[]; } }
+function ebSave(){ try{ localStorage.setItem(EB_KEY,JSON.stringify({
+  sessions:eb.sessions.slice(-60), thresh:eb.thresh, level:eb.level, survey:eb.survey
+})); }catch(e){} }
+function ebAtt(){ return state.attention!=null?state.attention:(za?za.attE:50); }
+function ebMed(){ return state.meditation!=null?state.meditation:(za?za.medE:50); }
+function ebLive(){ return !demoTimer && (state.attention!=null||state.bands!=null); }
+function ebSetStatus(txt){
+  const el=$('ebMsg'); if(el) el.textContent=txt;
+}
+function ebHUD(){
+  const att=ebAtt(), med=ebMed(), sig=state.signal==null?0:state.signal;
+  const aEl=$('ebAttNum'), mEl=$('ebMedNum'), sEl=$('ebSigBars');
+  if(aEl) aEl.textContent=Math.round(att);
+  if(mEl) mEl.textContent=Math.round(med);
+  if($('ebRingAtt')) $('ebRingAtt').setAttribute('stroke-dasharray',(zaClamp(att,0,100)*2.26).toFixed(1)+' 226');
+  if($('ebRingMed')) $('ebRingMed').setAttribute('stroke-dasharray',(zaClamp(med,0,100)*2.26).toFixed(1)+' 226');
+  if(sEl){
+    const q=sig>=100?0:sig>=50?1:sig>=20?2:3;
+    sEl.innerHTML='<span style="color:var(--bad)">信号</span> '+
+      [1,2,3,4].map(i=>'<i style="display:inline-block;width:5px;height:'+(4+i*3)+'px;margin:0 1px;vertical-align:bottom;border-radius:2px;background:'+(i<=q?'var(--accent)':'#27424a')+'"></i>').join('');
+  }
+  const wl=$('ebBandWrap'); if(wl) wl.style.display=eb.hudMode==='bands'?'block':'none';
+  if(eb.hudMode==='bands' && za && typeof zaRenderBands==='function') zaRenderBands('ebBandWrap');
+}
+function ebRenderStats(){
+  const done=eb.sessions.length, mins=Math.round(eb.sessions.reduce((a,r)=>a+(r.dur||0),0)/60);
+  if($('ebDone')) $('ebDone').textContent=done+' 次';
+  if($('ebDone2')) $('ebDone2').textContent=done+' 次';
+  if($('ebMins')) $('ebMins').textContent=mins+' 分';
+  if($('ebLevel')) $('ebLevel').textContent='L'+eb.level+' · 阈值 '+Math.round(eb.thresh);
+  if($('ebProgress')){
+    let txt='疗程进度 '+Math.min(done,30)+'/30 次（每周 2 次，约 20 分钟/节）';
+    if(done>=10&&done<15) txt+=' · 已进入常见见效区间（10–15 次）';
+    else if(done>=15) txt+=' · 已达常见见效区间，建议继续巩固';
+    $('ebProgress').textContent=txt;
+  }
+  const el=$('ebStars'); if(el){
+    const avg=done?eb.sessions.reduce((a,r)=>a+(r.stars||0),0)/done:0;
+    el.textContent=done?(avg.toFixed(1)+' ★ 平均'):'--';
+  }
+}
+eb.drawObj=function(c,step){
+  const w=ebCanvas.width,h=ebCanvas.height;
+  for(let i=0;i<eb.obj.length;i++){
+    const o=eb.obj[i];
+    o.y+=Math.sin(eb.t*1.5+i)*12*step;
+    if(o.got) continue;
+    c.fillStyle=o.type?'rgba(255,122,122,.75)':'rgba(95,214,180,.65)';
+    c.beginPath(); c.arc(o.x,o.y,o.r,0,Math.PI*2); c.fill();
+    if(Math.abs(o.x-eb.px)<o.r+8 && Math.abs(o.y-eb.py)<o.r+8){
+      o.got=true; eb.score+=(o.type?8:20)*eb.mult;
+      if(o.type) ebSetStatus('避开雷云！保持专注');
+    }
+  }
+};
+function ebResetObj(){
+  const w=ebCanvas.width,h=ebCanvas.height;
+  eb.px=w*0.18; eb.py=h*0.55; eb.vx=0; eb.vy=0; eb.hit=0; eb.attempt=0; eb.obj=[];
+  for(let i=0;i<7;i++) eb.obj.push({x:w*(0.45+i*0.09),y:h*(0.2+0.6*((i*37)%10)/10),r:10+(i%3)*4,type:i%3===0?1:0,got:false});
+}
+let ebCanvas=null, ebCtx=null;
+function ebStart(game){
+  if(!EB_GAMES[game])return;
+  eb.game=game; eb.run=true; eb.dur=+$('ebDur').value||120; eb.left=eb.dur;
+  eb.score=0; eb.mult=1; eb.stars=0; eb.t=0; eb.last=0; ebResetObj();
+  if(game==='ufo'){ eb.py=ebCanvas.height*0.82; eb.vy=0; }
+  $('ebPlay').textContent='结束本局'; $('ebGameName').textContent=EB_GAMES[game].name;
+  const skinWrap=$('ebUfoSkinWrap'); if(skinWrap) skinWrap.style.display=(game==='ufo')?'block':'none';
+  ebSetStatus(EB_GAMES[game].hint+'（'+(ebLive()?'实时脑波':'演示驱动')+'）');
+  log('开始专注训练：'+EB_GAMES[game].name+' · 阈值 '+Math.round(eb.thresh));
+}
+function ebStop(finished){
+  if(!eb.run)return;
+  eb.run=false; $('ebPlay').textContent='开始训练';
+  if(finished && eb.score>0){
+    const pct=eb.score/Math.max(1,eb.dur*3);
+    eb.stars=eb.score>=eb.dur*2.2?3:(eb.score>=eb.dur*1.1?2:1);
+    const rec={time:new Date().toLocaleString('zh-CN',{hour12:false}),game:eb.game,
+      dur:eb.dur,score:eb.score,stars:eb.stars,att:Math.round(ebAtt()),med:Math.round(ebMed()),
+      thresh:Math.round(eb.thresh),level:eb.level,pct:+pct.toFixed(2)};
+    eb.sessions.push(rec);
+    if(eb.sessions.length>60) eb.sessions=eb.sessions.slice(-60);
+    // 自适应协议难度：连续达标上调阈值，未达标下调（官网「难度自适应」）
+    if(eb.stars>=2 && eb.thresh<82){ eb.thresh=zaClamp(eb.thresh+2,35,85); eb.level=Math.min(5,eb.level+1); }
+    else if(eb.stars===1 && eb.thresh>40){ eb.thresh=zaClamp(eb.thresh-2,35,85); eb.level=Math.max(1,eb.level-1); }
+    ebSave(); ebRenderStats();
+    if(typeof mmRecs!=='undefined' && typeof mmSave==='function'){
+      mmRecs.push({time:rec.time,name:'专注训练·'+EB_GAMES[eb.game].name.split(' ')[0],dur:eb.dur,
+        att:rec.att,med:rec.med,peakAtt:rec.att,peakMed:rec.med,rate:100,
+        attVar:0,medVar:0,bands:(za?za.bands:[]).slice(0,8)});
+      mmSave(); if(typeof mmRenderReport==='function') mmRenderReport();
+    }
+    ebSetStatus('完成！'+eb.stars+' ★ · 得分 '+eb.score+' · 新阈值 '+Math.round(eb.thresh)+'（L'+eb.level+'）· 已存入本地报告');
+    log('训练完成：'+eb.stars+'★ 得分 '+eb.score+' 阈值→'+Math.round(eb.thresh));
+    try{ if(audioOn) chirp(); }catch(e){}
+  } else { ebSetStatus('已结束本局'); }
+}
+function ebDrawFrame(dt){
+  const c=ebCtx,w=ebCanvas.width,h=ebCanvas.height,att=ebAtt(),med=ebMed();
+  const ok=att>=eb.thresh;
+  eb.mult=ok?zaClamp(1+Math.floor((att-eb.thresh)/10)+1,1,4):1;
+  if(ok) eb.score+=dt/1000*10*eb.mult;
+  c.fillStyle='#0c1b21'; c.fillRect(0,0,w,h);
+  // 达标区光晕
+  const g=c.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,ok?'rgba(95,214,180,.16)':'rgba(255,122,122,.10)');
+  g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
+  c.fillStyle=ok?'#5fd6b4':'#ffc46b'; c.font='600 12px sans-serif';
+  c.fillText(ok?'专注达标 · 推进中':'专注未达标 · 减速/暂停，请回到呼吸',12,18);
+  c.fillStyle='#e8f4f1'; c.font='600 13px sans-serif';
+  c.fillText('Score '+Math.round(eb.score)+'   x'+eb.mult+'   '+Math.ceil(eb.left)+'s',w-186,18);
+  const speed=ok?(0.8+(att-eb.thresh)/40)*za.speed:0.08;
+  const step=dt/1000;
+  if(eb.game==='drone'){
+    eb.vy+=((ok?-28:34)+Math.sin(eb.t*2)*8)*step; eb.vy*=0.96;
+    eb.py=zaClamp(eb.py+eb.vy*step,28,h-24); eb.px+=speed*42*step;
+    eb.drawObj(c,step);
+    c.fillStyle='#7fb8ff'; c.beginPath(); c.arc(eb.px,eb.py,9,0,Math.PI*2); c.fill();
+    c.fillStyle='#5fd6b4'; c.fillRect(eb.px-14,eb.py-3,7,6);
+  } else if(eb.game==='balloon'){
+    eb.vy-=(ok?22:-12)*step; eb.vy*=0.97;
+    eb.py=zaClamp(eb.py+eb.vy*step,26,h-28);
+    eb.px=w*0.22+Math.sin(eb.t*0.7)*(1-med/100)*40;
+    eb.drawObj(c,step);
+    c.fillStyle='hsla('+(170+med)+',80%,62%,.9)';
+    c.beginPath(); c.ellipse(eb.px,eb.py,14,18,0,0,Math.PI*2); c.fill();
+    c.strokeStyle='#8fb0ae'; c.beginPath(); c.moveTo(eb.px,eb.py+18); c.lineTo(eb.px,eb.py+34); c.stroke();
+  } else if(eb.game==='city'){
+    eb.px=(eb.px+speed*130*step)%w;
+    for(let i=0;i<7;i++){
+      const o=eb.obj[i]; o.x-=speed*(70+i*9)*step;
+      if(o.x<-30){ o.x=w+20; o.y=h*0.55+((i*53)%70); o.got=false; }
+      c.fillStyle=o.type?'rgba(95,214,180,.35)':'rgba(127,184,255,.28)';
+      c.fillRect(o.x,o.y,26,o.type?16:26);
+      if(!o.got && Math.abs(o.x-eb.px)<24 && Math.abs(o.y-eb.py)<26){ o.got=true; o.x=w+40; eb.score+=15*eb.mult; }
+    }
+    c.fillStyle='#ff7a7a'; c.fillRect(eb.px-14,eb.py-10,28,20);
+    c.fillStyle='#e8f4f1'; c.fillRect(eb.px-8,eb.py-6,8,5);
+  } else if(eb.game==='basket'){
+    eb.attempt++;
+    const stable=Math.abs(att-eb.thresh)<18;
+    const arc=Math.sin(Math.min(1,eb.attempt/90)*Math.PI);
+    const bx=60+arc*(w-120), by=h*0.72-Math.sin(Math.min(1,eb.attempt/90)*Math.PI)*h*0.52;
+    c.strokeStyle='#24414a'; c.lineWidth=3;
+    c.beginPath(); c.moveTo(w-60,46); c.lineTo(w-60,66); c.stroke();
+    c.strokeStyle='#ffc46b'; c.lineWidth=4; c.beginPath(); c.arc(w-60,70,14,0,Math.PI); c.stroke();
+    c.fillStyle='#ff9f6b'; c.beginPath(); c.arc(bx,by,8,0,Math.PI*2); c.fill();
+    if(eb.attempt>=90){
+      eb.attempt=0;
+      if(stable || att>=eb.thresh+5){ eb.hit++; eb.score+=30*eb.mult; ebSetStatus('命中！专注稳定度良好'); }
+      else ebSetStatus('偏出：保持专注稳定再出手');
+    }
+  } else if(eb.game==='island'){
+    eb.px+=speed*95*step;
+    for(let i=0;i<eb.obj.length;i++){
+      const o=eb.obj[i]; o.x-=speed*(70+i*5)*step;
+      if(o.x<-20){ o.x=w+30+i*35; o.got=false; }
+      c.fillStyle=o.type?'#ffc46b':'#4f8a76';
+      c.fillRect(o.x,h*0.78-o.type*28,14,o.type?44:16);
+      if(!o.got && Math.abs(o.x-eb.px)<18){ o.got=true; eb.score+=o.type?20*eb.mult:12*eb.mult; }
+    }
+    c.fillStyle='#5fd6b4'; c.beginPath(); c.arc(w*0.22,eb.py,12,0,Math.PI*2); c.fill();
+  } else if(eb.game==='ufo'){
+    // Lift the Spaceship：注意力→升力，放松→稳定悬停；目标带内持续得分
+    const bandY=h*0.42, bandH=34;
+    const target=bandY;
+    const lift=(att-eb.thresh)*1.6;
+    eb.vy+=(68-lift)*step; eb.vy*=0.92;
+    eb.py=zaClamp(eb.py+eb.vy*step,24,h-28);
+    if(eb.py>h-30){ eb.py=h-30; eb.vy=-28; ebSetStatus('飞碟坠落：提升专注产生升力'); }
+    // 星空 + 地球弧线
+    c.fillStyle='rgba(127,184,255,.5)';
+    for(let i=0;i<26;i++) c.fillRect((i*97+41)%w,(i*53+17)%(h*0.72),1.4,1.4);
+    c.strokeStyle='rgba(95,214,180,.22)'; c.lineWidth=2;
+    c.beginPath(); c.arc(w/2,h+300,340,Math.PI*1.18,Math.PI*1.82); c.stroke();
+    // 目标悬停带
+    c.fillStyle='rgba(95,214,180,.12)'; c.fillRect(0,target-bandH/2,w,bandH);
+    c.strokeStyle='rgba(95,214,180,.45)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(0,target-bandH/2); c.lineTo(w,target-bandH/2);
+    c.moveTo(0,target+bandH/2); c.lineTo(w,target+bandH/2); c.stroke();
+    c.fillStyle='#5fd6b4'; c.font='11px sans-serif'; c.fillText('目标悬停带',10,target-bandH/2-5);
+    // 能量环 / 陨石
+    for(let i=0;i<eb.obj.length;i++){
+      const o=eb.obj[i]; o.x-=(28+i*6)*step;
+      if(o.x<-20){ o.x=w+30+i*30; o.y=h*(0.22+((i*29)%50)/100); o.got=false; }
+      c.strokeStyle=o.type?'rgba(255,122,122,.7)':'rgba(255,196,107,.8)'; c.lineWidth=2;
+      c.beginPath(); c.arc(o.x,o.y,o.r,0,Math.PI*2); c.stroke();
+      if(!o.got && Math.hypot(o.x-eb.px,o.y-eb.py)<o.r+14){
+        o.got=true; eb.score+=(o.type?-15:25)*eb.mult;
+        ebSetStatus(o.type?'避开陨石！调整专注':'收集能量环 +'+Math.round(25*eb.mult));
+      }
+    }
+    // 飞碟本体 + 光束 + 升力尾焰（SEG 三明治贴图 / 经典 UFO 可选）
+    const ux=eb.px, uy=eb.py, wobble=Math.sin(eb.t*2)*(1-med/100)*3;
+    c.save(); c.translate(ux+wobble,uy);
+    c.fillStyle='rgba(95,214,180,.18)'; c.beginPath(); c.moveTo(-10,6); c.lineTo(10,6); c.lineTo(26,46); c.lineTo(-26,46); c.closePath(); c.fill();
+    if(ok){ c.fillStyle='rgba(255,196,107,.7)'; c.beginPath(); c.moveTo(-6,8); c.lineTo(6,8); c.lineTo(0,20+Math.sin(eb.t*12)*4); c.fill(); }
+    if(eb.ufoSkin==='seg' && EB_UFO_IMG.complete && EB_UFO_IMG.naturalWidth>0){
+      const dw=92, dh=34, tilt=Math.sin(eb.t*1.6)*(1-med/100)*0.08;
+      c.rotate(tilt);
+      c.shadowColor='rgba(180,140,255,.75)'; c.shadowBlur=14;
+      c.drawImage(EB_UFO_IMG,-dw/2,-dh/2,dw,dh);
+      c.shadowBlur=0;
+    } else {
+      c.fillStyle='#7fb8ff'; c.beginPath(); c.ellipse(0,0,20,7,0,0,Math.PI*2); c.fill();
+      c.fillStyle='#a9d8ff'; c.beginPath(); c.arc(0,-5,9,Math.PI,0); c.fill();
+      c.fillStyle='rgba(95,214,180,.9)'; c.beginPath(); c.arc(-8,0,2,0,Math.PI*2); c.arc(0,0,2,0,Math.PI*2); c.arc(8,0,2,0,Math.PI*2); c.fill();
+    }
+    c.restore();
+    // 悬停精度奖励
+    if(Math.abs(eb.py-target)<bandH/2){ eb.score+=dt/1000*6*eb.mult; eb.mult=zaClamp(eb.mult+0.01,1,4); }
+  }
+  // HUD 条：倍率进度
+  c.fillStyle='#24414a'; c.fillRect(12,h-14,w-24,5);
+  c.fillStyle='#5fd6b4'; c.fillRect(12,h-14,(w-24)*zaClamp((att-eb.thresh+20)/50,0,1),5);
+}
+function ebTick(now){
+  if(!ebCanvas) return;
+  ebHUD();
+  if(!eb.run) return;
+  const dt=eb.last?Math.min(100,now-eb.last):33; eb.last=now; eb.t+=dt/1000;
+  eb.left-=dt/1000;
+  ebDrawFrame(dt);
+  if($('ebLeft')) $('ebLeft').textContent=Math.ceil(Math.max(0,eb.left))+'s';
+  if($('ebScore')) $('ebScore').textContent=Math.round(eb.score);
+  if($('ebMult')) $('ebMult').textContent='x'+eb.mult;
+  if(eb.left<=0) ebStop(true);
+}
+function ebSurveyRender(){
+  const q=$('ebSurvey'); if(!q) return;
+  const labels=['昨晚睡眠','当前情绪','自评专注'];
+  const keys=['sleep','mood','focus'];
+  q.innerHTML='<div style="font-size:12px;color:var(--sub);margin-bottom:6px">训练前分步问卷 · 第 '+(eb.surveyStep+1)+'/3 步</div>'+
+    (eb.surveyStep<3?
+      '<div style="font-size:14px;margin-bottom:8px">'+labels[eb.surveyStep]+'（1 低 · 5 高）</div>'+
+      '<div class="row">'+[1,2,3,4,5].map(v=>'<button class="btn ghost sm" data-eb-s="'+v+'" style="flex:1;'+(eb.survey[keys[eb.surveyStep]]===v?'border-color:var(--accent);color:var(--accent)':'')+'">'+v+'</button>').join('')+'</div>'
+      :'<div style="font-size:13px;color:var(--accent)">问卷已完成：睡眠 '+eb.survey.sleep+' · 情绪 '+eb.survey.mood+' · 专注 '+eb.survey.focus+' <button class="btn ghost sm" id="ebSurveyReset" style="margin-left:8px">重填</button></div>');
+  q.querySelectorAll('[data-eb-s]').forEach(b=>b.onclick=()=>{
+    eb.survey[keys[eb.surveyStep]]=+b.dataset.ebS; eb.surveyStep++; ebSave(); ebSurveyRender();
+  });
+  const rst=$('ebSurveyReset'); if(rst) rst.onclick=()=>{ eb.surveyStep=0; ebSurveyRender(); };
+}
+function ebInit(){
+  ebCanvas=$('ebGame'); if(!ebCanvas)return;
+  ebCtx=ebCanvas.getContext('2d');
+  ebLoad(); ebRenderStats(); ebSurveyRender();
+  document.querySelectorAll('[data-eb-game]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-eb-game]').forEach(x=>x.classList.toggle('on',x===b));
+    ebStart(b.dataset.ebGame);
+  });
+  $('ebPlay').onclick=()=>{ if(eb.run) ebStop(true); else ebStart($('ebSel').value||'drone'); };
+  $('ebUfoSkin').onchange=e=>{ eb.ufoSkin=e.target.value; };
+  function ebSyncSkin(){ const w=$('ebUfoSkinWrap'); if(w) w.style.display=(eb.game==='ufo'||(!eb.run && $('ebSel').value==='ufo'))?'block':'none'; }
+  ebSyncSkin();
+  document.querySelectorAll('[data-eb-game]').forEach(b=>{ const o=b.onclick; b.onclick=function(){ o(); ebSyncSkin(); }; });
+  const prevSel=$('ebSel').onchange;
+  $('ebSel').onchange=function(){ if(prevSel) prevSel.apply(this,arguments); ebSyncSkin(); };
+  $('ebSel').onchange=e=>{ if(!eb.run){ $('ebGameName').textContent=EB_GAMES[e.target.value].name;
+    ebSetStatus(EB_GAMES[e.target.value].hint); } };
+  $('ebHudToggle').onclick=()=>{ eb.hudMode=eb.hudMode==='eeg'?'bands':'eeg';
+    $('ebHudToggle').textContent=eb.hudMode==='eeg'?'Raw EEG':'Brain Waves'; ebHUD(); };
+  const loop=now=>{ try{ ebTick(now); }catch(e){} requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  ebHUD(); ebSetStatus(EB_GAMES[$('ebSel').value].hint+'（点击游戏卡片或「开始训练」）');
+}
+
+zaInit(); ebInit();
+render();
+})();
+</script>
+</body>
+</html>

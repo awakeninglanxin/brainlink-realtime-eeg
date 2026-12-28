@@ -1,0 +1,69 @@
+/* ===== 脑能网 MindMesh 功能整合样式（增量） ===== */
+.mm .mm-tabs{display:flex;gap:4px;background:#0b181d;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:12px;overflow-x:auto}
+.mm .mm-tabs button{flex:1;min-width:58px;border:0;border-radius:8px;padding:8px 6px;background:transparent;color:var(--sub);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.mm .mm-tabs button.on{background:#2378b8;color:#eaf6ff;box-shadow:0 0 12px rgba(35,120,184,.35)}
+.mm-panel{display:none}
+.mm-panel.on{display:block}
+.mm-dual{display:grid;grid-template-columns:1fr 38px 1fr;align-items:center;gap:4px;background:radial-gradient(circle at 50% 45%,#153144,#0a161e 72%);border:1px solid #2b5b78;border-radius:16px;padding:12px 8px;position:relative;overflow:hidden}
+.mm-dial{text-align:center;position:relative}
+.mm-dial .cap{font-size:11px;letter-spacing:1px;color:var(--sub)}
+.mm-dial .mm-num{font-size:42px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.mm-num.med{color:#4fc3ff;text-shadow:0 0 16px rgba(79,195,255,.45)}
+.mm-num.att{color:#ff9f43;text-shadow:0 0 16px rgba(255,159,67,.45)}
+.mm-arc{height:7px;background:#0a161e;border-radius:5px;overflow:hidden;margin:0 6px}
+.mm-arc i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s}
+.mm-arc.med i{background:linear-gradient(90deg,#1e6fa8,#4fc3ff)}
+.mm-arc.att i{background:linear-gradient(90deg,#b85f1c,#ff9f43)}
+.mm-clock{font:600 13px/1.4 ui-monospace,Menlo,monospace;color:#bfe6ff;text-align:center;margin-top:8px;letter-spacing:1px}
+.mm-sep{width:1px;height:76px;background:linear-gradient(180deg,transparent,#3a6e8c,transparent)}
+.mm-wear{font-size:11.5px;line-height:1.6;border-radius:9px;padding:7px 9px;margin-top:10px;background:#0d2029;border:1px solid var(--line);color:var(--sub)}
+.mm-wear.bad{background:#2c1719;border-color:#6a3238;color:#ffc2c2}
+.mm-wear.ok{background:#102c26;border-color:#2c6b57;color:#9ff0d3}
+.mm-ctrl{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.mm-ctrl .btn{flex:1;min-width:72px;padding:10px 8px;font-size:13px}
+.mm-win{display:flex;gap:4px;align-items:center;margin-top:8px}
+.mm-win span{font-size:11px;color:var(--sub);margin-right:4px}
+.mm-win button{flex:1;border:1px solid var(--line);background:#0d1c21;color:var(--sub);border-radius:8px;padding:6px;font-size:11px;cursor:pointer}
+.mm-win button.on{background:#1b4f70;border-color:#3c8fc0;color:#eaf6ff}
+.mm-trend{width:100%;height:140px;display:block;background:#09151c;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.mm-legend{display:flex;gap:14px;font-size:10.5px;color:var(--sub);margin-top:6px}
+.mm-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.mm-subtabs{display:flex;gap:5px;margin:8px 0}
+.mm-subtabs button{flex:1;border:1px solid var(--line);background:#0d1c21;color:var(--sub);border-radius:8px;padding:7px 4px;font-size:11px;cursor:pointer}
+.mm-subtabs button.on{background:#1b4f70;border-color:#3c8fc0;color:#eaf6ff}
+.mm-slot{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;background:#0d1c21;border:1px solid var(--line);margin-top:6px;font-size:11.5px}
+.mm-slot.on{background:linear-gradient(90deg,#123a52,#0d1c21);border-color:#3c8fc0}
+.mm-slot .no{width:26px;font:700 12px ui-monospace,monospace;color:#8fb0ae}
+.mm-slot .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-slot .st{font-size:10.5px;padding:2px 7px;border-radius:20px;background:#1b2b31;color:#7d9a9e}
+.mm-slot.on .st{background:#1d6fa5;color:#eaf6ff}
+.mm-slot .bat{font:10px ui-monospace,monospace;color:var(--sub)}
+.mm-rank{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;background:#0d1c21;border:1px solid var(--line);margin-top:6px;font-size:11.5px}
+.mm-rank.top{background:linear-gradient(90deg,#3b2b16,#0d1c21);border-color:#8a6a2f}
+.mm-rank .no{width:24px;font:700 14px ui-monospace,monospace;color:var(--warn)}
+.mm-rank .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-rank .sc{font:600 12px ui-monospace,monospace;color:var(--accent)}
+.mm-inp{display:flex;gap:6px;margin-top:8px}
+.mm-inp input{flex:1;min-width:0;margin:0;background:#0b181d;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:8px 9px;font-size:12px}
+.mm-inp button{width:auto;padding:8px 12px;font-size:11.5px;border:0;border-radius:9px;background:#2378b8;color:#eaf6ff;cursor:pointer}
+.mm-vs{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:6px;margin-top:10px}
+.mm-side{background:#0d1c21;border:1px solid var(--line);border-radius:11px;padding:9px;text-align:center}
+.mm-side .t{font-size:11px;color:var(--sub)}
+.mm-side .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.mm-side .b{height:8px;background:#09151c;border-radius:5px;overflow:hidden;margin-top:6px}
+.mm-side .b i{display:block;height:100%;width:0;transition:width .3s}
+.mm-side.a .v{color:#4fc3ff}.mm-side.a .b i{background:#4fc3ff}
+.mm-side.b .v{color:#ff9f43}.mm-side.b .b i{background:#ff9f43}
+.mm-vs .mid{text-align:center;font-size:11px;color:var(--sub);font-weight:700}
+.mm-prog{height:14px;background:#09151c;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}
+.mm-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1e6fa8,#5fd6b4,#ff9f43);transition:width .3s}
+.mm-tbl{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:8px}
+.mm-tbl th,.mm-tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;color:var(--sub);white-space:nowrap}
+.mm-tbl th{color:var(--txt);font-weight:600}
+.mm-tbl td b{color:var(--txt)}
+.mm-tbl .op{border:0;background:none;color:var(--accent);cursor:pointer;font-size:11px}
+.mm-kv2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.mm-kv2 div{background:var(--card2);border-radius:9px;padding:8px 4px;text-align:center}
+.mm-kv2 .k{font-size:10px;color:var(--sub)}
+.mm-kv2 .x{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.mm-note{font-size:10.5px;line-height:1.65;color:var(--sub);margin-top:8px;padding:8px 9px;background:#0d1c21;border-left:2px solid #2378b8;border-radius:0 8px 8px 0}

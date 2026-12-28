@@ -1,0 +1,93 @@
+<div class="card" id="zaCard">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">脑波作画 · 禅定花园 <span class="za-ver">v2</span></b>
+    <span id="zaLiveTag" style="font-size:11px;color:var(--warn)">○ 演示预览</span>
+  </div>
+  <div class="za-chips" id="zaModes">
+    <button data-za-mode="phyllotaxis" class="on">叶序</button>
+    <button data-za-mode="tree">花树</button>
+    <button data-za-mode="flow">流场</button>
+    <button data-za-mode="boids">群游</button>
+    <button data-za-mode="mandala">曼陀罗</button>
+  </div>
+  <div class="between" style="font-size:11px;color:var(--sub);margin:7px 0"><span id="zaAlgorithm"></span><span id="zaModeInfo"></span></div>
+  <canvas id="art" width="600" height="420" style="width:100%;height:auto;border-radius:12px;background:#0d1a20;border:1px solid var(--line)"></canvas>
+  <div id="zaStats" style="font-size:11px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums"></div>
+  <div id="zaBands" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:8px"></div>
+  <div class="za-row">
+    <div class="za-field"><span>场景</span><div class="za-chips sm" id="zaScenes">
+      <button data-za-scene="day">昼</button><button data-za-scene="night" class="on">夜</button><button data-za-scene="cosmos">星海</button>
+    </div></div>
+    <div class="za-field"><span>种子</span><select id="zaSeed" class="za-sel">
+      <option value="1">01 莲华</option><option value="2">02 昙花</option><option value="3">03 银杏</option><option value="4">04 青竹</option>
+      <option value="5">05 曼陀罗</option><option value="6">06 蒲公英</option><option value="7">07 星兰</option><option value="8">08 菩提</option>
+    </select></div>
+    <div class="za-field"><span>对称</span><select id="zaSym" class="za-sel">
+      <option value="auto">自动(α/θ)</option><option value="4">4 折</option><option value="6">6 折</option><option value="8">8 折</option><option value="12">12 折</option>
+    </select></div>
+  </div>
+  <div class="za-row">
+    <div class="za-field"><span>生长 <b id="zaSpeedV">1.2×</b></span><input id="zaSpeed" type="range" min="0.4" max="2.5" step="0.1" value="1.2"></div>
+    <div class="za-field"><span>密度 <b id="zaDensityV">1.0×</b></span><input id="zaDensity" type="range" min="0.4" max="2.0" step="0.1" value="1.0"></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn ghost sm" id="btnClearArt" style="flex:1">新画卷</button>
+    <button class="btn sm" id="btnSaveArt" style="flex:1">保存 2x 画作</button>
+  </div>
+  <div id="zaGallery" class="za-gallery"></div>
+  <div class="hint" style="margin-top:6px"><b>算法</b>：Vogel 叶序(NeuroPhyllotaxis)、L-System 生长、Zazen 流场、Khong Khro 色彩群游(β/θ)、谐波曼陀罗；<b>8 种子 / 昼夜星海</b>参照官方 ZenGarden2。未连接时自动演示预览，连接后切换真实脑波；全部本地离线生成。</div>
+</div>
+
+<div class="card" id="ebCard">
+  <div class="between" style="margin-bottom:8px">
+    <b style="font-size:14px">专注训练 · Excellent Brain</b><span style="font-size:11px;color:var(--sub)" id="ebDone">0 次</span>
+  </div>
+  <!-- 统一底部 HUD：双环 + 信号格 + Raw EEG / Brain Waves 切换 -->
+  <div class="eb-hud">
+    <div class="eb-miniring"><svg viewBox="0 0 80 80" width="54" height="54"><circle cx="40" cy="40" r="36" fill="none" stroke="#24414a" stroke-width="6"/><circle id="ebRingAtt" cx="40" cy="40" r="36" fill="none" stroke="#7fb8ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="113 226"/></svg><div class="eb-num" id="ebAttNum">--</div><div class="eb-cap">专注</div></div>
+    <div class="eb-miniring"><svg viewBox="0 0 80 80" width="54" height="54"><circle cx="40" cy="40" r="36" fill="none" stroke="#24414a" stroke-width="6"/><circle id="ebRingMed" cx="40" cy="40" r="36" fill="none" stroke="#5fd6b4" stroke-width="6" stroke-linecap="round" stroke-dasharray="113 226"/></svg><div class="eb-num" id="ebMedNum">--</div><div class="eb-cap">放松</div></div>
+    <div class="eb-hud-right">
+      <div id="ebSigBars"></div>
+      <button class="btn ghost sm" id="ebHudToggle" style="margin-top:6px;padding:5px 9px;font-size:11px">Raw EEG</button>
+    </div>
+  </div>
+  <div id="ebBandWrap" style="display:none;margin-top:8px"></div>
+  <div class="kv" style="grid-template-columns:repeat(4,1fr)">
+    <div><div class="k">累计活动</div><div class="x" id="ebDone2">0 次</div></div>
+    <div><div class="k">累计时长</div><div class="x" id="ebMins">0 分</div></div>
+    <div><div class="k">平均星级</div><div class="x" id="ebStars">--</div></div>
+    <div><div class="k">自适应协议</div><div class="x" id="ebLevel" style="font-size:13px">L1 · 阈值 55</div></div>
+  </div>
+  <div id="ebProgress" style="font-size:11px;color:var(--sub);margin-top:8px"></div>
+  <div class="eb-games" id="ebGames">
+    <button data-eb-game="drone" class="on">起飞无人机</button>
+    <button data-eb-game="balloon">气球升空</button>
+    <button data-eb-game="city">城市巡游</button>
+    <button data-eb-game="basket">投篮挑战</button>
+    <button data-eb-game="island">恐龙岛</button>
+    <button data-eb-game="ufo">悬浮飞碟</button>
+  </div>
+  <div class="between" style="margin-top:8px;font-size:12px">
+    <span id="ebGameName" style="font-weight:600">起飞无人机 · Lift the Drone</span>
+    <span style="color:var(--sub);font-variant-numeric:tabular-nums"><b id="ebScore">0</b> · <b id="ebMult">x1</b> · <b id="ebLeft">120s</b></span>
+  </div>
+  <canvas id="ebGame" width="600" height="220" style="width:100%;height:auto;border-radius:10px;margin-top:6px"></canvas>
+  <div id="ebMsg" style="font-size:11px;color:var(--sub);margin-top:6px;min-height:16px"></div>
+  <div class="row" style="margin-top:8px">
+    <select id="ebSel" class="za-sel" style="flex:1">
+      <option value="drone">起飞无人机</option><option value="balloon">气球升空</option>
+      <option value="city">城市巡游</option><option value="basket">投篮挑战</option><option value="island">恐龙岛</option>
+      <option value="ufo">悬浮飞碟</option>
+    </select>
+    <select id="ebDur" class="za-sel" style="width:96px">
+      <option value="30">30 秒</option><option value="60">60 秒</option>
+      <option value="120" selected>2 分钟</option><option value="1200">20 分钟</option>
+    </select>
+  </div>
+  <div class="za-field" id="ebUfoSkinWrap" style="display:none;margin-top:8px"><span>飞碟外观</span>
+    <select id="ebUfoSkin" class="za-sel"><option value="seg">SEG 三明治飞碟（IGV 整机）</option><option value="classic">经典 UFO 简笔</option></select>
+  </div>
+  <button class="btn" id="ebPlay" style="margin-top:8px">开始训练</button>
+  <div id="ebSurvey" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"></div>
+  <div class="hint">依据 Excellent Brain 协议：<b>~20 分钟/节 · 10 活动 · 每周 2 次 · 30 次疗程</b>（10–15 次常见见效）。注意力达标才推进并给 x1–x4 倍率与星级，阈值随表现自适应升降；成绩自动并入 mindMesh 本地报告，不联网、不校验付费License。</div>
+</div>
